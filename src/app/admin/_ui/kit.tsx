@@ -8,7 +8,8 @@ import {
   type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes,
 } from "react";
 import Link from "next/link";
-import { AlertTriangle, Check, ImageOff, Loader2, Search, X } from "lucide-react";
+import { AlertTriangle, Check, ImageOff, Loader2, Search, Upload, X } from "lucide-react";
+import { IMAGE_ACCEPT, useImageUpload } from "./upload";
 import { cn } from "@/lib/utils";
 
 /* ─── Layout ─────────────────────────────────────────────── */
@@ -164,11 +165,12 @@ export function Avatar({ name, src, size = 40, className }: { name?: string | nu
 }
 
 export function Thumb({ src, className }: { src?: string | null; className?: string }) {
-  const [broken, setBroken] = useState(false);
+  // Remember which URL failed, so a new URL (e.g. after an upload) is tried again.
+  const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
   return (
     <div className={cn("relative overflow-hidden bg-neutral-100", className)}>
-      {src && !broken ? (
-        <img src={src} alt="" className="h-full w-full object-cover" onError={() => setBroken(true)} />
+      {src && src !== brokenSrc ? (
+        <img src={src} alt="" className="h-full w-full object-cover" onError={() => setBrokenSrc(src)} />
       ) : (
         <div className="flex h-full w-full items-center justify-center text-neutral-300"><ImageOff className="h-5 w-5" /></div>
       )}
@@ -362,24 +364,121 @@ export function LangField({ label, hint, values, onChange, multiline, rows = 3, 
   );
 }
 
+/** Hidden file input + trigger. Calls onUploaded with the public URLs of the uploaded images. */
+export function UploadButton({ onUploaded, multiple, children, variant = "secondary", size, className }: {
+  onUploaded: (urls: string[]) => void; multiple?: boolean; children?: ReactNode;
+  variant?: ButtonVariant; size?: "sm" | "md"; className?: string;
+}) {
+  const input = useRef<HTMLInputElement>(null);
+  const { upload, busy } = useImageUpload();
+  return (
+    <>
+      <input
+        ref={input} type="file" accept={IMAGE_ACCEPT} multiple={multiple} hidden
+        onChange={async (e) => {
+          const urls = await upload(e.target.files);
+          e.target.value = "";
+          if (urls.length) onUploaded(urls);
+        }}
+      />
+      <Button type="button" variant={variant} size={size} className={className} loading={busy}
+        icon={<Upload className="h-4 w-4" />} onClick={() => input.current?.click()}>
+        {busy ? "Yuklanmoqda…" : children ?? "Rasm yuklash"}
+      </Button>
+    </>
+  );
+}
+
 export function ImageField({ label = "Rasm", hint, value, onChange, aspect = "aspect-[16/9]", compact }: {
   label?: string; hint?: string; value: string; onChange: (v: string) => void; aspect?: string; compact?: boolean;
 }) {
+  const input = useRef<HTMLInputElement>(null);
+  const { upload, busy } = useImageUpload();
+  const [dragging, setDragging] = useState(false);
+  const [showUrl, setShowUrl] = useState(false);
+
+  async function take(files: FileList | File[] | null | undefined) {
+    const [url] = await upload(files ? Array.from(files).slice(0, 1) : files);
+    if (url) onChange(url);
+  }
+  const pick = () => input.current?.click();
+  const fileInput = (
+    <input ref={input} type="file" accept={IMAGE_ACCEPT} hidden
+      onChange={async (e) => { await take(e.target.files); e.target.value = ""; }} />
+  );
+
   if (compact) {
     return (
-      <Field label={label} hint={hint ?? "Rasm havolasini (URL) qo'ying — chapda darhol ko'rinadi"}>
+      <Field label={label} hint={hint ?? "Kompyuteringizdan rasm yuklang yoki havolasini qo'ying"}>
+        {fileInput}
         <div className="flex items-center gap-3">
-          <Thumb src={value} className="h-14 w-20 shrink-0 rounded-xl" />
+          <button type="button" onClick={pick} aria-label="Rasm yuklash" className="relative shrink-0">
+            <Thumb src={value} className="h-14 w-20 rounded-xl" />
+            {busy && <span className="absolute inset-0 flex items-center justify-center rounded-xl bg-white/70"><Loader2 className="h-4 w-4 animate-spin" /></span>}
+          </button>
           <TextInput value={value} placeholder="https://..." onChange={(e) => onChange(e.target.value)} />
+          <Button type="button" variant="secondary" loading={busy} icon={<Upload className="h-4 w-4" />} onClick={pick} className="h-11 shrink-0">
+            <span className="hidden sm:inline">Yuklash</span>
+          </Button>
         </div>
       </Field>
     );
   }
+
   return (
-    <Field label={label} hint={hint ?? "Rasm havolasini (URL) qo'ying — pastda darhol ko'rinadi"}>
+    <Field label={label} hint={hint ?? "Rasmni bu yerga tashlang, tanlang yoki nusxalab (Ctrl+V) qo'ying"}>
+      {fileInput}
       <div className="space-y-2">
-        <Thumb src={value} className={cn("w-full rounded-2xl", aspect)} />
-        <TextInput value={value} placeholder="https://..." onChange={(e) => onChange(e.target.value)} />
+        <div
+          tabIndex={0}
+          onPaste={(e) => { if (e.clipboardData.files.length) { e.preventDefault(); take(e.clipboardData.files); } }}
+          onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => { e.preventDefault(); setDragging(false); take(e.dataTransfer.files); }}
+          className={cn(
+            "group relative overflow-hidden rounded-2xl outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-neutral-900/20",
+            dragging && "ring-2 ring-neutral-900",
+          )}
+        >
+          {value ? (
+            <>
+              <Thumb src={value} className={cn("w-full", aspect)} />
+              <div className="absolute inset-x-0 bottom-0 flex justify-end gap-2 bg-gradient-to-t from-black/50 to-transparent p-3">
+                <button type="button" onClick={pick} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-4 text-[13px] font-medium shadow-sm hover:bg-neutral-100">
+                  <Upload className="h-4 w-4" /> Almashtirish
+                </button>
+                <button type="button" onClick={() => onChange("")} aria-label="Rasmni olib tashlash" className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-sm hover:bg-red-50 hover:text-red-600">
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={pick}
+              className={cn(
+                "flex w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-black/[0.1] bg-neutral-50 px-4 text-center transition-colors hover:border-neutral-400 hover:bg-neutral-100",
+                aspect,
+              )}
+            >
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-neutral-700 shadow-sm"><Upload className="h-5 w-5" /></span>
+              <span className="text-sm font-medium text-neutral-800">Rasm yuklash</span>
+              <span className="text-xs text-neutral-500">Bosing yoki rasmni shu yerga sudrab tashlang · JPG, PNG, WEBP</span>
+            </button>
+          )}
+          {(busy || dragging) && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-white/80 text-sm font-medium text-neutral-800 backdrop-blur-[2px]">
+              {busy ? <><Loader2 className="h-6 w-6 animate-spin" /> Yuklanmoqda…</> : <><Upload className="h-6 w-6" /> Qo&apos;yib yuboring</>}
+            </div>
+          )}
+        </div>
+        {showUrl || (value && !value.includes("/storage/v1/object/public/")) ? (
+          <TextInput value={value} placeholder="Yoki rasm havolasi: https://..." onChange={(e) => onChange(e.target.value)} />
+        ) : (
+          <button type="button" onClick={() => setShowUrl(true)} className="text-xs font-medium text-neutral-500 underline-offset-2 hover:text-neutral-900 hover:underline">
+            Havola (URL) orqali qo&apos;shish
+          </button>
+        )}
       </div>
     </Field>
   );

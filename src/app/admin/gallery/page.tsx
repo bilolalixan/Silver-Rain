@@ -4,8 +4,9 @@ import { useState } from "react";
 import { GalleryHorizontalEnd, Plus } from "lucide-react";
 import {
   Button, CardGridSkeleton, Drawer, EmptyState, Field, FormSection, ImageField, PageHeader, Panel, Pill,
-  Segmented, TextInput, useFeedback,
+  Segmented, TextInput, UploadButton, useFeedback,
 } from "../_ui/kit";
+import { adminDb } from "@/lib/adminDb";
 import { CardGrid, ItemCard } from "../_ui/ItemCard";
 import { useCrud } from "../_ui/useCrud";
 
@@ -23,9 +24,18 @@ export default function GalleryPage() {
   const branches = Array.from(new Set(crud.items.map((p) => p.branch).filter(Boolean)));
   const visible = crud.items.filter((p) => branch === "all" || p.branch === branch);
 
+  /** Bulk upload: every chosen photo becomes a visible gallery item at the end of the list. */
+  async function addUploaded(urls: string[]) {
+    const target = branch === "all" ? (EMPTY.branch as string) : branch;
+    const rows = urls.map((image, i) => ({ image, alt_ru: "", branch: target, active: true, order_index: crud.items.length + i }));
+    const { error } = await adminDb.from("gallery_photos").insert(rows);
+    if (error) return toast(`Saqlanmadi: ${error.message}`, "error");
+    await crud.reload();
+  }
+
   async function submit() {
     if (!editing) return;
-    if (!editing.image?.trim()) return toast("Rasm havolasi majburiy", "error");
+    if (!editing.image?.trim()) return toast("Avval rasm yuklang", "error");
     if (await crud.save(editing, !editing.id)) setEditing(null);
   }
 
@@ -34,7 +44,10 @@ export default function GalleryPage() {
       <PageHeader
         title="Galereya"
         subtitle="Interyer va muhit rasmlari. Filial bo'yicha saralanadi."
-        actions={<Button icon={<Plus className="h-4 w-4" />} onClick={() => setEditing({ ...EMPTY, order_index: crud.items.length })}>Rasm qo&apos;shish</Button>}
+        actions={<>
+          <UploadButton multiple onUploaded={addUploaded}>Bir nechta rasm yuklash</UploadButton>
+          <Button icon={<Plus className="h-4 w-4" />} onClick={() => setEditing({ ...EMPTY, order_index: crud.items.length })}>Rasm qo&apos;shish</Button>
+        </>}
       />
 
       {branches.length > 1 && (

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Clock, ExternalLink, MapPin, Phone, Plus, Trash2 } from "lucide-react";
 import {
   Button, CardGridSkeleton, Drawer, EmptyState, Field, FormSection, IconButton, LangField, PageHeader, Panel,
-  TextInput, Thumb, useFeedback,
+  TextInput, Thumb, UploadButton, useFeedback,
 } from "../_ui/kit";
 import { CardGrid, ItemCard } from "../_ui/ItemCard";
 import { useCrud } from "../_ui/useCrud";
@@ -164,8 +164,11 @@ export default function BranchesPage() {
                 ))}
               </div>
             )}
+            <UploadButton multiple onUploaded={(urls) => set({ photos: [...photos, ...urls] })}>
+              Kompyuterdan rasm yuklash
+            </UploadButton>
             <div className="flex gap-2">
-              <TextInput value={newPhoto} placeholder="Rasm havolasi (https://...)" onChange={(e) => setNewPhoto(e.target.value)}
+              <TextInput value={newPhoto} placeholder="Yoki rasm havolasi (https://...)" onChange={(e) => setNewPhoto(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addPhoto(); } }} />
               <Button variant="secondary" icon={<Plus className="h-4 w-4" />} onClick={addPhoto} className="h-11">Qo&apos;shish</Button>
             </div>
