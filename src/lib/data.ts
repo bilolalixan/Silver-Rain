@@ -170,6 +170,204 @@ export const SERVICES = [
     ],
   },
   {
+    slug: "classic-massage",
+    title: r("Классический массаж","Classic Massage","Klassik massaj"),
+    category: r("Массаж","Massage","Massaj"),
+    description: r("Классический массаж всего тела: разминание, растирание и поглаживание снимают мышечное напряжение и усталость.","A classic full-body massage: kneading, rubbing and stroking relieve muscle tension and fatigue.","Butun tanaga klassik massaj: uqalash, ishqalash va silash mushak tarangligi va charchoqni yo'qotadi."),
+    longDescription: r("Классический массаж — проверенная техника для всего тела. Мастер прорабатывает спину, шею, руки и ноги, снимает зажимы, улучшает кровообращение и возвращает телу лёгкость.","Classic massage is a time-tested full-body technique. The therapist works the back, neck, arms and legs to release tightness, improve circulation and bring lightness back to the body.","Klassik massaj — butun tana uchun sinalgan texnika. Usta bel, bo'yin, qo'l va oyoqlarni ishlab, tarangliklarni bo'shatadi, qon aylanishini yaxshilaydi va tanaga yengillik qaytaradi."),
+    price: 750000,
+    duration: r("60 / 90 мин","60 / 90 min","60 / 90 daq"),
+    image: "https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?w=800&q=80",
+    benefits: [
+      r("Снятие мышечного напряжения","Muscle tension relief","Mushak tarangligini yo'qotish"),
+      r("Улучшение кровообращения","Improved circulation","Qon aylanishini yaxshilash"),
+      r("Восстановление после нагрузок","Recovery after exertion","Zo'riqishdan keyin tiklanish"),
+    ],
+    areas: [
+      r("Всё тело","Whole body","Butun tana"),
+    ],
+    pricing: [
+      { label: r("60 минут","60 min","60 daqiqa"), price: 750000 },
+      { label: r("90 минут","90 min","90 daqiqa"), price: 1000000 },
+    ],
+  },
+  {
+    slug: "aromatherapy-massage",
+    title: r("Ароматерапия","Aromatherapy Massage","Aromaterapiya massaji"),
+    category: r("Массаж","Massage","Massaj"),
+    description: r("Расслабляющий массаж с эфирными маслами, подобранными под ваше настроение и состояние.","A relaxing massage with essential oils chosen to suit your mood and needs.","Kayfiyatingiz va holatingizga mos tanlangan efir moylari bilan bo'shashtiruvchi massaj."),
+    longDescription: r("Мягкий массаж всего тела с натуральными эфирными маслами. Ароматы помогают снять стресс, успокоить нервную систему и глубоко расслабиться, а масла питают кожу.","A gentle full-body massage with natural essential oils. The scents help relieve stress, calm the nervous system and relax deeply, while the oils nourish the skin.","Tabiiy efir moylari bilan butun tanaga yumshoq massaj. Xushbo'y hidlar stressni yo'qotishga, asab tizimini tinchlantirishga va chuqur dam olishga yordam beradi, moylar esa terini oziqlantiradi."),
+    price: 800000,
+    duration: r("60 / 90 мин","60 / 90 min","60 / 90 daq"),
+    image: "https://images.unsplash.com/photo-1519823551278-64ac92734fb1?w=800&q=80",
+    benefits: [
+      r("Снятие стресса","Stress relief","Stressni yo'qotish"),
+      r("Глубокое расслабление","Deep relaxation","Chuqur bo'shashish"),
+      r("Питание кожи","Skin nourishment","Terini oziqlantirish"),
+    ],
+    areas: [
+      r("Всё тело","Whole body","Butun tana"),
+    ],
+    pricing: [
+      { label: r("60 минут","60 min","60 daqiqa"), price: 800000 },
+      { label: r("90 минут","90 min","90 daqiqa"), price: 1050000 },
+    ],
+  },
+  {
+    slug: "coconut-massage",
+    title: r("Кокосовый массаж","Coconut Massage","Kokosli massaj"),
+    category: r("Массаж","Massage","Massaj"),
+    description: r("Массаж с тёплым кокосовым маслом: расслабляет мышцы, увлажняет и смягчает кожу.","A massage with warm coconut oil that relaxes the muscles and moisturises and softens the skin.","Iliq kokos moyi bilan massaj: mushaklarni bo'shashtiradi, terini namlaydi va yumshatadi."),
+    longDescription: r("Расслабляющий массаж всего тела с натуральным кокосовым маслом. Тёплое масло легко скользит, снимает напряжение и оставляет кожу мягкой, увлажнённой и шелковистой.","A relaxing full-body massage with natural coconut oil. The warm oil glides easily, releases tension and leaves the skin soft, moisturised and silky.","Tabiiy kokos moyi bilan butun tanaga bo'shashtiruvchi massaj. Iliq moy taranglikni yo'qotadi va terini yumshoq, namlangan va ipakdek qiladi."),
+    price: 800000,
+    duration: r("60 / 90 мин","60 / 90 min","60 / 90 daq"),
+    image: "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=800&q=80",
+    benefits: [
+      r("Увлажнение кожи","Skin hydration","Terini namlash"),
+      r("Расслабление мышц","Muscle relaxation","Mushaklarni bo'shashtirish"),
+      r("Мягкость и сияние кожи","Soft, glowing skin","Yumshoq va yorqin teri"),
+    ],
+    areas: [
+      r("Всё тело","Whole body","Butun tana"),
+    ],
+    pricing: [
+      { label: r("60 минут","60 min","60 daqiqa"), price: 800000 },
+      { label: r("90 минут","90 min","90 daqiqa"), price: 1050000 },
+    ],
+  },
+  {
+    slug: "authentic-massage",
+    title: r("Аутентичный массаж","Authentic Massage","Autentik massaj"),
+    category: r("Массаж","Massage","Massaj"),
+    description: r("Фирменный массаж Silver Rain по традиционным техникам для глубокого расслабления всего тела.","Silver Rain's signature massage based on traditional techniques for deep full-body relaxation.","Butun tanani chuqur bo'shashtirish uchun an'anaviy texnikalarga asoslangan Silver Rain firmaviy massaji."),
+    longDescription: r("Аутентичный массаж — фирменная программа Silver Rain, построенная на традиционных техниках. Мастер работает со всем телом, снимает напряжение и возвращает ощущение покоя и баланса.","Authentic massage is Silver Rain's signature programme built on traditional techniques. The therapist works the whole body, releasing tension and restoring a sense of calm and balance.","Autentik massaj — an'anaviy texnikalarga asoslangan Silver Rain firmaviy dasturi. Usta butun tana bilan ishlaydi, taranglikni yo'qotadi va xotirjamlik hamda muvozanat hissini qaytaradi."),
+    price: 750000,
+    duration: r("60 / 90 мин","60 / 90 min","60 / 90 daq"),
+    image: "https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?w=800&q=80",
+    benefits: [
+      r("Глубокое расслабление","Deep relaxation","Chuqur bo'shashish"),
+      r("Снятие напряжения","Tension relief","Taranglikni yo'qotish"),
+      r("Баланс тела и разума","Body and mind balance","Tana va ong muvozanati"),
+    ],
+    areas: [
+      r("Всё тело","Whole body","Butun tana"),
+    ],
+    pricing: [
+      { label: r("60 минут","60 min","60 daqiqa"), price: 750000 },
+      { label: r("90 минут","90 min","90 daqiqa"), price: 1000000 },
+    ],
+  },
+  {
+    slug: "shiatsu-massage",
+    title: r("Шиацу","Shiatsu","Shiatsu"),
+    category: r("Массаж","Massage","Massaj"),
+    description: r("Японский массаж с надавливанием пальцами на энергетические точки тела.","Japanese massage using finger pressure on the body's energy points.","Tananing energetik nuqtalariga barmoqlar bilan bosishga asoslangan yapon massaji."),
+    longDescription: r("Шиацу — японская техника, в которой мастер ритмично надавливает пальцами и ладонями на точки вдоль энергетических линий тела. Массаж снимает зажимы, улучшает гибкость и помогает восстановить силы.","Shiatsu is a Japanese technique in which the therapist applies rhythmic finger and palm pressure to points along the body's energy lines. It releases tightness, improves flexibility and helps restore energy.","Shiatsu — yapon texnikasi: usta tananing energetik chiziqlari bo'ylab nuqtalarga barmoq va kaft bilan ritmik bosadi. Massaj tarangliklarni bo'shatadi, egiluvchanlikni oshiradi va kuchni tiklashga yordam beradi."),
+    price: 800000,
+    duration: r("60 / 90 мин","60 / 90 min","60 / 90 daq"),
+    image: "https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=800&q=80",
+    benefits: [
+      r("Снятие зажимов","Releases tightness","Tarangliklarni bo'shatish"),
+      r("Гибкость тела","Flexibility","Egiluvchanlik"),
+      r("Восстановление энергии","Energy restoration","Energiyani tiklash"),
+    ],
+    areas: [
+      r("Всё тело","Whole body","Butun tana"),
+    ],
+    pricing: [
+      { label: r("60 минут","60 min","60 daqiqa"), price: 800000 },
+      { label: r("90 минут","90 min","90 daqiqa"), price: 1050000 },
+    ],
+  },
+  {
+    slug: "thai-massage",
+    title: r("Тайский массаж","Thai Massage","Tay massaji"),
+    category: r("Массаж","Massage","Massaj"),
+    description: r("Традиционный тайский массаж: растяжки и надавливания возвращают телу гибкость и лёгкость.","Traditional Thai massage: stretches and pressure bring flexibility and lightness back to the body.","An'anaviy tay massaji: cho'zish va bosish harakatlari tanaga egiluvchanlik va yengillik qaytaradi."),
+    longDescription: r("Тайский массаж сочетает мягкие растяжки, работу с суставами и надавливание на точки. Он снимает скованность, улучшает подвижность и бодрит.","Thai massage combines gentle stretches, joint mobilisation and point pressure. It relieves stiffness, improves mobility and energises.","Tay massaji yumshoq cho'zish, bo'g'imlar bilan ishlash va nuqtalarga bosishni birlashtiradi. U qotib qolishni yo'qotadi, harakatchanlikni yaxshilaydi va tetiklashtiradi."),
+    price: 800000,
+    duration: r("60 / 90 мин","60 / 90 min","60 / 90 daq"),
+    image: "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=800&q=80",
+    benefits: [
+      r("Гибкость и подвижность","Flexibility and mobility","Egiluvchanlik va harakatchanlik"),
+      r("Снятие скованности","Relieves stiffness","Qotib qolishni yo'qotish"),
+      r("Заряд бодрости","Energy boost","Tetiklik"),
+    ],
+    areas: [
+      r("Всё тело","Whole body","Butun tana"),
+    ],
+    pricing: [
+      { label: r("60 минут","60 min","60 daqiqa"), price: 800000 },
+      { label: r("90 минут","90 min","90 daqiqa"), price: 1050000 },
+    ],
+  },
+  {
+    slug: "shoulder-massage",
+    title: r("Массаж плеч","Shoulder Massage","Yelka massaji"),
+    category: r("Массаж","Massage","Massaj"),
+    description: r("Массаж шеи, плеч и верхней части спины — снимает напряжение от сидячей работы.","Massage of the neck, shoulders and upper back that relieves tension from desk work.","Bo'yin, yelka va belning yuqori qismi massaji — o'tirib ishlashdan kelgan taranglikni yo'qotadi."),
+    longDescription: r("Локальный массаж для тех, кто много сидит за компьютером или за рулём. Мастер прорабатывает шею, плечи и верх спины, снимает зажимы и чувство тяжести.","A targeted massage for anyone who spends long hours at a computer or behind the wheel. The therapist works the neck, shoulders and upper back to release knots and heaviness.","Kompyuter yoki rul ortida ko'p o'tiradiganlar uchun mahalliy massaj. Usta bo'yin, yelka va belning yuqori qismini ishlab, tarangliklar va og'irlik hissini yo'qotadi."),
+    price: 600000,
+    duration: r("40 / 60 мин","40 / 60 min","40 / 60 daq"),
+    image: "https://images.unsplash.com/photo-1519823551278-64ac92734fb1?w=800&q=80",
+    benefits: [
+      r("Снятие напряжения в шее и плечах","Neck and shoulder tension relief","Bo'yin va yelkadagi taranglikni yo'qotish"),
+      r("Лёгкость в теле","Lightness in the body","Tanada yengillik"),
+      r("Быстрый отдых","Quick recharge","Tez dam olish"),
+    ],
+    areas: [
+      r("Шея","Neck","Bo'yin"),
+      r("Плечи","Shoulders","Yelkalar"),
+      r("Верх спины","Upper back","Belning yuqori qismi"),
+    ],
+    pricing: [
+      { label: r("40 минут","40 min","40 daqiqa"), price: 600000 },
+      { label: r("60 минут","60 min","60 daqiqa"), price: 750000 },
+    ],
+  },
+  {
+    slug: "reflexing-massage",
+    title: r("Рефлексинг массаж","Reflexing Massage","Refleksing massaji"),
+    category: r("Массаж","Massage","Massaj"),
+    description: r("Массаж рефлекторных точек стоп, который расслабляет всё тело.","A massage of the reflex points of the feet that relaxes the whole body.","Oyoq kaftlaridagi refleks nuqtalar massaji — butun tanani bo'shashtiradi."),
+    longDescription: r("Рефлексинг — массаж стоп с проработкой рефлекторных точек. Он снимает усталость ног, расслабляет и дарит ощущение лёгкости во всём теле.","Reflexing is a foot massage that works the reflex points. It relieves tired feet, relaxes and brings a feeling of lightness to the whole body.","Refleksing — refleks nuqtalarni ishlaydigan oyoq massaji. U oyoqlar charchog'ini yo'qotadi, bo'shashtiradi va butun tanaga yengillik bag'ishlaydi."),
+    price: 600000,
+    duration: r("40 / 60 мин","40 / 60 min","40 / 60 daq"),
+    image: "https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=800&q=80",
+    benefits: [
+      r("Снятие усталости ног","Relieves tired feet","Oyoqlar charchog'ini yo'qotish"),
+      r("Расслабление","Relaxation","Bo'shashish"),
+      r("Лёгкость во всём теле","Lightness throughout the body","Butun tanada yengillik"),
+    ],
+    areas: [
+      r("Стопы","Feet","Oyoq kaftlari"),
+    ],
+    pricing: [
+      { label: r("40 минут","40 min","40 daqiqa"), price: 600000 },
+      { label: r("60 минут","60 min","60 daqiqa"), price: 750000 },
+    ],
+  },
+  {
+    slug: "massage-course",
+    title: r("Курсовые массажи","Massage Course","Kurs massajlari"),
+    category: r("Массаж","Massage","Massaj"),
+    description: r("Курс из 10 сеансов массажа по выгодной цене.","A course of 10 massage sessions at a special price.","Qulay narxdagi 10 seanslik massaj kursi."),
+    longDescription: r("Регулярный массаж даёт более стойкий результат, чем разовый визит. Курс из 10 сеансов выгоднее, чем оплата каждого сеанса отдельно. Подробности и подходящий вид массажа уточните у администратора.","Regular massage gives longer-lasting results than a single visit. A course of 10 sessions costs less than paying for each session separately. Ask our administrator about the details and which massage suits you.","Muntazam massaj bir martalik tashrifdan ko'ra barqarorroq natija beradi. 10 seanslik kurs har bir seansni alohida to'lashdan arzonroq. Tafsilotlar va sizga mos massaj turini administratordan so'rang."),
+    price: 6750000,
+    duration: r("10 сеансов","10 sessions","10 seans"),
+    image: "https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?w=800&q=80",
+    benefits: [
+      r("Стойкий результат","Lasting results","Barqaror natija"),
+      r("Выгоднее разовых сеансов","Cheaper than single sessions","Alohida seanslardan arzonroq"),
+    ],
+    areas: [
+      r("Всё тело","Whole body","Butun tana"),
+    ],
+    pricing: [
+      { label: r("10 сеансов","10 sessions","10 seans"), price: 6750000 },
+    ],
+  },
+  {
     slug: "thermo-scraping",
     title: r("Термо-скрапинг","Thermo Scraping","Termo-skraping","Термо-скрапинг","Термо-скрапинг","Termo Scraping","Termo Scraping","Термо-скрапінг"),
     category: r("Аппаратные процедуры","Device Procedures","Apparat protseduralari","Аппараттық процедуралар","Аппараттык процедуралар","Cihaz Prosedürleri","Cihaz Prosedurları","Апаратні процедури","仪器护理","Procedimientos con dispositivos","Расмиётҳои таҷҳизотӣ"),
@@ -199,6 +397,70 @@ export const SERVICES = [
     ],
   },
 
+  // ── Хаммам ──────────────────────────────────────────────
+  {
+    slug: "coffee-peeling",
+    title: r("Кофейный пилинг","Coffee Peeling","Qahvali piling"),
+    category: r("Хаммам","Hammam","Hammom"),
+    description: r("Пилинг тела натуральным кофе: обновляет кожу и придаёт ей тонус.","A natural coffee body scrub that renews the skin and boosts its tone.","Tabiiy qahva bilan tana pilingi: terini yangilaydi va tonusini oshiradi."),
+    longDescription: r("Процедура хаммама с натуральным молотым кофе. Скраб мягко удаляет ороговевшие клетки, улучшает микроциркуляцию и делает кожу гладкой и упругой.","A hammam treatment with natural ground coffee. The scrub gently removes dead skin cells, boosts microcirculation and leaves the skin smooth and firm.","Tabiiy maydalangan qahva bilan hammom muolajasi. Skrab o'lik hujayralarni yumshoq olib tashlaydi, mikrosirkulyatsiyani yaxshilaydi va terini silliq hamda tarang qiladi."),
+    price: 650000,
+    duration: r("40 мин","40 min","40 daq"),
+    image: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=800&q=80",
+    benefits: [
+      r("Обновление кожи","Skin renewal","Terini yangilash"),
+      r("Тонус и упругость","Tone and firmness","Tonus va taranglik"),
+      r("Гладкость кожи","Smooth skin","Silliq teri"),
+    ],
+    areas: [
+      r("Всё тело","Whole body","Butun tana"),
+    ],
+    pricing: [
+      { label: r("40 минут","40 min","40 daqiqa"), price: 650000 },
+    ],
+  },
+  {
+    slug: "citrus-peeling",
+    title: r("Цитрусовый пилинг","Citrus Peeling","Sitrusli piling"),
+    category: r("Хаммам","Hammam","Hammom"),
+    description: r("Освежающий пилинг тела с цитрусами: очищает кожу и бодрит.","A refreshing citrus body scrub that cleanses the skin and energises.","Sitrus mevalar bilan tetiklashtiruvchi tana pilingi: terini tozalaydi va tetiklashtiradi."),
+    longDescription: r("Процедура хаммама со скрабом на основе цитрусовых. Свежий аромат бодрит, а скраб очищает кожу и возвращает ей сияние.","A hammam treatment with a citrus-based scrub. The fresh scent energises while the scrub cleanses the skin and restores its glow.","Sitrus asosidagi skrab bilan hammom muolajasi. Yangi xushbo'y hid tetiklashtiradi, skrab esa terini tozalab, unga yorqinlik qaytaradi."),
+    price: 650000,
+    duration: r("40 мин","40 min","40 daq"),
+    image: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=800&q=80",
+    benefits: [
+      r("Очищение кожи","Skin cleansing","Terini tozalash"),
+      r("Сияние кожи","Radiant skin","Yorqin teri"),
+      r("Бодрость","Energy boost","Tetiklik"),
+    ],
+    areas: [
+      r("Всё тело","Whole body","Butun tana"),
+    ],
+    pricing: [
+      { label: r("40 минут","40 min","40 daqiqa"), price: 650000 },
+    ],
+  },
+  {
+    slug: "honey-peeling",
+    title: r("Медовый пилинг","Honey Peeling","Asalli piling"),
+    category: r("Хаммам","Hammam","Hammom"),
+    description: r("Нежный пилинг тела с мёдом: питает и смягчает кожу.","A gentle honey body scrub that nourishes and softens the skin.","Asal bilan yumshoq tana pilingi: terini oziqlantiradi va yumshatadi."),
+    longDescription: r("Процедура хаммама с натуральным мёдом. Скраб деликатно очищает, а мёд питает и увлажняет кожу, делая её мягкой и бархатистой.","A hammam treatment with natural honey. The scrub cleanses delicately while the honey nourishes and moisturises, leaving the skin soft and velvety.","Tabiiy asal bilan hammom muolajasi. Skrab nozik tozalaydi, asal esa terini oziqlantirib namlaydi va uni yumshoq hamda baxmaldek qiladi."),
+    price: 650000,
+    duration: r("40 мин","40 min","40 daq"),
+    image: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=800&q=80",
+    benefits: [
+      r("Питание кожи","Skin nourishment","Terini oziqlantirish"),
+      r("Увлажнение","Hydration","Namlash"),
+      r("Мягкость кожи","Soft skin","Yumshoq teri"),
+    ],
+    areas: [
+      r("Всё тело","Whole body","Butun tana"),
+    ],
+    pricing: [
+      { label: r("40 минут","40 min","40 daqiqa"), price: 650000 },
+    ],
+  },
   // ── Ритуалы ──────────────────────────────────────────────
   {
     slug: "ritual-pomegranate",
@@ -358,6 +620,52 @@ export const SERVICES = [
     ],
   },
 
+  {
+    slug: "ritual-provence",
+    title: r("Ritual Provence","Ritual Provence","Ritual Provence"),
+    category: r("Ритуалы","Rituals","Rituallar"),
+    description: r("Лавандовый спа-ритуал от Germaine de Capuccini. Акватермальная зона, лавандовый скраб, обёртывание и массаж.","A lavender spa ritual by Germaine de Capuccini. Aquathermal zone, lavender scrub, wrap and massage.","Germaine de Capuccini'ning lavandali spa-rituali. Akvatermal zona, lavanda skrabi, o'rash va massaj."),
+    longDescription: r("Ритуал в духе Прованса от Germaine de Capuccini. Программа включает акватермальную зону, лавандовый скраб, лавандовое обёртывание, массаж с лавандой и отдых в зоне отдыха с чайным сетом.","A Provence-inspired ritual by Germaine de Capuccini. The programme includes the aquathermal zone, a lavender scrub, a lavender wrap, a lavender massage and time in the lounge zone with a tea set.","Germaine de Capuccini'ning Provans uslubidagi rituali. Dasturga akvatermal zona, lavanda skrabi, lavanda bilan o'rash, lavandali massaj va choy to'plami bilan dam olish zonasi kiradi."),
+    price: 4300000,
+    duration: r("Для 2 чел","For 2 people","2 kishi uchun"),
+    image: "https://images.unsplash.com/photo-1583417267826-aebc4d1542e1?w=800&q=80",
+    benefits: [
+      r("Акватермальная зона","Aquathermal zone","Akvatermal zona"),
+      r("Лавандовый скраб","Lavender scrub","Lavanda skrabi"),
+      r("Лавандовое обёртывание","Lavender wrap","Lavanda bilan o'rash"),
+      r("Массаж с лавандой","Lavender massage","Lavandali massaj"),
+      r("Зона отдыха и чайный сет","Lounge zone & tea set","Dam olish zonasi va choy to'plami"),
+    ],
+    areas: [
+      r("Всё тело","Whole body","Butun tana"),
+    ],
+    pricing: [
+      { label: r("2 чел (VIP zone)","2 persons (VIP zone)","2 kishi (VIP zona)"), price: 4300000 },
+    ],
+  },
+  {
+    slug: "ritual-he-and-she",
+    title: r("He & She","He & She","He & She"),
+    category: r("Ритуалы","Rituals","Rituallar"),
+    description: r("Ритуал для пары от Germaine de Capuccini: 3 часа ухода за телом и лицом для двоих.","A couples ritual by Germaine de Capuccini: 3 hours of body and face care for two.","Germaine de Capuccini'ning juftliklar uchun rituali: ikki kishi uchun 3 soatlik tana va yuz parvarishi."),
+    longDescription: r("Программа для двоих от Germaine de Capuccini. Для мужчины — акватермальная зона и массаж, для женщины — золотое обёртывание. Вместе — приветственный ритуал, скраб-эксфолиант для тела, массаж на золотом нектаре, уход за лицом, зона отдыха и чайный сет.","A programme for two by Germaine de Capuccini. For him: the aquathermal zone and a massage. For her: a gold wrap. Together: a welcome ritual, an exfoliating body scrub, a golden nectar massage, a facial, and the lounge zone with a tea set.","Germaine de Capuccini'ning ikki kishilik dasturi. Erkak uchun — akvatermal zona va massaj, ayol uchun — oltin o'rash. Birgalikda — kutib olish rituali, tana uchun skrab-eksfoliant, oltin nektarda massaj, yuz parvarishi, dam olish zonasi va choy to'plami."),
+    price: 5600000,
+    duration: r("2 чел · 3 часа","2 people · 3 hours","2 kishi · 3 soat"),
+    image: "https://images.unsplash.com/photo-1583417267826-aebc4d1542e1?w=800&q=80",
+    benefits: [
+      r("Приветственный ритуал","Welcome ritual","Kutib olish rituali"),
+      r("Скраб-эксфолиант для тела","Exfoliating body scrub","Tana uchun skrab-eksfoliant"),
+      r("Массаж на золотом нектаре","Golden nectar massage","Oltin nektarda massaj"),
+      r("Уход за лицом","Facial","Yuz parvarishi"),
+      r("Зона отдыха и чайный сет","Lounge zone & tea set","Dam olish zonasi va choy to'plami"),
+    ],
+    areas: [
+      r("Всё тело","Whole body","Butun tana"),
+    ],
+    pricing: [
+      { label: r("2 чел · 3 часа","2 persons · 3 hours","2 kishi · 3 soat"), price: 5600000 },
+    ],
+  },
   // ── Silver Rain Ayol ─────────────────────────────────────
   {
     slug: "ayol-algae-sculpt",
