@@ -180,7 +180,7 @@ export default function AboutPage() {
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/10" />
           <div className="relative z-10 w-full max-w-[1400px] mx-auto px-6 md:px-10 pb-14 md:pb-20">
             <FadeUp>
-              <p className="text-[11px] tracking-[0.08em] text-white/50 uppercase mb-5">
+              <p className="text-[11px] tracking-[0.08em] text-white/50 mb-5">
                 {hero.label}
               </p>
             </FadeUp>
@@ -226,7 +226,7 @@ export default function AboutPage() {
             <div className="grid md:grid-cols-[1fr_2fr] gap-12 md:gap-20">
               {/* Left — sticky label */}
               <FadeUp>
-                <p className="text-[11px] tracking-[0.06em] text-sr-text/40 uppercase mb-3">{tr(TX.aboutHistoryLabel, lang)}</p>
+                <p className="text-[11px] tracking-[0.06em] text-sr-text/40 mb-3">{tr(TX.aboutHistoryLabel, lang)}</p>
                 <h2 className="text-[28px] md:text-[38px] font-semibold text-sr-text tracking-[-0.02em] leading-[1.1]">
                   {tr(TX.aboutHistorySince, lang)}
                 </h2>
@@ -238,7 +238,7 @@ export default function AboutPage() {
                 {historyBlocks.map((item, i) => (
                   <FadeUp key={i} delay={i * 0.06}>
                     <div className="flex gap-6 md:gap-10 border-t border-sr-border pt-6">
-                      <span className="text-[11px] tracking-[0.05em] text-sr-text/35 uppercase shrink-0 w-20 pt-1">{item.year}</span>
+                      <span className="text-[11px] tracking-[0.05em] text-sr-text/35 shrink-0 w-20 pt-1">{item.year}</span>
                       <p className="text-[14.5px] text-sr-text/65 leading-[1.85]">{item.text}</p>
                     </div>
                   </FadeUp>
@@ -262,7 +262,7 @@ export default function AboutPage() {
             <div className="grid md:grid-cols-2 gap-12 md:gap-20">
               {/* Left — text */}
               <FadeUp>
-                <p className="text-[11px] tracking-[0.06em] text-sr-text/40 uppercase mb-5">{tr(TX.aboutPrinciples, lang)}</p>
+                <p className="text-[11px] tracking-[0.06em] text-sr-text/40 mb-5">{tr(TX.aboutPrinciples, lang)}</p>
                 <h2 className="text-[32px] md:text-[44px] font-semibold text-sr-text tracking-[-0.02em] leading-[1.08] mb-6">
                   {tr(TX.aboutMission, lang)}
                 </h2>
@@ -295,7 +295,7 @@ export default function AboutPage() {
         <section className="py-16 md:py-24 border-b border-sr-border">
           <div className="max-w-[1400px] mx-auto px-6 md:px-10">
             <FadeUp>
-              <p className="text-[11px] tracking-[0.06em] text-sr-text/40 uppercase mb-3">{tr(TX.aboutSpecialists, lang)}</p>
+              <p className="text-[11px] tracking-[0.06em] text-sr-text/40 mb-3">{tr(TX.aboutSpecialists, lang)}</p>
               <h2 className="text-[28px] md:text-[38px] font-semibold text-sr-text tracking-[-0.02em] mb-10">
                 {tr(TX.aboutTeam, lang)}
               </h2>
@@ -310,7 +310,7 @@ export default function AboutPage() {
             <FadeUp>
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
                 <div>
-                  <p className="text-[11px] tracking-[0.06em] text-sr-text/40 uppercase mb-2">{tr(TX.aboutInteriorLabel, lang)}</p>
+                  <p className="text-[11px] tracking-[0.06em] text-sr-text/40 mb-2">{tr(TX.aboutInteriorLabel, lang)}</p>
                   <h2 className="text-[28px] md:text-[36px] font-semibold text-sr-text tracking-[-0.02em]">{tr(TX.aboutSpaceTitle, lang)}</h2>
                 </div>
                 {/* Branch filter tabs */}

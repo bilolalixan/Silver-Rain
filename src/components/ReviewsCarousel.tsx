@@ -110,7 +110,7 @@ export default function ReviewsCarousel() {
                   <Star key={i} size={18} className="fill-sr-primary text-sr-primary" />
                 ))}
               </div>
-              <p className="text-[11px] tracking-[0.08em] text-sr-text/40 uppercase">
+              <p className="text-[11px] tracking-[0.08em] text-sr-text/40">
                 {tr(TX.reviewsRating, lang)}
               </p>
             </div>

@@ -34,7 +34,7 @@ export default function PackageDetailContent({ pkg }: { pkg: (typeof PACKAGES)[n
       {/* Hero text */}
       <section className="max-w-[1400px] mx-auto px-6 md:px-10 pt-8 pb-16 md:pb-20">
         <div className="max-w-3xl">
-          <p className="text-[11px] tracking-[0.06em] text-sr-text/35 mb-4 uppercase">
+          <p className="text-[11px] tracking-[0.06em] text-sr-text/35 mb-4">
             {pkg.subtitle} · Silver Rain
           </p>
           <h1 className="text-[48px] md:text-[68px] font-semibold text-sr-text tracking-[-0.02em] leading-[1.05] mb-6">
@@ -49,7 +49,7 @@ export default function PackageDetailContent({ pkg }: { pkg: (typeof PACKAGES)[n
 
           {/* What's included */}
           <div>
-            <p className="text-[11px] tracking-[0.06em] text-sr-text/35 mb-6 uppercase">
+            <p className="text-[11px] tracking-[0.06em] text-sr-text/35 mb-6">
               {tr(TX.pkgWhatsIncl, lang)}
             </p>
             <ul className="space-y-4">
@@ -66,7 +66,7 @@ export default function PackageDetailContent({ pkg }: { pkg: (typeof PACKAGES)[n
 
           {/* Pricing */}
           <div>
-            <p className="text-[11px] tracking-[0.06em] text-sr-text/35 mb-6 uppercase">
+            <p className="text-[11px] tracking-[0.06em] text-sr-text/35 mb-6">
               {tr(TX.pkgPricing, lang)}
             </p>
             <div className="space-y-3">
@@ -98,7 +98,7 @@ export default function PackageDetailContent({ pkg }: { pkg: (typeof PACKAGES)[n
       {/* Other packages */}
       <section className="border-t border-sr-border py-12 md:py-16">
         <div className="max-w-[1400px] mx-auto px-6 md:px-10">
-          <p className="text-[11px] tracking-[0.06em] text-sr-text/35 mb-6 uppercase">
+          <p className="text-[11px] tracking-[0.06em] text-sr-text/35 mb-6">
             {tr(TX.pkgOthers, lang)}
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

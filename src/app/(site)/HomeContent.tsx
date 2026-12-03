@@ -114,9 +114,9 @@ export default function HomeContent({ content = {}, slides = [], posts = BLOG_PO
                         className="group flex flex-col justify-between bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl p-5 transition-colors"
                       >
                         <div>
-                          <p className="text-[10px] tracking-[0.08em] uppercase text-white/40 mb-2">{categoryLabel}</p>
+                          <p className="text-[10px] tracking-[0.08em] text-white/40 mb-2">{categoryLabel}</p>
                           <h3 className="text-[15px] font-semibold text-white leading-snug mb-2.5">{name}</h3>
-                          <p className="text-[11px] text-white/30 uppercase tracking-[0.04em] mb-1.5">{tr(TX.giftPickWho, lang)}</p>
+                          <p className="text-[11px] text-white/30 tracking-[0.04em] mb-1.5">{tr(TX.giftPickWho, lang)}</p>
                           <p className="text-[12.5px] text-white/60 leading-[1.6]">{tr(pick.who, lang)}</p>
                         </div>
                         <div className="flex items-center justify-between mt-5 pt-4 border-t border-white/10">

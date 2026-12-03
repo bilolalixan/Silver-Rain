@@ -62,7 +62,7 @@ export default function Footer() {
           <div>
             <div className="mb-5">
               <span className="text-[18px] font-bold text-sr-text block leading-tight tracking-tight">Silver Rain</span>
-              <span className="text-[10px] tracking-[0.12em] uppercase text-sr-text mt-0.5 block">Health Center</span>
+              <span className="text-[10px] tracking-[0.12em] text-sr-text mt-0.5 block">Health Center</span>
             </div>
             <p className="text-[13px] text-sr-text leading-[1.8] mb-7 max-w-[230px]">
               {tr(TX.footerTagline, lang)}
@@ -126,7 +126,7 @@ export default function Footer() {
 
           {/* Quick links */}
           <div>
-            <h3 className="text-[11px] font-semibold uppercase tracking-[0.1em] text-sr-text mb-5">{tr(TX.footerColSvc, lang)}</h3>
+            <h3 className="text-[11px] font-semibold tracking-[0.1em] text-sr-text mb-5">{tr(TX.footerColSvc, lang)}</h3>
             <ul className="space-y-3">
               {SERVICES.slice(0, 6).map((s) => (
                 <li key={s.slug}>
@@ -147,7 +147,7 @@ export default function Footer() {
 
           {/* Patients / Info */}
           <div>
-            <h3 className="text-[11px] font-semibold uppercase tracking-[0.1em] text-sr-text mb-5">{tr(TX.footerColPat, lang)}</h3>
+            <h3 className="text-[11px] font-semibold tracking-[0.1em] text-sr-text mb-5">{tr(TX.footerColPat, lang)}</h3>
             <ul className="space-y-3">
               <li><Link href="/about" className="text-[13px] text-sr-text hover:text-sr-text transition-colors">{tr(TX.navAbout, lang)}</Link></li>
               <li><Link href="/packages" className="text-[13px] text-sr-text hover:text-sr-text transition-colors">{tr(TX.footerPkgLink, lang)}</Link></li>
@@ -160,7 +160,7 @@ export default function Footer() {
 
           {/* Branches */}
           <div>
-            <h3 className="text-[11px] font-semibold uppercase tracking-[0.1em] text-sr-text mb-5">{tr(TX.footerColBranches, lang)}</h3>
+            <h3 className="text-[11px] font-semibold tracking-[0.1em] text-sr-text mb-5">{tr(TX.footerColBranches, lang)}</h3>
             <ul className="space-y-4">
               {BRANCHES.map((b) => (
                 <li key={b.id} className="flex gap-3">
@@ -181,7 +181,7 @@ export default function Footer() {
 
           {/* Get in touch */}
           <div>
-            <h3 className="text-[11px] font-semibold uppercase tracking-[0.1em] text-sr-text mb-5">{tr(TX.footerColContact, lang)}</h3>
+            <h3 className="text-[11px] font-semibold tracking-[0.1em] text-sr-text mb-5">{tr(TX.footerColContact, lang)}</h3>
             <ul className="space-y-4">
               <li className="flex gap-3">
                 <Phone size={14} className="text-sr-text shrink-0 mt-[3px]" />

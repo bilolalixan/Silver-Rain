@@ -101,7 +101,7 @@ export default function BranchesSection() {
       <div className="max-w-[1400px] mx-auto px-6 md:px-10">
         <div className="flex items-end justify-between mb-8">
           <div>
-            <p className="text-[11px] tracking-[0.06em] text-sr-text/40 uppercase mb-3">
+            <p className="text-[11px] tracking-[0.06em] text-sr-text/40 mb-3">
               {tr(TX.branchesLabel, lang)}
             </p>
             <h2 className="text-[26px] md:text-[32px] font-semibold text-sr-text tracking-[-0.02em]">

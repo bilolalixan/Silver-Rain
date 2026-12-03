@@ -136,7 +136,7 @@ export default function CurrencyConverter() {
                 <div className="absolute top-[calc(100%+6px)] left-0 z-50 bg-sr-bg border border-sr-border rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.08)] py-2 min-w-[280px] max-h-[360px] overflow-y-auto">
                   {Object.entries(grouped).map(([cat, svcs]) => (
                     <div key={cat}>
-                      <p className="text-[10px] tracking-[0.06em] text-sr-text/35 uppercase px-4 pt-3 pb-1.5">{cat}</p>
+                      <p className="text-[10px] tracking-[0.06em] text-sr-text/35 px-4 pt-3 pb-1.5">{cat}</p>
                       {svcs.map((svc) => (
                         <button
                           key={svc.slug}
@@ -181,7 +181,7 @@ export default function CurrencyConverter() {
               <div className="absolute top-[calc(100%+6px)] left-0 z-50 bg-sr-bg border border-sr-border rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.08)] py-2 min-w-[260px]">
                 {PACKAGES.map((pkg) => (
                   <div key={pkg.id}>
-                    <p className="text-[10px] tracking-[0.06em] text-sr-text/35 uppercase px-4 pt-3 pb-1.5">
+                    <p className="text-[10px] tracking-[0.06em] text-sr-text/35 px-4 pt-3 pb-1.5">
                       {pkg.name}
                       {pkg.popular && <span className="ml-1.5 bg-sr-primary text-white text-[9px] px-1.5 py-0.5 rounded-full">Хит</span>}
                     </p>

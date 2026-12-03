@@ -136,7 +136,7 @@ export default async function BlogPostPage({ params }: Props) {
         {/* Related posts */}
         {related.length > 0 && (
           <div className="mt-16 pt-8 border-t border-sr-border">
-            <p className="text-[11px] tracking-[0.06em] text-sr-text/40 uppercase mb-4">Читайте также</p>
+            <p className="text-[11px] tracking-[0.06em] text-sr-text/40 mb-4">Читайте также</p>
             <StaggerContainer className="flex flex-col">
               {related.map((r, i) => (
                 <StaggerItem key={r.slug}>

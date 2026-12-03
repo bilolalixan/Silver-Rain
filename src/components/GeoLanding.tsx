@@ -39,7 +39,7 @@ export default function GeoLanding({ country, title, subtitle, description, hero
             <FadeUp delay={0.5}>
               <div className="flex items-center gap-2 mb-4">
                 <Plane size={12} className="text-white/50" />
-                <span className="text-[10.5px] tracking-[0.07em] text-white/50 uppercase">SPA-туризм · {country}</span>
+                <span className="text-[10.5px] tracking-[0.07em] text-white/50">SPA-туризм · {country}</span>
               </div>
             </FadeUp>
             <TextReveal
@@ -134,7 +134,7 @@ export default function GeoLanding({ country, title, subtitle, description, hero
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1 min-w-0">
-                          <p className="text-[11px] tracking-[0.05em] text-sr-text/35 mb-1 uppercase">{s.category.ru}</p>
+                          <p className="text-[11px] tracking-[0.05em] text-sr-text/35 mb-1">{s.category.ru}</p>
                           <p className="text-[15px] font-medium text-sr-text group-hover:text-sr-primary transition-colors leading-snug">
                             {s.title.ru}
                           </p>

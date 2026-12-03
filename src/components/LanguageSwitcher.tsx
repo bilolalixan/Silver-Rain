@@ -51,7 +51,7 @@ export default function LanguageSwitcher() {
         aria-label="Выбрать язык"
       >
         <Globe size={15} />
-        <span className="text-[13px] font-medium hidden sm:block">{current.code.toUpperCase()}</span>
+        <span className="text-[13px] font-medium hidden sm:block">{current.code.charAt(0).toUpperCase() + current.code.slice(1)}</span>
       </button>
 
       {open && (

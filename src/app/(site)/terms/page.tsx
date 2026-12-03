@@ -95,7 +95,7 @@ export default function TermsPage() {
   return (
     <div className="pt-[68px] bg-sr-bg min-h-screen">
       <div className="max-w-[720px] mx-auto px-6 md:px-10 py-16 md:py-20">
-        <p className="text-[11px] tracking-[0.06em] text-sr-text/40 uppercase mb-4">{tr(EYEBROW, lang)}</p>
+        <p className="text-[11px] tracking-[0.06em] text-sr-text/40 mb-4">{tr(EYEBROW, lang)}</p>
         <h1 className="text-[32px] md:text-[44px] font-semibold text-sr-text tracking-[-0.02em] leading-[1.12] mb-4">
           {tr(TITLE, lang)}
         </h1>

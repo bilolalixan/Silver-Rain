@@ -309,7 +309,7 @@ export default function HeroSlider({ slides: dbSlides = [] }: { slides?: DbSlide
             style={{ width: `${100 / SLIDES_ACTIVE.length}%` }}
           >
             <div className="w-full px-6 md:px-14 py-10 md:py-16 flex flex-col items-center text-center pointer-events-auto gap-0">
-              <p className="text-[10px] md:text-[11px] tracking-[0.06em] text-white/45 mb-4 md:mb-7 uppercase">
+              <p className="text-[10px] md:text-[11px] tracking-[0.06em] text-white/45 mb-4 md:mb-7">
                 {t(s.label, lang)}
               </p>
               <h1 className="text-[32px] md:text-[64px] lg:text-[78px] leading-[1.1] font-semibold text-white tracking-[-0.02em] mb-4 md:mb-5 whitespace-pre-line">

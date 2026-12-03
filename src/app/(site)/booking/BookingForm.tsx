@@ -84,7 +84,7 @@ function ServiceSelect({ value, onChange, lang, branch }: { value: string; onCha
             {/* Packages section */}
             {branchPackages.length > 0 && (
               <>
-                <p className="px-4 pt-2 pb-1 text-[10px] tracking-[0.07em] text-sr-text/35 uppercase font-medium">
+                <p className="px-4 pt-2 pb-1 text-[10px] tracking-[0.07em] text-sr-text/35 font-medium">
                   {tr({ ru: "Пакеты", uz: "Paketlar", en: "Packages" } as any, lang as any)}
                 </p>
                 {branchPackages.map((p) => (
@@ -112,7 +112,7 @@ function ServiceSelect({ value, onChange, lang, branch }: { value: string; onCha
             )}
 
             {/* Services section */}
-            <p className="px-4 pt-1 pb-1 text-[10px] tracking-[0.07em] text-sr-text/35 uppercase font-medium">
+            <p className="px-4 pt-1 pb-1 text-[10px] tracking-[0.07em] text-sr-text/35 font-medium">
               {tr({ ru: "Услуги", uz: "Xizmatlar", en: "Services" } as any, lang as any)}
             </p>
             {branchServices.map((s) => (
@@ -146,11 +146,11 @@ function ServiceSelect({ value, onChange, lang, branch }: { value: string; onCha
                   <p className="text-[11.5px] text-sr-text/55 leading-[1.6] flex-1">{tr(hovered.item.description, lang as any)}</p>
                   <div className="border-t border-sr-border pt-3 flex flex-col gap-1">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10.5px] tracking-[0.05em] text-sr-text/35 uppercase">{tr({ ru: "Цена", uz: "Narx", en: "Price" } as any, lang as any)}</span>
+                      <span className="text-[10.5px] tracking-[0.05em] text-sr-text/35">{tr({ ru: "Цена", uz: "Narx", en: "Price" } as any, lang as any)}</span>
                       <span className="text-[13px] font-semibold text-sr-text">{formatPrice(hovered.item.price)}</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-[10.5px] tracking-[0.05em] text-sr-text/35 uppercase">{tr({ ru: "Длительность", uz: "Davomiyligi", en: "Duration" } as any, lang as any)}</span>
+                      <span className="text-[10.5px] tracking-[0.05em] text-sr-text/35">{tr({ ru: "Длительность", uz: "Davomiyligi", en: "Duration" } as any, lang as any)}</span>
                       <span className="text-[12px] text-sr-text/60">{tr(hovered.item.duration, lang as any)}</span>
                     </div>
                   </div>
@@ -169,7 +169,7 @@ function ServiceSelect({ value, onChange, lang, branch }: { value: string; onCha
                   </ul>
                   <div className="border-t border-sr-border pt-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10.5px] tracking-[0.05em] text-sr-text/35 uppercase">{tr({ ru: "От", uz: "Dan", en: "From" } as any, lang as any)}</span>
+                      <span className="text-[10.5px] tracking-[0.05em] text-sr-text/35">{tr({ ru: "От", uz: "Dan", en: "From" } as any, lang as any)}</span>
                       <span className="text-[13px] font-semibold text-sr-text">{formatPrice(hovered.item.price)}</span>
                     </div>
                   </div>

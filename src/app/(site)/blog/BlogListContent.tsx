@@ -102,7 +102,7 @@ export default function BlogListContent({ posts }: { posts: BlogPostData[] }) {
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1 min-w-0">
-                          <p className="text-[11px] tracking-[0.05em] text-sr-text/35 mb-1.5 uppercase">
+                          <p className="text-[11px] tracking-[0.05em] text-sr-text/35 mb-1.5">
                             {tr(post.category, lang)} · {tr(post.readTime, lang)}
                           </p>
                           <p className="text-[15px] font-medium text-sr-text group-hover:text-sr-primary transition-colors leading-snug">
@@ -135,7 +135,7 @@ export default function BlogListContent({ posts }: { posts: BlogPostData[] }) {
                 className="flex items-start justify-between border-t border-sr-border py-4 gap-3 group"
               >
                 <div>
-                  <p className="text-[10.5px] tracking-[0.05em] text-sr-text/35 mb-1 uppercase">{tr(post.category, lang)}</p>
+                  <p className="text-[10.5px] tracking-[0.05em] text-sr-text/35 mb-1">{tr(post.category, lang)}</p>
                   <p className="text-[14px] font-medium text-sr-text leading-snug">{tr(post.title, lang)}</p>
                   <p className="text-[11.5px] text-sr-text/40 mt-0.5">{tr(post.readTime, lang)}</p>
                 </div>

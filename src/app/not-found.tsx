@@ -18,7 +18,7 @@ export default function NotFound() {
       <Header />
       <main className="flex-1 flex items-center justify-center pt-[68px] pb-24 px-6">
         <div className="max-w-[520px] mx-auto text-center">
-          <p className="text-[11px] tracking-[0.06em] text-sr-text/40 uppercase mb-4">
+          <p className="text-[11px] tracking-[0.06em] text-sr-text/40 mb-4">
             {tr(TX.notFoundEyebrow, lang)}
           </p>
           <h1 className="text-[96px] md:text-[140px] font-semibold text-sr-primary leading-none tracking-[-0.03em] mb-4">

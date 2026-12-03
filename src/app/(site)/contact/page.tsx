@@ -35,7 +35,7 @@ export default function ContactPage() {
 
             {/* Branch label */}
             <div className="mb-10">
-              <span className="text-[11px] tracking-[0.06em] text-sr-text/35 uppercase">
+              <span className="text-[11px] tracking-[0.06em] text-sr-text/35">
                 {String(idx + 1).padStart(2, "0")}
               </span>
               <h2 className="text-[28px] md:text-[36px] font-semibold text-sr-text tracking-[-0.02em] mt-1">
@@ -54,7 +54,7 @@ export default function ContactPage() {
                     <MapPin size={16} className="text-sr-text/50" />
                   </div>
                   <div>
-                    <h3 className="text-[13px] font-medium text-sr-text/40 tracking-[0.04em] uppercase mb-1">{tr(TX.contactAddress, lang)}</h3>
+                    <h3 className="text-[13px] font-medium text-sr-text/40 tracking-[0.04em] mb-1">{tr(TX.contactAddress, lang)}</h3>
                     <a
                       href={`https://yandex.uz/maps/?ll=${branch.lng},${branch.lat}&z=17&pt=${branch.lng},${branch.lat}`}
                       target="_blank"
@@ -72,7 +72,7 @@ export default function ContactPage() {
                     <Phone size={16} className="text-sr-text/50" />
                   </div>
                   <div>
-                    <h3 className="text-[13px] font-medium text-sr-text/40 tracking-[0.04em] uppercase mb-1">{tr(TX.contactPhone, lang)}</h3>
+                    <h3 className="text-[13px] font-medium text-sr-text/40 tracking-[0.04em] mb-1">{tr(TX.contactPhone, lang)}</h3>
                     <a href={`tel:${branch.phone.replace(/[\s-]/g, "")}`}
                       className="text-[14px] text-sr-text hover:opacity-60 transition-opacity block">
                       {branch.phone}
@@ -85,7 +85,7 @@ export default function ContactPage() {
                     <Clock size={16} className="text-sr-text/50" />
                   </div>
                   <div>
-                    <h3 className="text-[13px] font-medium text-sr-text/40 tracking-[0.04em] uppercase mb-1">{tr(TX.contactHours, lang)}</h3>
+                    <h3 className="text-[13px] font-medium text-sr-text/40 tracking-[0.04em] mb-1">{tr(TX.contactHours, lang)}</h3>
                     <p className="text-[14px] text-sr-text">{tr(branch.hours, lang)}</p>
                   </div>
                 </div>

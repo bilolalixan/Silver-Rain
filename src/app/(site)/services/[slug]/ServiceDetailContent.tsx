@@ -34,7 +34,7 @@ export default function ServiceDetailContent({ service, related, blogPosts }: Pr
       {/* Hero text */}
       <section className="max-w-[1400px] mx-auto px-6 md:px-10 pt-8 pb-16 md:pb-20">
         <div className="max-w-3xl">
-          <p className="text-[11px] tracking-[0.06em] text-sr-text/35 mb-4 uppercase">
+          <p className="text-[11px] tracking-[0.06em] text-sr-text/35 mb-4">
             {tr(service.category, lang)} · Silver Rain
           </p>
           <h1 className="text-[48px] md:text-[68px] font-semibold text-sr-text tracking-[-0.02em] leading-[1.05] mb-6">
@@ -52,7 +52,7 @@ export default function ServiceDetailContent({ service, related, blogPosts }: Pr
 
           {/* Left — benefits */}
           <div>
-            <p className="text-[11px] tracking-[0.06em] text-sr-text/35 mb-6 uppercase">
+            <p className="text-[11px] tracking-[0.06em] text-sr-text/35 mb-6">
               {tr(TX.sdBenefits, lang)}
             </p>
             <ul className="space-y-4">
@@ -69,7 +69,7 @@ export default function ServiceDetailContent({ service, related, blogPosts }: Pr
             {/* Areas */}
             {service.areas.length > 0 && (
               <div className="mt-10">
-                <p className="text-[11px] tracking-[0.06em] text-sr-text/35 mb-4 uppercase">
+                <p className="text-[11px] tracking-[0.06em] text-sr-text/35 mb-4">
                   {tr(TX.sdAreas, lang)}
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -85,7 +85,7 @@ export default function ServiceDetailContent({ service, related, blogPosts }: Pr
 
           {/* Right — booking */}
           <div>
-            <p className="text-[11px] tracking-[0.06em] text-sr-text/35 mb-6 uppercase">
+            <p className="text-[11px] tracking-[0.06em] text-sr-text/35 mb-6">
               {tr(TX.sdCost, lang)}
             </p>
 
@@ -132,7 +132,7 @@ export default function ServiceDetailContent({ service, related, blogPosts }: Pr
       {/* About */}
       <section className="border-t border-sr-border">
         <div className="max-w-[1400px] mx-auto px-6 md:px-10 py-14 md:py-16 max-w-3xl">
-          <p className="text-[11px] tracking-[0.06em] text-sr-text/35 mb-6 uppercase">
+          <p className="text-[11px] tracking-[0.06em] text-sr-text/35 mb-6">
             {tr(TX.sdAbout, lang)}
           </p>
           <p className="text-[15px] text-sr-text leading-[1.85]">
@@ -144,7 +144,7 @@ export default function ServiceDetailContent({ service, related, blogPosts }: Pr
       {/* Related */}
       <section className="border-t border-sr-border py-12 md:py-16">
         <div className="max-w-[1400px] mx-auto px-6 md:px-10">
-          <p className="text-[11px] tracking-[0.06em] text-sr-text/35 mb-6 uppercase">
+          <p className="text-[11px] tracking-[0.06em] text-sr-text/35 mb-6">
             {tr(TX.sdRelatedLabel, lang)}
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
