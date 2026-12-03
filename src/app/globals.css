@@ -205,3 +205,6 @@ img { display: block; }
   from { transform: translateY(8px); opacity: 0.6; }
   to   { transform: translateY(0);   opacity: 1; }
 }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

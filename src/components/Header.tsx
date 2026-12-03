@@ -24,6 +24,9 @@ export default function Header() {
   const { lang } = useLang();
   const { theme, toggle } = useTheme();
   const router = useRouter();
+  // On the home page the header floats over the full-bleed hero until the user scrolls.
+  const isHome = pathname === "/" || pathname === "/uz" || pathname === "/en";
+  const overlay = isHome && !scrolled;
 
   const NAV_LINKS = [
     { href: "/",         label: t(T.nav.home,     lang) },
@@ -49,7 +52,8 @@ export default function Header() {
   return (
     <header
       className={cn(
-        "fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-sr-bg",
+        "fixed top-0 left-0 right-0 z-50 transition-all duration-300",
+        overlay ? "bg-transparent text-white" : "bg-sr-bg",
         scrolled && "border-b border-sr-border",
         hidden && "-translate-y-full"
       )}
@@ -59,7 +63,7 @@ export default function Header() {
         {/* LEFT — Logo */}
         <Link href="/" className="shrink-0">
           <img
-            src={theme === "dark" ? "/logo-white.svg" : "/logo-dark.svg"}
+            src={theme === "dark" || overlay ? "/logo-white.svg" : "/logo-dark.svg"}
             alt="Silver Rain"
             style={{ height: "38px", width: "auto", maxWidth: "none" }}
           />
@@ -75,9 +79,11 @@ export default function Header() {
                 href={link.href}
                 className={cn(
                   "px-4 py-2 text-[13.5px] rounded-full transition-all duration-200 tracking-wide",
-                  active
-                    ? "text-sr-text font-medium"
-                    : "text-sr-text/50 hover:text-sr-text"
+                  overlay
+                    ? active ? "text-white font-medium" : "text-white/70 hover:text-white"
+                    : active
+                      ? "text-sr-text font-medium"
+                      : "text-sr-text/50 hover:text-sr-text"
                 )}
               >
                 {link.label}
@@ -91,11 +97,11 @@ export default function Header() {
           <button
             onClick={toggle}
             aria-label="Toggle theme"
-            className="flex items-center justify-center w-9 h-9 rounded-full text-sr-text/50 hover:text-sr-text transition-all"
+            className={cn("flex items-center justify-center w-9 h-9 rounded-full transition-all", overlay ? "text-white/70 hover:text-white" : "text-sr-text/50 hover:text-sr-text")}
           >
             {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
           </button>
-          <LanguageSwitcher />
+          <span className={cn("contents", overlay && "[&>div>button]:text-white!")}><LanguageSwitcher /></span>
           <Link
             href="/booking"
             className="inline-flex items-center gap-2 bg-sr-primary text-white text-[13px] font-medium px-5 h-9 rounded-full hover:bg-[#5c0000] transition-colors"
@@ -109,14 +115,14 @@ export default function Header() {
           <button
             onClick={toggle}
             aria-label="Toggle theme"
-            className="flex items-center justify-center w-9 h-9 rounded-full text-sr-text/50 hover:text-sr-text transition-all"
+            className={cn("flex items-center justify-center w-9 h-9 rounded-full transition-all", overlay ? "text-white/70 hover:text-white" : "text-sr-text/50 hover:text-sr-text")}
           >
             {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
           </button>
-          <LanguageSwitcher />
+          <span className={cn("contents", overlay && "[&>div>button]:text-white!")}><LanguageSwitcher /></span>
           <Sheet>
             <SheetTrigger
-              className="flex items-center justify-center w-9 h-9 text-sr-text/60 hover:text-sr-text rounded-full transition-colors"
+              className={cn("flex items-center justify-center w-9 h-9 rounded-full transition-colors", overlay ? "text-white/80 hover:text-white" : "text-sr-text/60 hover:text-sr-text")}
               aria-label="Меню"
             >
               <Menu size={19} />
