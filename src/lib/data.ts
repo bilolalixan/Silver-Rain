@@ -34,36 +34,6 @@ export const SERVICES = [
     ],
   },
   {
-    slug: "deep-tissue-massage",
-    title: r("Глубокотканный массаж","Deep Tissue Massage","Chuqur to'qima massaji","Терең тіндік массаж","Терең тканьдык массаж","Derin Doku Masajı","Dərin Toxuma Masajı","Масаж глибоких тканин"),
-    category: r("Массаж","Massage","Massaj","Массаж","Массаж","Masaj","Masaj","Масаж","按摩","Masaje","Массаж"),
-    description: r(
-      "Интенсивный массаж глубоких слоёв мышц. Эффективен при хронических болях, спортивных травмах и мышечных зажимах.",
-      "Intensive deep muscle massage. Effective for chronic pain, sports injuries and muscle knots.",
-      "Chuqur mushak qatlamlarini intensiv massaj qilish. Surunkali og'riq va sport shikastlanishlarida samarali."
-    ),
-    longDescription: r("Глубокотканный массаж воздействует на глубокие слои мышечной ткани и фасций. Эта техника особенно эффективна для снятия хронических болей в спине, шее и плечах, а также для реабилитации после травм.","Deep tissue massage works on the deep layers of muscle tissue and fascia. This technique is especially effective for relieving chronic pain in the back, neck and shoulders, and for rehabilitation after injuries.","Chuqur to'qima massaji muskul to'qimasi va fatsiyaning chuqur qatlamlariga ta'sir qiladi. Bu texnika orqa, bo'yin va yelkadagi surunkali og'riqlarni bartaraf etishda samarali.",undefined,undefined,undefined,undefined,undefined,"深层组织按摩作用于肌肉组织和筋膜的深层。这种技术对缓解背部、颈部和肩部的慢性疼痛以及伤后康复特别有效。","El masaje de tejido profundo actúa sobre las capas profundas del tejido muscular y la fascia. Es especialmente eficaz para el dolor crónico en espalda, cuello y hombros, y para la rehabilitación tras lesiones.","Массажи бофтаи чуқур ба қабатҳои амиқи бофтаи мушак таъсир мерасонад. Ин техника барои рафъи дардҳои музмин дар пушт, гардан ва китфҳо хеле самаранок аст."),
-    price: 750000,
-    duration: r("60 / 90 мин","60 / 90 min","60 / 90 daq","60 / 90 мин","60 / 90 мүн","60 / 90 dak","60 / 90 dəq","60 / 90 хв"),
-    image: "https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?w=800&q=80",
-    benefits: [
-      r("Снятие хронических болей","Chronic pain relief","Surunkali og'riqni bartaraf etish","Созылмалы ауруды жою","Созулмалуу ооруну жоюу","Kronik ağrı giderme","Xronik ağrının aradan qaldırılması","Зняття хронічних болей","缓解慢性疼痛","Alivio del dolor crónico","Рафъи дардҳои музмин"),
-      r("Работа с мышечными зажимами","Muscle knot release","Mushak qotishmalarini davolash","Бұлшықет кілемшелерімен жұмыс","Булчуң кысылмаларын иштетүү","Kas spazmları ile çalışma","Əzələ spazmlarının işlənməsi","Робота з м'язовими затисками","消除肌肉痉挛","Tratamiento de nudos musculares","Кор бо кашишҳои мушакҳо"),
-      r("Реабилитация","Rehabilitation","Reabilitatsiya","Реабилитация","Реабилитация","Rehabilitasyon","Reabilitasiya","Реабілітація","康复","Rehabilitación","Реабилитатсия"),
-      r("Улучшение осанки","Posture improvement","Qad-qomatni yaxshilash","Дұрыс тұруды жақсарту","Денени тузатуу","Duruşu iyileştirme","Duruşun yaxşılaşdırılması","Покращення постави","改善姿势","Mejora de la postura","Беҳтар кардани қомат"),
-    ],
-    areas: [
-      r("Всё тело","Whole body","Butun tana","Бүкіл дене","Бүткүл дене","Tüm vücut","Bütün bədən","Все тіло","全身","Cuerpo entero","Тамоми бадан"),
-      r("Спина","Back","Orqa","Арқа","Арка","Sırt","Arxa","Спина","背部","Espalda","Пушт"),
-      r("Шея","Neck","Bo'yin","Мойын","Моюн","Boyun","Boyun","Шия","颈部","Cuello","Гардан"),
-      r("Плечи","Shoulders","Yelkalar","Иықтар","Ийиктер","Omuzlar","Çiynlər","Плечі","肩部","Hombros","Китфҳо"),
-    ],
-    pricing: [
-      { label: r("60 минут","60 min","60 daqiqa","60 минут","60 мүнөт","60 dakika","60 dəqiqə","60 хвилин"), price: 750000 },
-      { label: r("90 минут","90 min","90 daqiqa","90 минут","90 мүнөт","90 dakika","90 dəqiqə","90 хвилин"), price: 1000000 },
-    ],
-  },
-  {
     slug: "hot-stone-massage",
     title: r("Массаж горячими камнями","Hot Stone Massage","Issiq tosh massaji","Ыстық тас массажы","Ысык таш массажы","Sıcak Taş Masajı","İsti Daş Masajı","Масаж гарячим камінням"),
     category: r("Массаж","Massage","Massaj","Массаж","Массаж","Masaj","Masaj","Масаж","按摩","Masaje","Массаж"),
@@ -88,85 +58,6 @@ export const SERVICES = [
     pricing: [
       { label: r("60 минут","60 min","60 daqiqa","60 минут","60 мүнөт","60 dakika","60 dəqiqə","60 хвилин"), price: 850000 },
       { label: r("90 минут","90 min","90 daqiqa","90 минут","90 мүнөт","90 dakika","90 dəqiqə","90 хвилин"), price: 1100000 },
-    ],
-  },
-  {
-    slug: "japanese-stretch-massage",
-    title: r("Японский растяжечный массаж","Japanese Stretch Massage","Yapon cho'zish massaji","Жапондық созылу массажы","Японский созулуу массажы","Japon Germe Masajı","Yapon Gərginlik Masajı","Японський стретчинг-масаж"),
-    category: r("Массаж","Massage","Massaj","Массаж","Массаж","Masaj","Masaj","Масаж","按摩","Masaje","Массаж"),
-    description: r(
-      "Уникальная японская техника, сочетающая массаж и растяжку. Улучшает гибкость, осанку и общее самочувствие.",
-      "Unique Japanese technique combining massage and stretching. Improves flexibility, posture and overall wellbeing.",
-      "Massaj va cho'zishni birlashtirgan noyob yapon texnikasi. Egiluvchanlik, qad-qomat va umumiy ahvolni yaxshilaydi."
-    ),
-    longDescription: r("Японский растяжечный массаж объединяет элементы шиацу, асистированной растяжки и работы с энергетическими меридианами. Идеален для повышения гибкости суставов, коррекции осанки и глубокой релаксации.","Japanese stretch massage combines shiatsu, assisted stretching and energy meridian work. Ideal for improving joint flexibility, correcting posture and deep relaxation.","Yapon cho'zish massaji shiatsu, yordamchi cho'zish va energiya meridianlar bilan ishlashni birlashtiradi. Buğum egiluvchanligini oshirish va chuqur relaksatsiya uchun ideal.",undefined,undefined,undefined,undefined,undefined,"日式拉伸按摩融合了指压、辅助拉伸和能量经络疏通。适合改善关节柔韧性、矫正姿势和深度放松。","El masaje de estiramiento japonés combina shiatsu, estiramientos asistidos y trabajo con meridianos energéticos. Ideal para mejorar la flexibilidad articular, corregir la postura y lograr relajación profunda.","Массажи тӯлоб-кашии Ҷопонӣ шиатсу, кашиши ёрирасон ва кори бо меридианҳои энергетикиро мепайвандад. Барои беҳтар кардани чандирии буғумҳо ва оромии чуқур мувофиқ аст."),
-    price: 1000000,
-    duration: r("90 мин","90 min","90 daq","90 мин","90 мүн","90 dak","90 dəq","90 хв"),
-    image: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=800&q=80",
-    benefits: [
-      r("Улучшение гибкости","Flexibility improvement","Egiluvchanlikni yaxshilash","Икемділікті жақсарту","Ийкемдүүлүктү жакшыртуу","Esnekliği artırma","Çevikliyin yaxşılaşdırılması","Покращення гнучкості","提高柔韧性","Mejora de la flexibilidad","Беҳтар кардани чандирӣ"),
-      r("Коррекция осанки","Posture correction","Qad-qomatni tuzatish","Позаны түзету","Денени оңдоо","Duruş düzeltme","Duruşun korreksiyası","Корекція постави","矫正姿势","Corrección de la postura","Ислоҳи қомат"),
-      r("Работа с меридианами","Meridian work","Meridianlar bilan ishlash","Меридиандармен жұмыс","Меридиандар менен иштөө","Meridyanlarla çalışma","Meridianlarla iş","Робота з меридіанами","经络疏通","Trabajo con meridianos","Кор бо меридианҳо"),
-      r("Глубокая релаксация","Deep relaxation","Chuqur relaksatsiya","Терең релаксация","Терең релаксация","Derin relaksasyon","Dərin relaksasiya","Глибока релаксація","深度放松","Relajación profunda","Оромии чуқур"),
-    ],
-    areas: [
-      r("Всё тело","Whole body","Butun tana","Бүкіл дене","Бүткүл дене","Tüm vücut","Bütün bədən","Все тіло","全身","Cuerpo entero","Тамоми бадан"),
-    ],
-    pricing: [
-      { label: r("90 минут","90 min","90 daqiqa","90 минут","90 мүнөт","90 dakika","90 dəqiqə","90 хвилин"), price: 1000000 },
-    ],
-  },
-  {
-    slug: "pressotherapy",
-    title: r("Прессотерапия","Pressotherapy","Pressoterapiya","Прессотерапия","Прессотерапия","Pressoterapı","Pressoterapiya","Пресотерапія"),
-    category: r("Аппаратные процедуры","Device Procedures","Apparat protseduralari","Аппараттық процедуралар","Аппараттык процедуралар","Cihaz Prosedürleri","Cihaz Prosedurları","Апаратні процедури","仪器护理","Procedimientos con dispositivos","Расмиётҳои таҷҳизотӣ"),
-    description: r(
-      "Аппаратный лимфодренажный массаж. Выводит токсины, уменьшает отёки, улучшает контуры тела.",
-      "Device lymphatic drainage massage. Removes toxins, reduces swelling, improves body contours.",
-      "Apparat limfa drenaj massaji. Zaharli moddalarni chiqaradi, shishni kamaytiradi, tana konturlarini yaxshilaydi."
-    ),
-    longDescription: r("Прессотерапия — аппаратный метод воздействия на лимфатическую систему с помощью сжатого воздуха. Процедура эффективно выводит токсины, уменьшает отёки, борется с целлюлитом и улучшает кровообращение.","Pressotherapy is a hardware method of stimulating the lymphatic system using compressed air. The procedure effectively removes toxins, reduces swelling, combats cellulite and improves circulation.","Pressoterapiya siqilgan havo yordamida limfa tizimiga ta'sir qiluvchi apparat usulidir. Protsedura zaharli moddalarni samarali chiqaradi, shishni kamaytiradi va qon aylanishini yaxshilaydi.",undefined,undefined,undefined,undefined,undefined,"压力疗法是利用压缩空气刺激淋巴系统的仪器方法。该疗程有效排出毒素、减轻水肿、对抗橘皮组织并改善血液循环。","La presoterapia es un método instrumental de estimulación del sistema linfático mediante aire comprimido. El procedimiento elimina toxinas, reduce edemas, combate la celulitis y mejora la circulación.","Прессотерапия усули таҷҳизотии таъсир ба системаи лимфавӣ бо ёрии ҳавои фишурда мебошад. Расмиёт заҳрҳоро хориҷ мекунад, варамро кам мекунад ва гардиши хунро беҳтар мекунад."),
-    price: 250000,
-    duration: r("20 мин","20 min","20 daq","20 мин","20 мүн","20 dak","20 dəq","20 хв"),
-    image: "https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?w=800&q=80",
-    benefits: [
-      r("Лимфодренаж","Lymphatic drainage","Limfa drenaji","Лимфа дренажы","Лимфа дренажы","Lenf drenajı","Limfa drenajı","Лімфодренаж","淋巴引流","Drenaje linfático","Дренажи лимфа"),
-      r("Борьба с отёками","Edema reduction","Shishni kamaytirish","Ісінуді азайту","Шишинди азайтуу","Ödem azaltma","Ödemin azaldılması","Зменшення набряків","消除水肿","Reducción de edemas","Мубориза бо варам"),
-      r("Выведение токсинов","Toxin removal","Zaharli moddalarni chiqarish","Токсиндерді шығару","Токсиндерди чыгаруу","Toksin atma","Toksinlərin çıxarılması","Виведення токсинів","排毒","Eliminación de toxinas","Хориҷ кардани заҳрҳо"),
-      r("Антицеллюлитный эффект","Anti-cellulite effect","Sellyulitga qarshi ta'sir","Целлюлитке қарсы әсер","Целлюлитке каршы таасир","Selülit karşıtı etki","Selülitə qarşı təsir","Антицелюлітний ефект","抗橘皮效果","Efecto anticelulítico","Таъсири зидди целлюлит"),
-    ],
-    areas: [
-      r("Всё тело","Whole body","Butun tana","Бүкіл дене","Бүткүл дене","Tüm vücut","Bütün bədən","Все тіло","全身","Cuerpo entero","Тамоми бадан"),
-      r("Ноги","Legs","Oyoqlar","Аяқтар","Буттар","Bacaklar","Ayaqlar","Ноги","腿部","Piernas","Пойҳо"),
-    ],
-    pricing: [
-      { label: r("20 минут","20 min","20 daqiqa","20 минут","20 мүнөт","20 dakika","20 dəqiqə","20 хвилин"), price: 250000 },
-    ],
-  },
-  {
-    slug: "foam-massage",
-    title: r("Пенный массаж","Foam Massage","Ko'pikli massaj","Көпіршікті массаж","Көбүктүү массаж","Köpük Masajı","Köpük Masajı","Пінний масаж"),
-    category: r("Массаж","Massage","Massaj","Массаж","Массаж","Masaj","Masaj","Масаж","按摩","Masaje","Массаж"),
-    description: r(
-      "Нежный расслабляющий массаж с ароматной пеной на основе натуральных масел. Очищает и питает кожу.",
-      "Gentle relaxing massage with fragrant foam based on natural oils. Cleanses and nourishes the skin.",
-      "Tabiiy moylar asosidagi xushbo'y ko'pikli yumshoq dam oldiradigan massaj. Terini tozalaydi va oziqlantiradi."
-    ),
-    longDescription: r("Пенный массаж — процедура, сочетающая мягкие массажные техники с богатой ароматной пеной на основе натуральных масел. Идеально подходит для тех, кто ищет мягкое, но эффективное расслабление.","Foam massage combines gentle massage techniques with rich fragrant foam based on natural oils. Perfect for those seeking gentle but effective relaxation.","Ko'pikli massaj tabiiy moylar asosidagi xushbo'y ko'pik bilan yumshoq massaj texnikalarini birlashtiradi. Yumshoq, ammo samarali dam olishni istaydiganlar uchun ideal.",undefined,undefined,undefined,undefined,undefined,"泡沫按摩将温和按摩技术与天然精油制成的丰富香味泡沫相结合。非常适合寻求温和而有效放松的人士。","El masaje de espuma combina técnicas de masaje suaves con espuma fragante a base de aceites naturales. Perfecto para quienes buscan una relajación suave pero efectiva.","Массажи кафкӣ усулҳои нарми массажро бо кафки хушбӯй дар асоси равғанҳои табиӣ мепайвандад. Барои онҳое, ки оромиши мулоим вале самаранок меҷӯянд, беҳтарин интихоб аст."),
-    price: 650000,
-    duration: r("40 мин","40 min","40 daq","40 мин","40 мүн","40 dak","40 dəq","40 хв"),
-    image: "https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=800&q=80",
-    benefits: [
-      r("Нежное очищение","Gentle cleansing","Yumshoq tozalash","Нәзік тазалау","Жумшак тазалоо","Nazik temizleme","Nəzik təmizlənmə","Ніжне очищення","温和清洁","Limpieza suave","Тозакунии нарм"),
-      r("Питание кожи","Skin nourishment","Terini oziqlantirish","Теріні қоректендіру","Терини оздуктуруу","Deri beslemesi","Dərinin qidalandırılması","Живлення шкіри","滋养肌肤","Nutrición de la piel","Ғизодиҳии пӯст"),
-      r("Полное расслабление","Complete relaxation","To'liq bo'shashish","Толық релаксация","Толук релаксация","Tam rahatlama","Tam rahatlama","Повне розслаблення","完全放松","Relajación completa","Оромии пурра"),
-      r("Ароматерапия","Aromatherapy","Aromaterapiya","Ароматерапия","Ароматерапия","Aromaterapi","Aromaterapi","Ароматерапія","芳香疗法","Aromaterapia","Ароматерапия"),
-    ],
-    areas: [
-      r("Всё тело","Whole body","Butun tana","Бүкіл дене","Бүткүл дене","Tüm vücut","Bütün bədən","Все тіло","全身","Cuerpo entero","Тамоми бадан"),
-    ],
-    pricing: [
-      { label: r("40 минут","40 min","40 daqiqa","40 минут","40 мүнөт","40 dakika","40 dəqiqə","40 хвилин"), price: 650000 },
     ],
   },
   {
@@ -367,41 +258,38 @@ export const SERVICES = [
       { label: r("10 сеансов","10 sessions","10 seans"), price: 6750000 },
     ],
   },
+
+  // ── Пилинг ──────────────────────────────────────────────
   {
-    slug: "thermo-scraping",
-    title: r("Термо-скрапинг","Thermo Scraping","Termo-skraping","Термо-скрапинг","Термо-скрапинг","Termo Scraping","Termo Scraping","Термо-скрапінг"),
-    category: r("Аппаратные процедуры","Device Procedures","Apparat protseduralari","Аппараттық процедуралар","Аппараттык процедуралар","Cihaz Prosedürleri","Cihaz Prosedurları","Апаратні процедури","仪器护理","Procedimientos con dispositivos","Расмиётҳои таҷҳизотӣ"),
+    slug: "foam-massage",
+    title: r("Пена пилинг","Foam Peeling","Ko'pikli piling"),
+    category: r("Пилинг","Peeling","Piling"),
     description: r(
-      "Инновационная процедура с тепловым воздействием и скрапингом. Подтягивает кожу, уменьшает целлюлит.",
-      "Innovative procedure with thermal and scraping effects. Tightens skin, reduces cellulite.",
-      "Issiqlik ta'siri va skraping bilan innovatsion protsedura. Terini taranglashtiradi, sellyulitni kamaytiradi."
+      "Пилинг тела мягкой ароматной пеной в хаммаме. Очищает, питает кожу и дарит расслабление.",
+      "A body peeling with soft fragrant foam in the hammam. Cleanses, nourishes the skin and relaxes.",
+      "Hammomda yumshoq xushbo'y ko'pik bilan tana pilingi. Terini tozalaydi, oziqlantiradi va bo'shashtiradi."
     ),
-    longDescription: r("Термо-скрапинг — сочетание теплового воздействия и техники скрапинга для глубокой проработки тканей. Процедура стимулирует лимфоток, активизирует обменные процессы и подтягивает кожу.","Thermo scraping combines thermal effects and scraping techniques for deep tissue treatment. The procedure stimulates lymph flow, activates metabolic processes and tightens the skin.","Termo-skraping to'qimalarni chuqur ishlash uchun issiqlik ta'siri va skraping texnikasini birlashtiradi. Protsedura limfa oqimini rag'batlantiradi va terini taranglaydi.",undefined,undefined,undefined,undefined,undefined,"热刮痧结合热疗与刮痧技术进行深层组织护理。该疗程刺激淋巴流动、激活代谢过程并收紧皮肤。","El termo-scraping combina efectos térmicos y técnicas de raspado para el tratamiento profundo de los tejidos. El procedimiento estimula el flujo linfático y tensa la piel.","Термо-скрапинг омезиши таъсири ҳароратӣ ва техникаи скрапинг барои коркарди чуқури бофтаҳо мебошад. Расмиёт ҷараёни лимфаро ранг медиҳад ва пӯстро мустаҳкам мекунад."),
-    price: 850000,
-    duration: r("60 / 90 мин","60 / 90 min","60 / 90 daq","60 / 90 мин","60 / 90 мүн","60 / 90 dak","60 / 90 dəq","60 / 90 хв"),
-    image: "https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=800&q=80",
+    longDescription: r("Пена пилинг — традиционная процедура хаммама: тело покрывают густой ароматной пеной на основе натуральных масел и мягко очищают. Кожа становится чистой, мягкой и обновлённой, а тело — расслабленным.","Foam peeling is a traditional hammam treatment: the body is covered in thick fragrant foam made with natural oils and gently cleansed. The skin becomes clean, soft and renewed, and the body relaxed.","Ko'pikli piling — an'anaviy hammom muolajasi: tana tabiiy moylar asosidagi quyuq xushbo'y ko'pik bilan qoplanib, yumshoq tozalanadi. Teri toza, yumshoq va yangilangan, tana esa bo'shashgan bo'ladi."),
+    price: 650000,
+    duration: r("40 мин","40 min","40 daq","40 мин","40 мүн","40 dak","40 dəq","40 хв"),
+    image: "https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=800&q=80",
     benefits: [
-      r("Подтяжка кожи","Skin tightening","Terini taranglash","Теріні тарту","Терини тартуу","Cilt sıkılaştırma","Dərinin möhkəmləndirilməsi","Підтяжка шкіри","收紧皮肤","Tonificación de la piel","Мустаҳкам кардани пӯст"),
-      r("Улучшение микроциркуляции","Improved microcirculation","Mikrosirkulyatsiyani yaxshilash","Микроциркуляцияны жақсарту","Микроциркуляцияны жакшыртуу","Mikro dolaşımı iyileştirme","Mikrosirkulyasiyanın yaxşılaşdırılması","Покращення мікроциркуляції","改善微循环","Mejora de la microcirculación","Беҳтар кардани микроциркулятсия"),
-      r("Антицеллюлитный эффект","Anti-cellulite effect","Sellyulitga qarshi ta'sir","Целлюлитке қарсы әсер","Целлюлитке каршы таасир","Selülit karşıtı etki","Selülitə qarşı təsir","Антицелюлітний ефект","抗橘皮效果","Efecto anticelulítico","Таъсири зидди целлюлит"),
-      r("Детокс","Detox","Detoks","Детокс","Детокс","Detoks","Detoks","Детокс","排毒","Detox","Детокс"),
+      r("Нежное очищение","Gentle cleansing","Yumshoq tozalash","Нәзік тазалау","Жумшак тазалоо","Nazik temizleme","Nəzik təmizlənmə","Ніжне очищення","温和清洁","Limpieza suave","Тозакунии нарм"),
+      r("Питание кожи","Skin nourishment","Terini oziqlantirish","Теріні қоректендіру","Терини оздуктуруу","Deri beslemesi","Dərinin qidalandırılması","Живлення шкіри","滋养肌肤","Nutrición de la piel","Ғизодиҳии пӯст"),
+      r("Полное расслабление","Complete relaxation","To'liq bo'shashish","Толық релаксация","Толук релаксация","Tam rahatlama","Tam rahatlama","Повне розслаблення","完全放松","Relajación completa","Оромии пурра"),
+      r("Ароматерапия","Aromatherapy","Aromaterapiya","Ароматерапия","Ароматерапия","Aromaterapi","Aromaterapi","Ароматерапія","芳香疗法","Aromaterapia","Ароматерапия"),
     ],
     areas: [
       r("Всё тело","Whole body","Butun tana","Бүкіл дене","Бүткүл дене","Tüm vücut","Bütün bədən","Все тіло","全身","Cuerpo entero","Тамоми бадан"),
-      r("Бёдра","Hips","Sonlar","Жамбастар","Сандар","Kalçalar","Bud","Стегна","臀腿","Caderas","Ронҳо"),
-      r("Живот","Abdomen","Qorin","Іш","Курсак","Karın","Qarın","Живіт","腹部","Abdomen","Шикам"),
     ],
     pricing: [
-      { label: r("60 минут","60 min","60 daqiqa","60 минут","60 мүнөт","60 dakika","60 dəqiqə","60 хвилин"), price: 850000 },
-      { label: r("90 минут","90 min","90 daqiqa","90 минут","90 мүнөт","90 dakika","90 dəqiqə","90 хвилин"), price: 1100000 },
+      { label: r("40 минут","40 min","40 daqiqa","40 минут","40 мүнөт","40 dakika","40 dəqiqə","40 хвилин"), price: 650000 },
     ],
   },
-
-  // ── Хаммам ──────────────────────────────────────────────
   {
     slug: "coffee-peeling",
     title: r("Кофейный пилинг","Coffee Peeling","Qahvali piling"),
-    category: r("Хаммам","Hammam","Hammom"),
+    category: r("Пилинг","Peeling","Piling"),
     description: r("Пилинг тела натуральным кофе: обновляет кожу и придаёт ей тонус.","A natural coffee body scrub that renews the skin and boosts its tone.","Tabiiy qahva bilan tana pilingi: terini yangilaydi va tonusini oshiradi."),
     longDescription: r("Процедура хаммама с натуральным молотым кофе. Скраб мягко удаляет ороговевшие клетки, улучшает микроциркуляцию и делает кожу гладкой и упругой.","A hammam treatment with natural ground coffee. The scrub gently removes dead skin cells, boosts microcirculation and leaves the skin smooth and firm.","Tabiiy maydalangan qahva bilan hammom muolajasi. Skrab o'lik hujayralarni yumshoq olib tashlaydi, mikrosirkulyatsiyani yaxshilaydi va terini silliq hamda tarang qiladi."),
     price: 650000,
@@ -422,7 +310,7 @@ export const SERVICES = [
   {
     slug: "citrus-peeling",
     title: r("Цитрусовый пилинг","Citrus Peeling","Sitrusli piling"),
-    category: r("Хаммам","Hammam","Hammom"),
+    category: r("Пилинг","Peeling","Piling"),
     description: r("Освежающий пилинг тела с цитрусами: очищает кожу и бодрит.","A refreshing citrus body scrub that cleanses the skin and energises.","Sitrus mevalar bilan tetiklashtiruvchi tana pilingi: terini tozalaydi va tetiklashtiradi."),
     longDescription: r("Процедура хаммама со скрабом на основе цитрусовых. Свежий аромат бодрит, а скраб очищает кожу и возвращает ей сияние.","A hammam treatment with a citrus-based scrub. The fresh scent energises while the scrub cleanses the skin and restores its glow.","Sitrus asosidagi skrab bilan hammom muolajasi. Yangi xushbo'y hid tetiklashtiradi, skrab esa terini tozalab, unga yorqinlik qaytaradi."),
     price: 650000,
@@ -443,7 +331,7 @@ export const SERVICES = [
   {
     slug: "honey-peeling",
     title: r("Медовый пилинг","Honey Peeling","Asalli piling"),
-    category: r("Хаммам","Hammam","Hammom"),
+    category: r("Пилинг","Peeling","Piling"),
     description: r("Нежный пилинг тела с мёдом: питает и смягчает кожу.","A gentle honey body scrub that nourishes and softens the skin.","Asal bilan yumshoq tana pilingi: terini oziqlantiradi va yumshatadi."),
     longDescription: r("Процедура хаммама с натуральным мёдом. Скраб деликатно очищает, а мёд питает и увлажняет кожу, делая её мягкой и бархатистой.","A hammam treatment with natural honey. The scrub cleanses delicately while the honey nourishes and moisturises, leaving the skin soft and velvety.","Tabiiy asal bilan hammom muolajasi. Skrab nozik tozalaydi, asal esa terini oziqlantirib namlaydi va uni yumshoq hamda baxmaldek qiladi."),
     price: 650000,
@@ -595,28 +483,6 @@ export const SERVICES = [
     ],
     pricing: [
       { label: r("1 чел (общая зона)","1 person (shared zone)","1 kishi (umumiy zona)","1 адам (жалпы аймақ)","1 адам (жалпы аймак)","1 kişi (ortak alan)","1 nəfər (ümumi zona)","1 ос. (загальна зона)"), price: 1600000 },
-    ],
-  },
-  {
-    slug: "ritual-hamman",
-    title: r("Rituals of Hamman","Rituals of Hamman","Rituals of Hamman","Rituals of Hamman","Rituals of Hamman","Rituals of Hamman","Rituals of Hamman","Rituals of Hamman"),
-    category: r("Ритуалы","Rituals","Rituallar","Ритуалдар","Ритуалдар","Ritüeller","Ritualar","Ритуали","仪式","Rituales","Ритуалҳо"),
-    description: r("Мужской ритуал от Rituals Cosmetics. Традиционный хаммам, пенный массаж и уход за лицом.","Men's ritual by Rituals Cosmetics. Traditional hammam, foam massage and facial treatment.","Rituals Cosmetics tomonidan erkaklar rituali. An'anaviy hammom, ko'pikli massaj va yuz parvarishi."),
-    longDescription: r("Rituals of Hamman — программа для мужчин. Традиционный хаммам в сочетании с пенным массажем и уходом за лицом обеспечивает полное восстановление и перезагрузку.","Rituals of Hamman is a programme for men. Traditional hammam combined with foam massage and facial treatment provides complete restoration and recharge.","Rituals of Hamman erkaklar uchun dastur. An'anaviy hammom ko'pikli massaj va yuz parvarishi bilan birgalikda to'liq tiklanish va qayta zaryadlanishni ta'minlaydi.",undefined,undefined,undefined,undefined,undefined,"Rituals of Hamman是专为男性设计的项目。传统土耳其浴配合泡沫按摩和面部护理，提供完整的修复和充电体验。","Rituals of Hamman es un programa para hombres. El hammam tradicional combinado con masaje de espuma y tratamiento facial proporciona una restauración completa y recarga.","Rituals of Hamman барнома барои мардон аст. Ҳаммоми анъанавӣ дар якҷоягӣ бо массажи кафкӣ ва нигоҳубини рӯй барқарорсозии пурра ва шарж кардани дубора медиҳад."),
-    price: 6950000,
-    duration: r("Для 3 чел","For 3 people","3 kishi uchun","3 адамға","3 адамга","3 kişi için","3 nəfər üçün","Для 3 осіб"),
-    image: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=800&q=80",
-    benefits: [
-      r("Акватермальная зона","Aquathermal zone","Akvatermik zona","Акватермальды аймақ","Акватермалдык аймак","Akatermal Alan","Akvatermal Zona","Акватермальна зона","水疗区","Zona aquatermal","Минтақаи акватермалӣ"),
-      r("Пенный массаж","Foam massage","Ko'pikli massaj","Көпіршікті массаж","Көбүктүү массаж","Köpük masajı","Köpük masajı","Пінний масаж","泡沫按摩","Masaje de espuma","Массажи кафкӣ"),
-      r("Массаж тела","Body massage","Tana massaji","Дене массажы","Дене массажы","Vücut masajı","Bədən masajı","Масаж тіла","身体按摩","Masaje corporal","Массажи бадан"),
-      r("Уход за лицом","Facial treatment","Yuz parvarishi","Беттің күтімі","Бет карашы","Yüz bakımı","Üz qulluğu","Догляд за обличчям","面部护理","Tratamiento facial","Нигоҳубини рӯй"),
-    ],
-    areas: [
-      r("Всё тело","Whole body","Butun tana","Бүкіл дене","Бүткүл дене","Tüm vücut","Bütün bədən","Все тіло","全身","Cuerpo entero","Тамоми бадан"),
-    ],
-    pricing: [
-      { label: r("3 чел (VIP zone)","3 persons (VIP zone)","3 kishi (VIP zona)","3 адам (VIP аймақ)","3 адам (VIP аймак)","3 kişi (VIP alan)","3 nəfər (VIP zona)","3 ос. (VIP зона)"), price: 6950000 },
     ],
   },
 

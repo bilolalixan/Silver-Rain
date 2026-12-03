@@ -16,7 +16,11 @@ const nextConfig: NextConfig = {
   },
 
   async redirects() {
+    // Services that are no longer on the menu: send old links to the services list.
+    const removedServices = "deep-tissue-massage|japanese-stretch-massage|pressotherapy|thermo-scraping|ritual-hamman";
     return [
+      { source: `/services/:slug(${removedServices})`, destination: "/services", permanent: true },
+      { source: `/:locale(uz|en)/services/:slug(${removedServices})`, destination: "/:locale/services", permanent: true },
       {
         source: "/:path*",
         has: [{ type: "host", value: "srhc.uz" }],

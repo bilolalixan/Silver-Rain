@@ -18,7 +18,7 @@ import HeroSlider from "@/components/HeroSlider";
 
 const GIFT_PICKS = [
   { kind: "service" as const, slug: "bali-massage", who: TX.giftPickBaliWho },
-  { kind: "service" as const, slug: "deep-tissue-massage", who: TX.giftPickDeepTissueWho },
+  { kind: "service" as const, slug: "classic-massage", who: TX.giftPickDeepTissueWho },
   { kind: "service" as const, slug: "ritual-swiss-chocolate", who: TX.giftPickRitualWho },
   { kind: "package" as const, id: "prestige", who: TX.giftPickPackageWho },
 ];
