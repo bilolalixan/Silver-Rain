@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+import { ADMIN_COOKIE, verifySessionToken } from "@/lib/adminSession";
+import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { SERVICES, BLOG_POSTS, PACKAGES, TEAM, REVIEWS, BRANCHES } from "@/lib/data";
 
 const GALLERY_DEFAULTS = [
@@ -16,10 +17,10 @@ const GALLERY_DEFAULTS = [
 
 export async function POST(req: NextRequest) {
   // Verify admin PIN
-  const pin = req.cookies.get("admin_pin")?.value;
-  if (pin !== process.env.ADMIN_PIN) {
+  if (!verifySessionToken(req.cookies.get(ADMIN_COOKIE)?.value)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  const supabase = getSupabaseAdmin();
 
   const results: Record<string, unknown> = {};
 

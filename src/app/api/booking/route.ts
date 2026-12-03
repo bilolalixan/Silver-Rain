@@ -1,56 +1,63 @@
 import { NextRequest, NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
-
-const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
-const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID;
+import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
+import { cleanField, sendTelegram, tgEscape } from "@/lib/telegram";
 
 export async function POST(req: NextRequest) {
-  const body = await req.json();
-  const { name, phone, service, date, time, message, branch } = body;
+  let body: Record<string, unknown>;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  }
 
-  if (!name || !phone) {
+  const name = cleanField(body.name, 100);
+  const phone = cleanField(body.phone, 40);
+  const service = cleanField(body.service, 200);
+  const date = cleanField(body.date, 40);
+  const time = cleanField(body.time, 20);
+  const message = cleanField(body.message, 2000);
+  const branch = cleanField(body.branch, 100);
+
+  if (!name || !phone || phone.replace(/\D/g, "").length < 7) {
     return NextResponse.json({ error: "Name and phone required" }, { status: 400 });
   }
 
-  // Save to Supabase
-  await supabase.from("bookings").insert({
-    name, phone, service: service || null,
-    date: date || null, time: time || null,
-    message: message || null, branch: branch || null, status: "new",
-  });
+  // 1) Save to the database.
+  let saved = false;
+  try {
+    const { error } = await getSupabaseAdmin().from("bookings").insert({
+      name, phone,
+      service: service || null, date: date || null, time: time || null,
+      message: message || null, branch: branch || null, status: "new",
+    });
+    if (error) console.error("Booking insert failed:", error.message);
+    else saved = true;
+  } catch (err) {
+    console.error("Booking insert failed:", err);
+  }
 
-  // Send Telegram notification
+  // 2) Notify staff on Telegram (also a backup if the database write failed).
   const text = [
     "🌟 *Yangi bron — Silver Rain Health Center*",
+    saved ? "" : "⚠️ _Bazaga saqlanmadi — qo'lda kiriting_",
     "",
-    `👤 *Ism:* ${name}`,
-    `📞 *Telefon:* ${phone}`,
-    branch ? `🏢 *Filial:* ${branch}` : "",
-    service ? `💆 *Xizmat:* ${service}` : "",
-    date ? `📅 *Sana:* ${date}` : "",
-    time ? `⏰ *Vaqt:* ${time}` : "",
-    message ? `💬 *Izoh:* ${message}` : "",
+    `👤 *Ism:* ${tgEscape(name)}`,
+    `📞 *Telefon:* ${tgEscape(phone)}`,
+    branch ? `🏢 *Filial:* ${tgEscape(branch)}` : "",
+    service ? `💆 *Xizmat:* ${tgEscape(service)}` : "",
+    date ? `📅 *Sana:* ${tgEscape(date)}` : "",
+    time ? `⏰ *Vaqt:* ${tgEscape(time)}` : "",
+    message ? `💬 *Izoh:* ${tgEscape(message)}` : "",
     "",
     `🕐 ${new Date().toLocaleString("ru-RU", { timeZone: "Asia/Tashkent" })}`,
   ]
     .filter(Boolean)
     .join("\n");
+  const notified = await sendTelegram(text);
 
-  if (TELEGRAM_BOT_TOKEN && TELEGRAM_CHAT_ID) {
-    try {
-      await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          chat_id: TELEGRAM_CHAT_ID,
-          text,
-          parse_mode: "Markdown",
-        }),
-      });
-    } catch (err) {
-      console.error("Telegram notification failed:", err);
-    }
+  // The booking counts as received if it reached either the database or staff.
+  if (!saved && !notified) {
+    return NextResponse.json({ error: "Booking could not be saved" }, { status: 500 });
   }
-
   return NextResponse.json({ success: true });
 }

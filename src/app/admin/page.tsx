@@ -1,12 +1,13 @@
 export const dynamic = "force-dynamic";
 
-import { supabase } from "@/lib/supabase";
+import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import AdminSeedButton from "./AdminSeedButton";
 
 export default async function AdminDashboard() {
+  const supabase = getSupabaseAdmin();
   const [bookingsRes, servicesRes, blogRes, packagesRes] = await Promise.all([
     supabase.from("bookings").select("id, status, name, phone, service, created_at").order("created_at", { ascending: false }),
     supabase.from("services").select("id"),

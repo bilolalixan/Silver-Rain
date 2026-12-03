@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { supabase, type BlogPost } from "@/lib/supabase";
+import { adminDb as supabase } from "@/lib/adminDb";
+import type { BlogPost } from "@/lib/supabase";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

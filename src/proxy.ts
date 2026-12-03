@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { URL_LOCALES } from "@/lib/locale";
+import { ADMIN_COOKIE, verifySessionToken } from "@/lib/adminSession";
 
 function withLocale(req: NextRequest, locale: string, pathnameOverride?: string) {
   const requestHeaders = new Headers(req.headers);
@@ -18,8 +19,7 @@ export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   if (pathname.startsWith("/admin") && !pathname.startsWith("/admin/login")) {
-    const pin = req.cookies.get("admin_pin")?.value;
-    if (pin !== process.env.ADMIN_PIN) {
+    if (!verifySessionToken(req.cookies.get(ADMIN_COOKIE)?.value)) {
       return NextResponse.redirect(new URL("/admin/login", req.url));
     }
     return NextResponse.next();
