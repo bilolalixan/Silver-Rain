@@ -1,22 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { Save, Type } from "lucide-react";
 import { adminDb as supabase } from "@/lib/adminDb";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
+import {
+  Button, EmptyState, Field, ImageField, LangField, PageHeader, Panel, PanelHeader, Skeleton, TextInput, useFeedback,
+} from "../_ui/kit";
 
 type Row = { key: string; value_ru: string; value_uz: string; value_en: string };
 
 const FIELDS: { section: string; items: { key: string; label: string; type?: "image" | "text"; multilang?: boolean }[] }[] = [
   {
-    section: "🌐 Sayt sozlamalari (SEO & Branding)",
+    section: "Sayt sozlamalari (SEO & Branding)",
     items: [
       { key: "favicon_url", label: "Favicon URL (.ico yoki .png, 32x32)", type: "image" },
-      { key: "site_name", label: "Sayt nomi (brauzer tabida)", multilang: false },
-      { key: "meta_title", label: "Sahifa sarlavhasi (Google da ko'rinadigan)", multilang: false },
-      { key: "meta_description", label: "Tavsif (Google qidiruvda ko'rinadigan)", multilang: false },
+      { key: "site_name", label: "Sayt nomi (brauzer tabida)" },
+      { key: "meta_title", label: "Sahifa sarlavhasi (Google da ko'rinadigan)" },
+      { key: "meta_description", label: "Tavsif (Google qidiruvda ko'rinadigan)" },
       { key: "og_image", label: "OG Banner — link ulashganda chiqadigan rasm (1200×630)", type: "image" },
     ],
   },
@@ -79,7 +80,7 @@ const FIELDS: { section: string; items: { key: string; label: string; type?: "im
     ],
   },
   {
-    section: "📄 'O nas' sahifasi — Hero qism",
+    section: "'O nas' sahifasi — Hero qism",
     items: [
       { key: "about_hero_image", label: "Fon rasmi URL", type: "image" },
       { key: "about_hero_label", label: "Kichik yorliq (masalan: О НАС)", multilang: true },
@@ -89,9 +90,9 @@ const FIELDS: { section: string; items: { key: string; label: string; type?: "im
     ],
   },
   {
-    section: "❓ Ko'p so'raladigan savollar (FAQ)",
+    section: "Ko'p so'raladigan savollar (FAQ)",
     items: [
-      { key: "faq_image", label: "Chapдagi rasm URL", type: "image" },
+      { key: "faq_image", label: "Chapdagi rasm URL", type: "image" },
       { key: "faq1_q", label: "Savol 1", multilang: true },
       { key: "faq1_a", label: "Javob 1", multilang: true },
       { key: "faq2_q", label: "Savol 2", multilang: true },
@@ -106,43 +107,60 @@ const FIELDS: { section: string; items: { key: string; label: string; type?: "im
   },
 ];
 
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+
 export default function ContentPage() {
+  const { toast } = useFeedback();
   const [data, setData] = useState<Record<string, Row>>({});
+  const [saved, setSavedData] = useState<Record<string, Row>>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [activeSection, setActiveSection] = useState(slug(FIELDS[0].section));
 
   async function load() {
     setLoading(true);
-    const { data: rows } = await supabase.from("site_content").select("*");
+    const { data: rows, error } = await supabase.from("site_content").select("*");
+    if (error) toast(`Yuklab bo'lmadi: ${error.message}`, "error");
     const map: Record<string, Row> = {};
-    for (const r of rows ?? []) map[r.key] = r;
+    for (const r of (rows as Row[]) ?? []) map[r.key] = r;
     setData(map);
+    setSavedData(map);
     setLoading(false);
   }
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect, react-hooks/exhaustive-deps -- initial fetch
   useEffect(() => { load(); }, []);
+
+  const dirtyKeys = useMemo(
+    () => Object.keys(data).filter((k) => JSON.stringify(data[k]) !== JSON.stringify(saved[k])),
+    [data, saved],
+  );
+
+  // Warn before leaving the page with unsaved edits.
+  useEffect(() => {
+    if (!dirtyKeys.length) return;
+    const h = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+    window.addEventListener("beforeunload", h);
+    return () => window.removeEventListener("beforeunload", h);
+  }, [dirtyKeys.length]);
 
   function get(key: string): Row {
     return data[key] ?? { key, value_ru: "", value_uz: "", value_en: "" };
   }
 
   function set(key: string, field: "value_ru" | "value_uz" | "value_en", val: string) {
-    setData((prev) => ({
-      ...prev,
-      [key]: { ...get(key), [field]: val },
-    }));
+    setData((prev) => ({ ...prev, [key]: { ...(prev[key] ?? { key, value_ru: "", value_uz: "", value_en: "" }), [field]: val } }));
   }
 
   async function saveAll() {
+    const rows = dirtyKeys.map((k) => data[k]);
+    if (!rows.length) return;
     setSaving(true);
-    const rows = Object.values(data);
-    if (rows.length > 0) {
-      await supabase.from("site_content").upsert(rows, { onConflict: "key" });
-    }
+    const { error } = await supabase.from("site_content").upsert(rows, { onConflict: "key" });
     setSaving(false);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
+    if (error) return toast(`Saqlanmadi: ${error.message}`, "error");
+    setSavedData(data);
+    toast(`${rows.length} ta o'zgarish saqlandi`);
   }
 
   async function seedDefaults() {
@@ -176,79 +194,107 @@ export default function ContentPage() {
       { key: "bento_image_3", value_ru: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=800&q=80", value_uz: "", value_en: "" },
       { key: "bento_image_4", value_ru: "https://images.unsplash.com/photo-1552693673-1bf958298935?w=800&q=80", value_uz: "", value_en: "" },
     ];
-    await supabase.from("site_content").upsert(defaults, { onConflict: "key" });
+    const { error } = await supabase.from("site_content").upsert(defaults, { onConflict: "key" });
+    if (error) return toast(`Yaratilmadi: ${error.message}`, "error");
+    toast("Boshlang'ich matnlar yaratildi");
     await load();
   }
 
-  if (loading) return <div className="p-6 text-sm text-muted-foreground">Yuklanmoqda...</div>;
+  function scrollTo(section: string) {
+    setActiveSection(slug(section));
+    document.getElementById(slug(section))?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   return (
-    <div className="p-6 space-y-6 max-w-3xl">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Bosh sahifa kontent</h1>
-          <p className="text-sm text-muted-foreground">Bento qismidagi matnlar va rasmlarni tahrirlash</p>
+    <div className="pb-28">
+      <PageHeader
+        title="Matnlar va SEO"
+        subtitle="Bosh sahifa bloklari, «Biz haqimizda», FAQ va Google'da ko'rinadigan ma'lumotlar. Har bir matn RU / UZ / EN tillarida."
+        actions={Object.keys(data).length === 0 && !loading
+          ? <Button variant="secondary" onClick={seedDefaults}>Boshlang&apos;ich matnlarni yaratish</Button>
+          : undefined}
+      />
+
+      {loading ? (
+        <div className="space-y-4">{Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-64 rounded-[24px]" />)}</div>
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
+          <nav className="hidden lg:block">
+            <div className="sticky top-8 space-y-0.5">
+              <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-400">Bo&apos;limlar</p>
+              {FIELDS.map((s) => {
+                const dirty = s.items.some((i) => dirtyKeys.includes(i.key));
+                return (
+                  <button
+                    key={s.section}
+                    type="button"
+                    onClick={() => scrollTo(s.section)}
+                    className={cn(
+                      "flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-[13px] transition-colors",
+                      activeSection === slug(s.section) ? "bg-white font-medium text-neutral-900 shadow-sm" : "text-neutral-500 hover:text-neutral-900",
+                    )}
+                  >
+                    <span className="flex-1">{s.section}</span>
+                    {dirty && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />}
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+
+          <div className="space-y-4">
+            {Object.keys(data).length === 0 && (
+              <Panel><EmptyState icon={<Type className="h-6 w-6" />} title="Matnlar hali yaratilmagan" text="Tepadagi tugma orqali boshlang'ich matnlarni yarating." /></Panel>
+            )}
+            {FIELDS.map((section) => (
+              <Panel key={section.section} id={slug(section.section)} className="scroll-mt-8">
+                <PanelHeader title={section.section} />
+                <div className="space-y-5 px-5 pb-6">
+                  {section.items.map((item) => {
+                    const row = get(item.key);
+                    if (item.type === "image") {
+                      return (
+                        <ImageField key={item.key} label={item.label} compact
+                          value={row.value_ru} onChange={(v) => set(item.key, "value_ru", v)} />
+                      );
+                    }
+                    if (item.multilang === false) {
+                      return (
+                        <Field key={item.key} label={item.label}>
+                          <TextInput value={row.value_ru} onChange={(e) => set(item.key, "value_ru", e.target.value)} />
+                        </Field>
+                      );
+                    }
+                    const long = /_a$|desc/.test(item.key);
+                    return (
+                      <LangField
+                        key={item.key}
+                        label={item.label}
+                        multiline={long}
+                        rows={long ? 3 : undefined}
+                        values={{ ru: row.value_ru, uz: row.value_uz, en: row.value_en }}
+                        onChange={(l, v) => set(item.key, `value_${l}` as "value_ru", v)}
+                      />
+                    );
+                  })}
+                </div>
+              </Panel>
+            ))}
+          </div>
         </div>
-        <div className="flex gap-2">
-          {Object.keys(data).length === 0 && (
-            <Button variant="outline" onClick={seedDefaults}>Jadval yaratish</Button>
-          )}
-          <Button onClick={saveAll} disabled={saving}>
-            {saving ? "Saqlanmoqda..." : saved ? "✓ Saqlandi" : "Saqlash"}
+      )}
+
+      <div className={cn(
+        "fixed inset-x-0 bottom-5 z-40 flex justify-center px-4 transition-all duration-300 lg:pl-[264px]",
+        dirtyKeys.length ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0",
+      )}>
+        <div className="flex items-center gap-3 rounded-full bg-neutral-900 py-2 pl-5 pr-2 text-white shadow-2xl">
+          <span className="text-sm">{dirtyKeys.length} ta saqlanmagan o&apos;zgarish</span>
+          <button type="button" onClick={() => setData(saved)} className="h-9 rounded-full px-3 text-sm text-white/70 hover:text-white">Bekor</button>
+          <Button loading={saving} onClick={saveAll} icon={<Save className="h-4 w-4" />} className="bg-white text-neutral-900 hover:bg-neutral-100">
+            Saqlash
           </Button>
         </div>
-      </div>
-
-      {FIELDS.map((section) => (
-        <Card key={section.section}>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base">{section.section}</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {section.items.map((item) => {
-              const row = get(item.key);
-              const isImage = item.type === "image";
-              return (
-                <div key={item.key} className="space-y-2">
-                  <Label className="text-sm font-medium">{item.label}</Label>
-                  {isImage ? (
-                    <div className="space-y-2">
-                      <Input
-                        value={row.value_ru}
-                        onChange={(e) => set(item.key, "value_ru", e.target.value)}
-                        placeholder="https://images.unsplash.com/..."
-                      />
-                      {row.value_ru && (
-                        <img src={row.value_ru} alt="" className="w-32 h-20 object-cover rounded-lg" />
-                      )}
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-3 gap-2">
-                      <div className="space-y-1">
-                        <p className="text-[11px] text-muted-foreground">RU</p>
-                        <Input value={row.value_ru} onChange={(e) => set(item.key, "value_ru", e.target.value)} placeholder="Русский" />
-                      </div>
-                      <div className="space-y-1">
-                        <p className="text-[11px] text-muted-foreground">UZ</p>
-                        <Input value={row.value_uz} onChange={(e) => set(item.key, "value_uz", e.target.value)} placeholder="O'zbek" />
-                      </div>
-                      <div className="space-y-1">
-                        <p className="text-[11px] text-muted-foreground">EN</p>
-                        <Input value={row.value_en} onChange={(e) => set(item.key, "value_en", e.target.value)} placeholder="English" />
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </CardContent>
-        </Card>
-      ))}
-
-      <div className="pb-10">
-        <Button onClick={saveAll} disabled={saving} className="w-full">
-          {saving ? "Saqlanmoqda..." : saved ? "✓ Saqlandi" : "Hammasini saqlash"}
-        </Button>
       </div>
     </div>
   );

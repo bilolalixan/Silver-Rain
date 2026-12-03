@@ -1,211 +1,115 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { adminDb as supabase } from "@/lib/adminDb";
+import { useState } from "react";
+import { Calendar, Clock, Newspaper, Plus, User } from "lucide-react";
 import type { BlogPost } from "@/lib/supabase";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { Separator } from "@/components/ui/separator";
+import {
+  Button, CardGridSkeleton, Drawer, EmptyState, Field, FormSection, ImageField, LangField, PageHeader, Panel,
+  Pill, SearchBox, TextArea, TextInput, formatDate, matches, useFeedback,
+} from "../_ui/kit";
+import { CardGrid, ItemCard } from "../_ui/ItemCard";
+import { useCrud } from "../_ui/useCrud";
 
-const EMPTY: Omit<BlogPost, "id" | "created_at"> = {
+const emptyPost = (): Partial<BlogPost> => ({
   slug: "", title_ru: "", title_en: "", title_uz: "",
   excerpt_ru: "", body_ru: "", body_uz: "", body_en: "",
   category_ru: "Спа", author: "",
   image: "", date: new Date().toISOString().split("T")[0],
   read_time: "5 min", active: true,
-};
+});
 
 export default function BlogPage() {
-  const [posts, setPosts] = useState<BlogPost[]>([]);
-  const [loading, setLoading] = useState(true);
+  const crud = useCrud<BlogPost>("blog_posts", { column: "date", ascending: false });
+  const { toast } = useFeedback();
   const [editing, setEditing] = useState<Partial<BlogPost> | null>(null);
-  const [saving, setSaving] = useState(false);
+  const [query, setQuery] = useState("");
+  const set = (patch: Partial<BlogPost>) => setEditing((e) => (e ? { ...e, ...patch } : e));
+  const visible = crud.items.filter((p) => matches(query, p.title_ru, p.title_uz, p.title_en, p.slug, p.author, p.category_ru));
 
-  async function load() {
-    setLoading(true);
-    const { data } = await supabase.from("blog_posts").select("*").order("date", { ascending: false });
-    setPosts(data ?? []);
-    setLoading(false);
-  }
-
-  useEffect(() => { load(); }, []);
-
-  async function save() {
+  async function submit() {
     if (!editing) return;
-    setSaving(true);
-    if (editing.id) {
-      await supabase.from("blog_posts").update(editing).eq("id", editing.id);
-    } else {
-      await supabase.from("blog_posts").insert(editing);
-    }
-    await load();
-    setEditing(null);
-    setSaving(false);
-  }
-
-  async function remove(id: string) {
-    if (!confirm("O'chirishni tasdiqlaysizmi?")) return;
-    await supabase.from("blog_posts").delete().eq("id", id);
-    setPosts((prev) => prev.filter((p) => p.id !== id));
+    if (!editing.title_ru?.trim() || !editing.slug?.trim()) return toast("Sarlavha (RU) va slug majburiy", "error");
+    if (await crud.save(editing, !editing.id)) setEditing(null);
   }
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Blog</h1>
-          <p className="text-sm text-muted-foreground">{posts.length} ta post</p>
-        </div>
-        <Button onClick={() => setEditing({ ...EMPTY })}>+ Yangi post</Button>
-      </div>
+    <div>
+      <PageHeader
+        title="Blog"
+        subtitle="Maqolalar sanasi bo'yicha — eng yangisi birinchi."
+        actions={<>
+          <SearchBox value={query} onChange={setQuery} placeholder="Sarlavha yoki muallif" className="w-full sm:w-72" />
+          <Button icon={<Plus className="h-4 w-4" />} onClick={() => setEditing(emptyPost())}>Yangi maqola</Button>
+        </>}
+      />
 
-      <Card>
-        <CardContent className="p-0">
-          {loading ? (
-            <p className="text-sm text-muted-foreground text-center py-12">Yuklanmoqda...</p>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Rasm</TableHead>
-                  <TableHead>Sarlavha</TableHead>
-                  <TableHead>Sana</TableHead>
-                  <TableHead>O'qish</TableHead>
-                  <TableHead className="text-right">Amallar</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {posts.map((p) => (
-                  <TableRow key={p.id}>
-                    <TableCell>
-                      {p.image ? (
-                        <img src={p.image} alt="" className="w-10 h-10 object-cover rounded-md" />
-                      ) : (
-                        <div className="w-10 h-10 rounded-md bg-muted" />
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <div className="font-medium">{p.title_ru}</div>
-                      <div className="text-xs text-muted-foreground">{p.slug}</div>
-                    </TableCell>
-                    <TableCell className="text-sm">{p.date}</TableCell>
-                    <TableCell className="text-sm">{p.read_time}</TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex justify-end gap-2">
-                        <Button size="sm" variant="outline" onClick={() => setEditing(p)}>Tahrirlash</Button>
-                        <Button size="sm" variant="ghost" onClick={() => remove(p.id)}>O'chirish</Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-                {posts.length === 0 && (
-                  <TableRow>
-                    <TableCell colSpan={5} className="text-center text-muted-foreground py-12">
-                      Blog postlar yo'q
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
+      {crud.loading ? <CardGridSkeleton /> : visible.length === 0 ? (
+        <Panel>
+          <EmptyState icon={<Newspaper className="h-6 w-6" />} title={query ? "Hech narsa topilmadi" : "Hali maqola yo'q"}
+            action={!query && <Button icon={<Plus className="h-4 w-4" />} onClick={() => setEditing(emptyPost())}>Maqola yozish</Button>} />
+        </Panel>
+      ) : (
+        <CardGrid>
+          {visible.map((p) => (
+            <ItemCard
+              key={p.id}
+              image={p.image}
+              title={p.title_ru || "Sarlavhasiz"}
+              subtitle={p.excerpt_ru}
+              badge={p.category_ru ? <Pill className="bg-white/90 text-neutral-800 backdrop-blur">{p.category_ru}</Pill> : null}
+              meta={<>
+                <span className="inline-flex items-center gap-1"><Calendar className="h-3 w-3" />{formatDate(p.date)}</span>
+                {p.read_time && <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" />{p.read_time}</span>}
+                {p.author && <span className="inline-flex items-center gap-1"><User className="h-3 w-3" />{p.author}</span>}
+              </>}
+              active={p.active}
+              onToggle={() => crud.toggleActive(p)}
+              onEdit={() => setEditing(p)}
+              onDelete={() => crud.remove(p.id, `«${p.title_ru}» maqolasi`)}
+            />
+          ))}
+        </CardGrid>
+      )}
 
-      <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent className="max-w-4xl w-[95vw] max-h-[92vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="text-xl">{editing?.id ? "Postni tahrirlash" : "Yangi post"}</DialogTitle>
-          </DialogHeader>
+      <Drawer
+        open={!!editing}
+        onClose={() => setEditing(null)}
+        wide
+        title={editing?.id ? "Maqolani tahrirlash" : "Yangi maqola"}
+        footer={<>
+          <Button variant="secondary" onClick={() => setEditing(null)}>Bekor qilish</Button>
+          <Button loading={crud.saving} onClick={submit}>Saqlash</Button>
+        </>}
+      >
+        {editing && <>
+          <FormSection title="Sarlavha va matn">
+            <LangField label="Sarlavha" values={{ ru: editing.title_ru, uz: editing.title_uz, en: editing.title_en }}
+              onChange={(l, v) => set({ [`title_${l}`]: v } as Partial<BlogPost>)} />
+            <Field label="Qisqa tavsif (RU)" hint="Ro'yxatda sarlavha ostida chiqadi">
+              <TextArea rows={2} value={editing.excerpt_ru ?? ""} onChange={(e) => set({ excerpt_ru: e.target.value })} />
+            </Field>
+            <LangField label="Maqola matni" multiline rows={12} hint="Bo'sh qator — yangi xatboshi"
+              values={{ ru: editing.body_ru, uz: editing.body_uz, en: editing.body_en }}
+              onChange={(l, v) => set({ [`body_${l}`]: v } as Partial<BlogPost>)} />
+          </FormSection>
 
-          {editing && (
-            <div className="space-y-5">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <Label>Slug</Label>
-                  <Input value={editing.slug ?? ""} onChange={(e) => setEditing({ ...editing, slug: e.target.value })} />
-                </div>
-                <div className="space-y-1.5">
-                  <Label>O'qish vaqti</Label>
-                  <Input value={editing.read_time ?? ""} onChange={(e) => setEditing({ ...editing, read_time: e.target.value })} placeholder="5 min" />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <Label>Sana</Label>
-                  <Input type="date" value={editing.date ?? ""} onChange={(e) => setEditing({ ...editing, date: e.target.value })} />
-                </div>
-                <div className="space-y-1.5">
-                  <Label>Rasm URL</Label>
-                  <Input value={editing.image ?? ""} onChange={(e) => setEditing({ ...editing, image: e.target.value })} />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <Label>Kategoriya</Label>
-                  <Input value={editing.category_ru ?? ""} onChange={(e) => setEditing({ ...editing, category_ru: e.target.value })} placeholder="Спа" />
-                </div>
-                <div className="space-y-1.5">
-                  <Label>Muallif</Label>
-                  <Input value={editing.author ?? ""} onChange={(e) => setEditing({ ...editing, author: e.target.value })} placeholder="Нилуфар Каримова" />
-                </div>
-              </div>
-
-              <Separator />
-              <p className="text-sm font-semibold">Sarlavha</p>
-              <div className="grid grid-cols-3 gap-3">
-                {(["ru", "en", "uz"] as const).map((lang) => (
-                  <div key={lang} className="space-y-1.5">
-                    <Label>{lang === "ru" ? "Rus" : lang === "en" ? "Ingliz" : "O'zbek"}</Label>
-                    <Input
-                      value={(editing as any)[`title_${lang}`] ?? ""}
-                      onChange={(e) => setEditing({ ...editing, [`title_${lang}`]: e.target.value })}
-                    />
-                  </div>
-                ))}
-              </div>
-
-              <Separator />
-              <p className="text-sm font-semibold">Qisqacha matn (kartochkada ko'rinadi)</p>
-              <div className="space-y-1.5">
-                <Label>Rus</Label>
-                <Textarea
-                  value={editing.excerpt_ru ?? ""}
-                  onChange={(e) => setEditing({ ...editing, excerpt_ru: e.target.value })}
-                  rows={3}
-                  className="text-[14px]"
-                />
-              </div>
-
-              <Separator />
-              <p className="text-sm font-semibold">To'liq maqola matni (har bir abzasni bo'sh qatordan ajratib yozing)</p>
-              <div className="space-y-4">
-                {(["ru", "uz", "en"] as const).map((lang) => (
-                  <div key={lang} className="space-y-1.5">
-                    <Label>{lang === "ru" ? "🇷🇺 Rus" : lang === "uz" ? "🇺🇿 O'zbek" : "🇬🇧 Ingliz"}</Label>
-                    <Textarea
-                      value={(editing as any)[`body_${lang}`] ?? ""}
-                      onChange={(e) => setEditing({ ...editing, [`body_${lang}`]: e.target.value })}
-                      rows={12}
-                      className="text-[14px] leading-relaxed font-mono"
-                      placeholder="Birinchi abzas...&#10;&#10;Ikkinchi abzas..."
-                    />
-                  </div>
-                ))}
-              </div>
+          <FormSection title="Ma'lumotlar">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Sana"><TextInput type="date" value={editing.date ?? ""} onChange={(e) => set({ date: e.target.value })} /></Field>
+              <Field label="O'qish vaqti"><TextInput value={editing.read_time ?? ""} placeholder="5 min" onChange={(e) => set({ read_time: e.target.value })} /></Field>
+              <Field label="Kategoriya"><TextInput value={editing.category_ru ?? ""} placeholder="Спа" onChange={(e) => set({ category_ru: e.target.value })} /></Field>
+              <Field label="Muallif"><TextInput value={editing.author ?? ""} onChange={(e) => set({ author: e.target.value })} /></Field>
+              <Field label="Slug (havola nomi)" hint="Lotin harflarida, masalan: spa-benefits" className="sm:col-span-2">
+                <TextInput value={editing.slug ?? ""} onChange={(e) => set({ slug: e.target.value })} />
+              </Field>
             </div>
-          )}
+          </FormSection>
 
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setEditing(null)}>Bekor</Button>
-            <Button onClick={save} disabled={saving}>{saving ? "Saqlanmoqda..." : "Saqlash"}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          <FormSection title="Muqova rasmi">
+            <ImageField value={editing.image ?? ""} onChange={(v) => set({ image: v })} />
+          </FormSection>
+        </>}
+      </Drawer>
     </div>
   );
 }
