@@ -1,203 +1,59 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
+import { Check, Phone, Clock, MapPin, CalendarDays, Gift, ArrowRight } from "lucide-react";
 import { useServices, usePackages } from "@/lib/CatalogContext";
-import type { ServiceItem, PackageItem } from "@/lib/catalogMap";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { useBranches } from "@/lib/useBranches";
 import DatePicker from "@/components/DatePicker";
 import { useLang } from "@/lib/LanguageContext";
 import { TX, tr } from "@/lib/translations";
-
-function formatPrice(p: number) {
-  return p.toLocaleString("ru-RU") + " сум";
-}
-
-const TIME_SLOTS = ["11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00","21:00","22:00"];
-
-const fieldLabel = "text-[11px] tracking-[0.06em] text-sr-text mb-2 block font-medium";
 
 const BOOKING_CONVERSION_LABEL = "AW-723116953/rfGXCKqXndIcEJnH59gC";
 
 const BRANCHES = ["Silver Rain", "Silver Rain Bali", "Silver Rain Ayol"] as const;
 type Branch = (typeof BRANCHES)[number];
+type RequestType = "booking" | "gift";
 
-type HoveredItem =
-  | { kind: "service"; item: ServiceItem }
-  | { kind: "package"; item: PackageItem };
+const TIME_SLOTS = ["11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00"];
+const DAYS_AHEAD = 14;
 
-function ServiceSelect({ value, onChange, lang, branch }: { value: string; onChange: (v: string) => void; lang: string; branch: Branch }) {
-  const SERVICES = useServices();
-  const PACKAGES = usePackages();
-  const [open, setOpen] = useState(false);
-  const [hovered, setHovered] = useState<HoveredItem | null>(null);
-  const ref = useRef<HTMLDivElement>(null);
+const price = (p: number) => p.toLocaleString("ru-RU").replace(/ /g, " ");
+const iso = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
-  const branchServices = SERVICES.filter(
-    (s) => !("branch" in s) || !s.branch || s.branch === branch
-  );
-  const branchPackages = PACKAGES.filter((p) => p.branch === branch);
+/** One catalogue row in the item list: a package or a single service. */
+type Option = { value: string; label: string; meta: string; price: number; cat: string };
 
-  const selectedService = branchServices.find(s => s.title.ru === value);
-  const selectedPackage = branchPackages.find(p => p.name === value);
-  const selectedLabel = selectedService
-    ? tr(selectedService.title, lang as any)
-    : selectedPackage
-    ? selectedPackage.name
-    : null;
+const inputCls =
+  "w-full h-14 rounded-[8px] bg-sr-text/[0.05] px-5 text-[16px] text-sr-text placeholder:text-sr-text/35 outline-none border border-transparent focus:border-sr-text/25 focus:bg-transparent transition-colors";
 
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, []);
-
+/* ── Step row: number + title on the left, controls on the right ─────────── */
+function Step({ n, title, hint, children }: { n: string; title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <div ref={ref} className="relative">
-      {/* Trigger */}
-      <button
-        type="button"
-        onClick={() => setOpen(v => !v)}
-        className="flex w-full items-center justify-between h-11 rounded-[8px] border border-sr-border bg-transparent px-4 text-[13.5px] text-sr-text transition-colors outline-none hover:border-sr-text/30"
-      >
-        <span className={selectedLabel ? "text-sr-text" : "text-sr-text/40"}>
-          {selectedLabel ?? tr(TX.bkSelectService, lang as any)}
-        </span>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={`text-sr-text/40 transition-transform ${open ? "rotate-180" : ""}`}>
-          <path d="M6 9l6 6 6-6"/>
-        </svg>
-      </button>
-
-      {/* Dropdown */}
-      {open && (
-        <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 rounded-[8px] border border-sr-border bg-sr-bg shadow-[0_8px_24px_rgba(0,0,0,0.10)] overflow-hidden flex">
-          {/* List */}
-          <div className="flex-1 overflow-y-auto max-h-[300px] py-1.5">
-            {/* Packages section */}
-            {branchPackages.length > 0 && (
-              <>
-                <p className="px-4 pt-2 pb-1 text-[10px] tracking-[0.07em] text-sr-text/35 font-medium">
-                  {tr({ ru: "Пакеты", uz: "Paketlar", en: "Packages" } as any, lang as any)}
-                </p>
-                {branchPackages.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onMouseEnter={() => setHovered({ kind: "package", item: p })}
-                    onMouseLeave={() => setHovered(null)}
-                    onClick={() => { onChange(p.name); setOpen(false); setHovered(null); }}
-                    className={`w-full text-left px-4 py-2.5 text-[13px] transition-colors flex items-center justify-between gap-3
-                      ${value === p.name
-                        ? "text-sr-text font-medium bg-sr-primary/8"
-                        : hovered?.kind === "package" && hovered.item.id === p.id
-                          ? "text-sr-text bg-sr-border/60"
-                          : "text-sr-text/70"}`}
-                  >
-                    <span>{p.name}</span>
-                    {value === p.name && (
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M20 6L9 17l-5-5"/></svg>
-                    )}
-                  </button>
-                ))}
-                <div className="mx-4 my-1.5 border-t border-sr-border/50" />
-              </>
-            )}
-
-            {/* Services section */}
-            <p className="px-4 pt-1 pb-1 text-[10px] tracking-[0.07em] text-sr-text/35 font-medium">
-              {tr({ ru: "Услуги", uz: "Xizmatlar", en: "Services" } as any, lang as any)}
-            </p>
-            {branchServices.map((s) => (
-              <button
-                key={s.slug}
-                type="button"
-                onMouseEnter={() => setHovered({ kind: "service", item: s })}
-                onMouseLeave={() => setHovered(null)}
-                onClick={() => { onChange(s.title.ru); setOpen(false); setHovered(null); }}
-                className={`w-full text-left px-4 py-2.5 text-[13px] transition-colors flex items-center justify-between gap-3
-                  ${value === s.title.ru
-                    ? "text-sr-text font-medium bg-sr-primary/8"
-                    : hovered?.kind === "service" && hovered.item.slug === s.slug
-                      ? "text-sr-text bg-sr-border/60"
-                      : "text-sr-text/70"}`}
-              >
-                <span>{tr(s.title, lang as any)}</span>
-                {value === s.title.ru && (
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M20 6L9 17l-5-5"/></svg>
-                )}
-              </button>
-            ))}
-          </div>
-
-          {/* Hover preview */}
-          {hovered && (
-            <div className="w-[220px] shrink-0 border-l border-sr-border bg-sr-bg p-4 flex flex-col gap-3">
-              {hovered.kind === "service" ? (
-                <>
-                  <p className="text-[13px] font-semibold text-sr-text leading-snug">{tr(hovered.item.title, lang as any)}</p>
-                  <p className="text-[11.5px] text-sr-text/55 leading-[1.6] flex-1">{tr(hovered.item.description, lang as any)}</p>
-                  <div className="border-t border-sr-border pt-3 flex flex-col gap-1">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10.5px] tracking-[0.05em] text-sr-text/35">{tr({ ru: "Цена", uz: "Narx", en: "Price" } as any, lang as any)}</span>
-                      <span className="text-[13px] font-semibold text-sr-text">{formatPrice(hovered.item.price)}</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10.5px] tracking-[0.05em] text-sr-text/35">{tr({ ru: "Длительность", uz: "Davomiyligi", en: "Duration" } as any, lang as any)}</span>
-                      <span className="text-[12px] text-sr-text/60">{tr(hovered.item.duration, lang as any)}</span>
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <p className="text-[13px] font-semibold text-sr-text leading-snug">{hovered.item.name}</p>
-                  <p className="text-[11px] text-sr-text/40 mb-1">{hovered.item.subtitle}</p>
-                  <ul className="flex-1 space-y-1">
-                    {hovered.item.services.slice(0, 4).map((s, i) => (
-                      <li key={i} className="text-[11.5px] text-sr-text/55 flex items-center gap-1.5">
-                        <span className="w-1 h-1 rounded-full bg-sr-primary/40 shrink-0" />
-                        {typeof s === "string" ? s : (s as Record<string,string>)[lang] ?? (s as Record<string,string>)["ru"]}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="border-t border-sr-border pt-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10.5px] tracking-[0.05em] text-sr-text/35">{tr({ ru: "От", uz: "Dan", en: "From" } as any, lang as any)}</span>
-                      <span className="text-[13px] font-semibold text-sr-text">{formatPrice(hovered.item.price)}</span>
-                    </div>
-                  </div>
-                </>
-              )}
-            </div>
-          )}
-        </div>
-      )}
+    <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 border-t border-sr-border py-8 md:py-10">
+      <div className="md:col-span-4">
+        <p className="text-[12px] text-sr-text/40 mb-1.5 tabular-nums">{n}</p>
+        <h2 className="text-[22px] md:text-[24px] font-semibold text-sr-text tracking-[-0.01em] leading-tight">{title}</h2>
+        {hint && <p className="text-[13px] text-sr-text/50 leading-[1.6] mt-2 max-w-[260px]">{hint}</p>}
+      </div>
+      <div className="md:col-span-8 min-w-0">{children}</div>
     </div>
   );
 }
 
-type RequestType = "booking" | "gift";
-
 export default function BookingForm() {
   const { lang } = useLang();
+  const SERVICES = useServices();
+  const PACKAGES = usePackages();
+  const BRANCH_INFO = useBranches();
+
   const [requestType, setRequestType] = useState<RequestType>("booking");
   const [branch, setBranch] = useState<Branch>("Silver Rain");
-  const [form, setForm] = useState({
-    name: "", phone: "", service: "", date: "", time: "", message: "",
-  });
+  const [cat, setCat] = useState<string>("all");
+  const [form, setForm] = useState({ name: "", phone: "", service: "", date: "", time: "", message: "" });
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
 
-  const set = (key: string, value: string) => setForm((f) => ({ ...f, [key]: value }));
+  const set = (key: keyof typeof form, value: string) => setForm((f) => ({ ...f, [key]: value }));
 
   // A gift card on the home page links here with ?type=gift&item=…&branch=…&note=…
   useEffect(() => {
@@ -211,15 +67,70 @@ export default function BookingForm() {
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
-  const handleBranchChange = (b: Branch) => {
+  /* ── Catalogue for the chosen branch ── */
+  const PKG = "__packages";
+  const options = useMemo<Option[]>(() => {
+    const pk: Option[] = PACKAGES.filter((p) => p.branch === branch).map((p) => ({
+      value: p.name, label: p.name, meta: tr(p.duration, lang), price: p.price, cat: PKG,
+    }));
+    const sv: Option[] = SERVICES
+      .filter((s) => (branch === "Silver Rain Ayol" ? s.branch === branch : !s.branch || s.branch === branch))
+      .map((s) => ({
+        value: s.title.ru, label: tr(s.title, lang), meta: tr(s.duration, lang), price: s.price, cat: s.category.ru,
+      }));
+    return [...pk, ...sv];
+  }, [SERVICES, PACKAGES, branch, lang]);
+
+  const cats = useMemo(() => {
+    const seen = new Map<string, string>();
+    for (const s of SERVICES) {
+      if (!(branch === "Silver Rain Ayol" ? s.branch === branch : !s.branch || s.branch === branch)) continue;
+      if (!seen.has(s.category.ru)) seen.set(s.category.ru, tr(s.category, lang));
+    }
+    const list = [...seen.entries()].map(([id, label]) => ({ id, label }));
+    if (options.some((o) => o.cat === PKG)) list.unshift({ id: PKG, label: tr(TX.bkPackagesCat, lang) });
+    return [{ id: "all", label: tr(TX.bkAllCats, lang) }, ...list];
+  }, [SERVICES, branch, lang, options]);
+
+  const visible = cat === "all" ? options : options.filter((o) => o.cat === cat);
+  const chosen = options.find((o) => o.value === form.service);
+
+  /* ── Dates: the next two weeks as quick picks ── */
+  const days = useMemo(() => {
+    const locale = lang === "uz" ? "uz-Latn" : lang === "en" ? "en-GB" : "ru-RU";
+    const wd = new Intl.DateTimeFormat(locale, { weekday: "short" });
+    const mo = new Intl.DateTimeFormat(locale, { month: "short" });
+    const out: { value: string; top: string; day: number; month: string }[] = [];
+    const base = new Date();
+    for (let i = 0; i < DAYS_AHEAD; i++) {
+      const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
+      out.push({
+        value: iso(d),
+        top: i === 0 ? tr(TX.bkToday, lang) : i === 1 ? tr(TX.bkTomorrow, lang) : wd.format(d),
+        day: d.getDate(),
+        month: mo.format(d).replace(".", ""),
+      });
+    }
+    return out;
+  }, [lang]);
+  const today = days[0]?.value;
+  const nowHour = new Date().getHours();
+  const slotPast = (t: string) => form.date === today && parseInt(t, 10) <= nowHour;
+  const otherDate = form.date && !days.some((d) => d.value === form.date);
+
+  const branchInfo = BRANCH_INFO.find((b) => b.name === branch);
+
+  const changeBranch = (b: Branch) => {
     setBranch(b);
+    setCat("all");
     setForm((f) => ({ ...f, service: "" }));
   };
-
-  const handleTypeChange = (t: RequestType) => {
+  const changeType = (t: RequestType) => {
     setRequestType(t);
     setForm((f) => ({ ...f, service: "", date: "", time: "" }));
   };
+  const pickDate = (d: string) =>
+    setForm((f) => ({ ...f, date: d, time: d === today && f.time && parseInt(f.time, 10) <= nowHour ? "" : f.time }));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -246,19 +157,15 @@ export default function BookingForm() {
 
   if (status === "success") {
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-center">
-        <div className="w-14 h-14 bg-sr-primary/8 rounded-full flex items-center justify-center mb-6">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="2">
-            <polyline points="20 6 9 17 4 12" />
-          </svg>
+      <div className="max-w-[1200px] mx-auto border-t border-sr-border py-20 md:py-28 text-center">
+        <div className="w-16 h-16 bg-sr-text text-sr-bg rounded-full flex items-center justify-center mx-auto mb-7">
+          <Check size={26} strokeWidth={2.25} />
         </div>
-        <h2 className="text-[22px] font-semibold text-sr-text mb-3">{tr(TX.bkSuccess, lang)}</h2>
-        <p className="text-[14px] text-sr-text max-w-sm leading-[1.7]">
-          {tr(TX.bkSuccessDesc, lang)}
-        </p>
+        <h2 className="text-[30px] md:text-[38px] font-semibold text-sr-text tracking-[-0.02em] mb-3">{tr(TX.bkSuccess, lang)}</h2>
+        <p className="text-[15px] text-sr-text/60 max-w-sm mx-auto leading-[1.7]">{tr(TX.bkSuccessDesc, lang)}</p>
         <button
           onClick={() => setStatus("idle")}
-          className="mt-8 text-[13px] text-sr-text hover:text-sr-text underline underline-offset-4 transition-colors"
+          className="mt-9 h-12 px-6 rounded-[8px] bg-sr-text/[0.06] text-[14px] text-sr-text hover:bg-sr-text/[0.1] transition-colors"
         >
           {tr(TX.bkAnotherReq, lang)}
         </button>
@@ -266,145 +173,335 @@ export default function BookingForm() {
     );
   }
 
+  const fmtDate = (v: string) => {
+    const [y, m, d] = v.split("-").map(Number);
+    const locale = lang === "uz" ? "uz-Latn" : lang === "en" ? "en-GB" : "ru-RU";
+    return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long" }).format(new Date(y, m - 1, d));
+  };
+
+  const submitBtn = (cls: string) => (
+    <button
+      type="submit"
+      disabled={status === "loading"}
+      className={`${cls} h-14 w-full items-center justify-center gap-2.5 rounded-[8px] bg-sr-text text-sr-bg text-[15px] font-medium hover:opacity-85 disabled:opacity-60 transition-opacity`}
+    >
+      {status === "loading" ? tr(TX.bkSending, lang) : (
+        <>
+          {tr(requestType === "gift" ? TX.giftBtn : TX.bkOnlineBtn, lang)}
+          <ArrowRight size={16} />
+        </>
+      )}
+    </button>
+  );
+
+  const privacy = (
+    <p className="text-[12px] text-sr-text/50 leading-[1.6]">
+      {tr(TX.bkPrivacyNote, lang)}{" "}
+      <a href="/privacy" className="text-sr-text/80 underline underline-offset-3 hover:text-sr-text">
+        {tr(TX.bkPrivacyLink, lang)}
+      </a>
+    </p>
+  );
+
+  const row = (label: string, value: string | null) => (
+    <div className="flex items-baseline justify-between gap-4 py-3">
+      <span className="text-[13px] text-sr-text/50 shrink-0">{label}</span>
+      <span className={`text-[14px] text-right ${value ? "text-sr-text font-medium" : "text-sr-text/35"}`}>
+        {value ?? tr(TX.bkNotChosen, lang)}
+      </span>
+    </div>
+  );
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      {/* Request type */}
-      <div className="grid grid-cols-2 gap-2 items-stretch">
-        {([
-          { key: "booking", label: TX.bkTypeBooking },
-          { key: "gift", label: TX.bkTypeGift },
-        ] as const).map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            onClick={() => handleTypeChange(t.key)}
-            className={`min-h-11 py-2.5 px-2 rounded-[8px] text-[12.5px] sm:text-[13px] font-medium leading-snug text-center transition-all duration-150 ${
-              requestType === t.key
-                ? "bg-sr-primary text-white"
-                : "border border-sr-border text-sr-text hover:border-sr-primary/50"
-            }`}
-          >
-            {tr(t.label, lang)}
-          </button>
-        ))}
-      </div>
+    <form onSubmit={handleSubmit} className="max-w-[1200px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+      {/* ── Steps ── */}
+      <div className="lg:col-span-8 border-b border-sr-border">
+        <Step n="01" title={tr(TX.bkStepWhat, lang)}>
+          <div className="grid grid-cols-2 gap-2">
+            {([
+              { key: "booking", label: TX.bkTypeBooking, Icon: CalendarDays },
+              { key: "gift", label: TX.bkTypeGift, Icon: Gift },
+            ] as const).map(({ key, label, Icon }) => {
+              const on = requestType === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => changeType(key)}
+                  aria-pressed={on}
+                  className={`flex flex-col items-start gap-6 p-5 rounded-[8px] text-left transition-colors ${
+                    on ? "bg-sr-text text-sr-bg" : "bg-sr-text/[0.05] text-sr-text hover:bg-sr-text/[0.09]"
+                  }`}
+                >
+                  <Icon size={20} strokeWidth={1.75} className={on ? "" : "text-sr-text/60"} />
+                  <span className="text-[15px] md:text-[16px] font-medium leading-snug">{tr(label, lang)}</span>
+                </button>
+              );
+            })}
+          </div>
+        </Step>
 
-      {/* Name + Phone */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        <div>
-          <Label className={fieldLabel}>{tr(TX.bkName, lang)} *</Label>
-          <Input
-            type="text"
-            required
-            placeholder={tr(TX.bkNamePh, lang)}
-            value={form.name}
-            onChange={(e) => set("name", e.target.value)}
-          />
-        </div>
-        <div>
-          <Label className={fieldLabel}>{tr(TX.bkPhone, lang)} *</Label>
-          <Input
-            type="tel"
-            required
-            placeholder="+998 __ ___-__-__"
-            value={form.phone}
-            onChange={(e) => set("phone", e.target.value)}
-          />
-        </div>
-      </div>
+        <Step n="02" title={tr(TX.bkBranch, lang)}>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            {BRANCHES.map((b) => {
+              const on = branch === b;
+              const info = BRANCH_INFO.find((x) => x.name === b);
+              return (
+                <button
+                  key={b}
+                  type="button"
+                  onClick={() => changeBranch(b)}
+                  aria-pressed={on}
+                  className={`flex flex-col items-start justify-between gap-2 sm:gap-5 p-5 rounded-[8px] text-left transition-colors ${
+                    on ? "bg-sr-text text-sr-bg" : "bg-sr-text/[0.05] text-sr-text hover:bg-sr-text/[0.09]"
+                  }`}
+                >
+                  <span className="text-[16px] font-medium leading-snug whitespace-nowrap">{b}</span>
+                  {info && (
+                    <span className={`flex items-start gap-1.5 text-[12.5px] leading-[1.5] ${on ? "opacity-70" : "text-sr-text/50"}`}>
+                      <MapPin size={13} className="shrink-0 mt-[2px]" />
+                      {tr(info.landmark, lang) || tr(info.address, lang)}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          {branchInfo && (
+            <p className="mt-4 text-[13.5px] text-sr-text/55 leading-[1.6]">{tr(branchInfo.address, lang)}</p>
+          )}
+        </Step>
 
-      {/* Branch */}
-      <div>
-        <Label className={fieldLabel}>{tr({ ru: "Филиал", uz: "Filial", en: "Branch" } as any, lang as any)}</Label>
-        <div className="flex flex-wrap gap-2 mt-1">
-          {BRANCHES.map((b) => (
-            <button
-              key={b}
-              type="button"
-              onClick={() => handleBranchChange(b)}
-              className={`px-4 py-1.5 rounded-[8px] text-[12.5px] font-medium transition-all duration-150 ${
-                branch === b
-                  ? "bg-sr-primary text-white"
-                  : "border border-sr-border text-sr-text hover:border-sr-primary/50"
-              }`}
-            >
-              {b}
-            </button>
-          ))}
-        </div>
-      </div>
+        <Step
+          n="03"
+          title={tr(requestType === "gift" ? TX.bkGiftItemLabel : TX.bkService, lang)}
+          hint={tr(TX.bkStepItemHint, lang)}
+        >
+          <div className="flex gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden -mx-6 px-6 md:mx-0 md:px-0 md:flex-wrap mb-4">
+            {cats.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => setCat(c.id)}
+                className={`shrink-0 h-10 px-4 rounded-[8px] text-[13.5px] whitespace-nowrap transition-colors ${
+                  cat === c.id ? "bg-sr-text text-sr-bg" : "bg-sr-text/[0.06] text-sr-text/65 hover:text-sr-text"
+                }`}
+              >
+                {c.label}
+              </button>
+            ))}
+          </div>
+          <ul className="max-h-[440px] overflow-y-auto border-y border-sr-border divide-y divide-sr-border [scrollbar-width:thin]">
+            {visible.map((o) => {
+              const on = form.service === o.value;
+              return (
+                <li key={`${o.cat}-${o.value}`}>
+                  <button
+                    type="button"
+                    onClick={() => set("service", on ? "" : o.value)}
+                    aria-pressed={on}
+                    className={`w-full flex items-center gap-4 px-3 md:px-4 py-4 text-left rounded-[8px] transition-colors ${
+                      on ? "bg-sr-text/[0.07]" : "hover:bg-sr-text/[0.04]"
+                    }`}
+                  >
+                    <span
+                      className={`shrink-0 w-5 h-5 rounded-full flex items-center justify-center transition-colors ${
+                        on ? "bg-sr-text text-sr-bg" : "border border-sr-text/25"
+                      }`}
+                    >
+                      {on && <Check size={12} strokeWidth={3} />}
+                    </span>
+                    <span className="flex-1 min-w-0">
+                      <span className="block text-[15px] md:text-[16px] text-sr-text font-medium leading-snug">{o.label}</span>
+                      {o.meta && <span className="block text-[12.5px] text-sr-text/45 mt-0.5">{o.meta}</span>}
+                    </span>
+                    <span className="shrink-0 text-[14px] md:text-[15px] text-sr-text font-medium tabular-nums whitespace-nowrap">
+                      {price(o.price)} <span className="text-sr-text/45 font-normal">сум</span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </Step>
 
-      {/* Service */}
-      <div>
-        <Label className={fieldLabel}>{tr(requestType === "gift" ? TX.bkGiftItemLabel : TX.bkService, lang)}</Label>
-        <ServiceSelect value={form.service} onChange={(v) => set("service", v)} lang={lang} branch={branch} />
-      </div>
+        {requestType === "booking" && (
+          <Step n="04" title={tr(TX.bkStepWhen, lang)} hint={tr(TX.bkStepWhenHint, lang)}>
+            <div className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden -mx-6 px-6 md:mx-0 md:px-0 pb-1">
+              {days.map((d) => {
+                const on = form.date === d.value;
+                return (
+                  <button
+                    key={d.value}
+                    type="button"
+                    onClick={() => pickDate(on ? "" : d.value)}
+                    aria-pressed={on}
+                    className={`shrink-0 w-[76px] h-[84px] rounded-[8px] flex flex-col items-center justify-center gap-0.5 transition-colors ${
+                      on ? "bg-sr-text text-sr-bg" : "bg-sr-text/[0.05] text-sr-text hover:bg-sr-text/[0.09]"
+                    }`}
+                  >
+                    <span className={`text-[11.5px] ${on ? "opacity-70" : "text-sr-text/50"}`}>{d.top}</span>
+                    <span className="text-[22px] font-semibold leading-none tabular-nums">{d.day}</span>
+                    <span className={`text-[11.5px] ${on ? "opacity-70" : "text-sr-text/50"}`}>{d.month}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="mt-3">
+              <DatePicker
+                value={otherDate ? form.date : ""}
+                onChange={(v) => pickDate(v)}
+                min={today}
+                placeholder={tr(TX.bkOtherDate, lang)}
+                className={`!h-11 !w-auto gap-3 !px-4 !border-0 !text-[13.5px] ${
+                  otherDate ? "bg-sr-text !text-sr-bg [&_svg]:!text-sr-bg" : "bg-sr-text/[0.05] !text-sr-text/70 hover:bg-sr-text/[0.09]"
+                }`}
+              />
+            </div>
 
-      {/* Date + Time */}
-      {requestType === "booking" && (
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        <div>
-          <Label className={fieldLabel}>{tr(TX.bkDate, lang)}</Label>
-          <DatePicker
-            value={form.date}
-            onChange={(v) => set("date", v)}
-            min={new Date().toISOString().split("T")[0]}
-          />
-        </div>
-        <div>
-          <Label className={fieldLabel}>{tr(TX.bkTime, lang)}</Label>
-          <Select value={form.time} onValueChange={(v) => set("time", v ?? "")}>
-            <SelectTrigger>
-              <SelectValue placeholder={tr(TX.bkSelectTime, lang)} />
-            </SelectTrigger>
-            <SelectContent>
-              {TIME_SLOTS.map((t) => (
-                <SelectItem key={t} value={t}>{t}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
-      )}
-
-      {/* Message */}
-      <div>
-        <Label className={fieldLabel}>{tr(TX.bkMsg, lang)}</Label>
-        <Textarea
-          placeholder={tr(TX.bkMsgPh, lang)}
-          value={form.message}
-          onChange={(e) => set("message", e.target.value)}
-        />
-      </div>
-
-      {status === "error" && (
-        <p className="text-red-600 text-[13px] bg-red-50 border border-red-100 px-4 py-3 rounded-[8px]">
-          {tr(TX.bkError, lang)}
-        </p>
-      )}
-
-      <Button
-        type="submit"
-        disabled={status === "loading"}
-        className="w-full"
-        size="lg"
-      >
-        {status === "loading" ? tr(TX.bkSending, lang) : (
-          <>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="opacity-75">
-              <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
-            </svg>
-            {tr(requestType === "gift" ? TX.giftBtn : TX.bkOnlineBtn, lang)}
-          </>
+            <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 mt-6">
+              {TIME_SLOTS.map((t) => {
+                const on = form.time === t;
+                const past = slotPast(t);
+                return (
+                  <button
+                    key={t}
+                    type="button"
+                    disabled={past}
+                    onClick={() => set("time", on ? "" : t)}
+                    aria-pressed={on}
+                    className={`h-12 rounded-[8px] text-[15px] tabular-nums transition-colors ${
+                      on
+                        ? "bg-sr-text text-sr-bg font-medium"
+                        : past
+                          ? "bg-sr-text/[0.03] text-sr-text/20 line-through cursor-not-allowed"
+                          : "bg-sr-text/[0.05] text-sr-text hover:bg-sr-text/[0.09]"
+                    }`}
+                  >
+                    {t}
+                  </button>
+                );
+              })}
+            </div>
+          </Step>
         )}
-      </Button>
 
-      <p className="text-[12px] text-sr-text text-center">
-        {tr(TX.bkPrivacyNote, lang)}{" "}
-        <a href="/privacy" className="text-sr-text hover:text-sr-text transition-colors underline underline-offset-3">
-          {tr(TX.bkPrivacyLink, lang)}
-        </a>
-      </p>
+        <Step
+          n={requestType === "booking" ? "05" : "04"}
+          title={tr(TX.bkStepContacts, lang)}
+          hint={tr(TX.bkStepContactsHint, lang)}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label className="block">
+              <span className="block text-[13px] text-sr-text/55 mb-2">{tr(TX.bkName, lang)} *</span>
+              <input
+                type="text"
+                required
+                autoComplete="name"
+                placeholder={tr(TX.bkNamePh, lang)}
+                value={form.name}
+                onChange={(e) => set("name", e.target.value)}
+                className={inputCls}
+              />
+            </label>
+            <label className="block">
+              <span className="block text-[13px] text-sr-text/55 mb-2">{tr(TX.bkPhone, lang)} *</span>
+              <input
+                type="tel"
+                required
+                autoComplete="tel"
+                inputMode="tel"
+                placeholder="+998 __ ___-__-__"
+                value={form.phone}
+                onChange={(e) => set("phone", e.target.value)}
+                className={inputCls}
+              />
+            </label>
+          </div>
+          <label className="block mt-3">
+            <span className="block text-[13px] text-sr-text/55 mb-2">{tr(TX.bkMsg, lang)}</span>
+            <textarea
+              rows={4}
+              placeholder={tr(TX.bkMsgPh, lang)}
+              value={form.message}
+              onChange={(e) => set("message", e.target.value)}
+              className={`${inputCls} h-auto py-4 resize-none leading-[1.6]`}
+            />
+          </label>
+
+          {status === "error" && (
+            <p className="mt-4 text-[13.5px] text-red-500 bg-red-500/10 px-4 py-3 rounded-[8px]">{tr(TX.bkError, lang)}</p>
+          )}
+
+          {/* Mobile / tablet submit (desktop uses the summary panel) */}
+          <div className="lg:hidden mt-6 space-y-3">
+            {submitBtn("flex")}
+            {privacy}
+          </div>
+        </Step>
+      </div>
+
+      {/* ── Summary + other ways ── */}
+      <aside className="lg:col-span-4">
+        <div className="lg:sticky lg:top-24 space-y-8">
+          <div className="border-t border-sr-border pt-8 md:pt-10">
+            <h3 className="text-[22px] font-semibold text-sr-text tracking-[-0.01em] mb-3">{tr(TX.bkSummary, lang)}</h3>
+            <div className="divide-y divide-sr-border border-y border-sr-border">
+              {row(tr(TX.bkBranch, lang), branch)}
+              {row(tr(requestType === "gift" ? TX.bkTypeGift : TX.bkService, lang), chosen?.label ?? (form.service || null))}
+              {requestType === "booking" &&
+                row(tr(TX.bkStepWhen, lang), form.date ? `${fmtDate(form.date)}${form.time ? `, ${form.time}` : ""}` : null)}
+              {chosen && (
+                <div className="flex items-baseline justify-between gap-4 py-4">
+                  <span className="text-[13px] text-sr-text/50">{tr(TX.bkPrice, lang)}</span>
+                  <span className="text-[24px] font-semibold text-sr-text tracking-[-0.01em] tabular-nums whitespace-nowrap">
+                    {price(chosen.price)} <span className="text-[14px] font-normal text-sr-text/50">сум</span>
+                  </span>
+                </div>
+              )}
+            </div>
+            <div className="hidden lg:block mt-6 space-y-3">
+              {submitBtn("flex")}
+              {privacy}
+            </div>
+          </div>
+
+          <div>
+            <h3 className="text-[15px] font-semibold text-sr-text mb-1">{tr(TX.bkWays, lang)}</h3>
+            <div className="divide-y divide-sr-border">
+              <a href="tel:+998555180077" className="group flex items-center gap-4 py-4">
+                <span className="w-11 h-11 rounded-full bg-sr-text/[0.06] flex items-center justify-center shrink-0 group-hover:bg-sr-text group-hover:text-sr-bg transition-colors">
+                  <Phone size={16} />
+                </span>
+                <span className="flex-1">
+                  <span className="block text-[14.5px] text-sr-text font-medium">{tr(TX.bkCall, lang)}</span>
+                  <span className="block text-[13px] text-sr-text/55">+998 55 518 00 77</span>
+                </span>
+                <ArrowRight size={15} className="text-sr-text/30 group-hover:text-sr-text transition-colors" />
+              </a>
+              <a href="https://t.me/silverrainuz" target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4 py-4">
+                <span className="w-11 h-11 rounded-full bg-sr-text/[0.06] flex items-center justify-center shrink-0 group-hover:bg-sr-text group-hover:text-sr-bg transition-colors">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.94 4.3 18.7 19.6c-.24 1.07-.88 1.34-1.78.83l-4.93-3.63-2.38 2.29c-.26.26-.48.48-.99.48l.35-5.02 9.14-8.26c.4-.35-.09-.55-.62-.2L6.2 13.2l-4.86-1.52c-1.06-.33-1.08-1.06.22-1.57L20.55 2.9c.88-.33 1.65.2 1.39 1.4z"/></svg>
+                </span>
+                <span className="flex-1">
+                  <span className="block text-[14.5px] text-sr-text font-medium">Telegram</span>
+                  <span className="block text-[13px] text-sr-text/55">@silverrainuz</span>
+                </span>
+                <ArrowRight size={15} className="text-sr-text/30 group-hover:text-sr-text transition-colors" />
+              </a>
+              <div className="flex items-center gap-4 py-4">
+                <span className="w-11 h-11 rounded-full bg-sr-text/[0.06] flex items-center justify-center shrink-0">
+                  <Clock size={16} />
+                </span>
+                <span className="flex-1">
+                  <span className="block text-[14.5px] text-sr-text font-medium">{tr(TX.contactHours, lang)}</span>
+                  <span className="block text-[13px] text-sr-text/55">{tr(TX.everyday, lang)}, 11:00–23:00</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
     </form>
   );
 }

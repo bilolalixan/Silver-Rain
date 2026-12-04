@@ -11,9 +11,12 @@ interface DatePickerProps {
   value: string;
   onChange: (val: string) => void;
   min?: string;
+  /** Trigger styling override and placeholder text. */
+  className?: string;
+  placeholder?: string;
 }
 
-export default function DatePicker({ value, onChange, min }: DatePickerProps) {
+export default function DatePicker({ value, onChange, min, className, placeholder = "Выберите дату" }: DatePickerProps) {
   const selected = value ? new Date(value) : undefined;
   const minDate = min ? new Date(min) : new Date();
 
@@ -22,10 +25,11 @@ export default function DatePicker({ value, onChange, min }: DatePickerProps) {
       <PopoverTrigger
         className={cn(
           "flex h-10 w-full items-center justify-between rounded-[8px] border border-sr-border bg-transparent px-3.5 text-[13.5px] transition-colors hover:border-sr-text/30 focus:outline-none",
-          !selected && "text-sr-text"
+          !selected && "text-sr-text",
+          className
         )}
       >
-        <span>{selected ? format(selected, "d MMMM yyyy", { locale: ru }) : "Выберите дату"}</span>
+        <span>{selected ? format(selected, "d MMMM yyyy", { locale: ru }) : placeholder}</span>
         <CalendarIcon size={14} className="text-sr-text shrink-0" />
       </PopoverTrigger>
       <PopoverContent

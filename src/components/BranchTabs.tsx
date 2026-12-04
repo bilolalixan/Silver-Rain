@@ -22,6 +22,7 @@ export default function BranchTabs<T extends string>({ items, active, onChange, 
           return (
             <button
               key={item}
+              type="button"
               role="tab"
               aria-selected={on}
               onClick={() => onChange(item)}
