@@ -1,5 +1,6 @@
 "use client";
 
+import BranchTabs from "@/components/BranchTabs";
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -77,34 +78,22 @@ export default function ServicesPage() {
       </section>
 
       {/* ── Branch filter ────────────────────────────────────── */}
-      <div className="border-b border-sr-border py-4">
-        <div className="max-w-[1400px] mx-auto px-6 md:px-10 flex gap-3 flex-wrap">
-          {BRANCHES.map((branch) => (
-            <button
-              key={branch}
-              onClick={() => { setActiveBranch(branch); setActiveCategory(null); }}
-              className={`px-6 py-2.5 rounded-[8px] text-[13px] font-medium tracking-[0.01em] transition-all duration-200 ${
-                activeBranch === branch
-                  ? "bg-sr-primary text-white"
-                  : "border border-sr-primary text-sr-text hover:bg-sr-primary/10"
-              }`}
-            >
-              {branch}
-            </button>
-          ))}
+      <div className="py-5">
+        <div className="max-w-[1400px] mx-auto px-6 md:px-10">
+          <BranchTabs className="!mx-0" items={BRANCHES} active={activeBranch} onChange={(b) => { setActiveBranch(b); setActiveCategory(null); }} />
         </div>
       </div>
 
       {/* ── Sticky category tabs ─────────────────────────────── */}
-      <div className="sticky top-0 z-30 bg-sr-bg border-b border-sr-border py-3">
+      <div className="sticky top-0 z-30 bg-sr-bg py-3">
         <div className="max-w-[1400px] mx-auto px-6 md:px-10">
           <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide">
             <button
               onClick={() => setActiveCategory(null)}
               className={`shrink-0 px-5 h-9 rounded-[8px] text-[13px] font-medium transition-all duration-200 ${
                 activeCategory === null
-                  ? "bg-sr-text text-[#EDEDED] dark:text-[#111111] font-medium"
-                  : "text-sr-text/55 border border-sr-border hover:text-sr-text hover:border-sr-text/20 font-normal"
+                  ? "bg-sr-text text-sr-bg font-medium"
+                  : "bg-sr-text/[0.06] text-sr-text/60 hover:text-sr-text font-normal"
               }`}
             >
               {tr(TX.svcAll, lang)}
@@ -114,8 +103,8 @@ export default function ServicesPage() {
                 onClick={() => setActiveCategory(activeCategory === "packages" ? null : "packages")}
                 className={`shrink-0 px-5 h-9 rounded-[8px] text-[13px] transition-all duration-200 ${
                   activeCategory === "packages"
-                    ? "bg-sr-text text-[#EDEDED] dark:text-[#111111] font-medium"
-                    : "text-sr-text/55 border border-sr-border hover:text-sr-text hover:border-sr-text/20 font-normal"
+                    ? "bg-sr-text text-sr-bg font-medium"
+                    : "bg-sr-text/[0.06] text-sr-text/60 hover:text-sr-text font-normal"
                 }`}
               >
                 {tr(TX.navPackages, lang)}
@@ -127,8 +116,8 @@ export default function ServicesPage() {
                 onClick={() => setActiveCategory(activeCategory === cat.ru ? null : cat.ru)}
                 className={`shrink-0 px-5 h-9 rounded-[8px] text-[13px] transition-all duration-200 ${
                   activeCategory === cat.ru
-                    ? "bg-sr-text text-[#EDEDED] dark:text-[#111111] font-medium"
-                    : "text-sr-text/55 border border-sr-border hover:text-sr-text hover:border-sr-text/20 font-normal"
+                    ? "bg-sr-text text-sr-bg font-medium"
+                    : "bg-sr-text/[0.06] text-sr-text/60 hover:text-sr-text font-normal"
                 }`}
               >
                 {tr(cat, lang)}

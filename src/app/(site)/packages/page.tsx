@@ -8,15 +8,11 @@ import { formatPrice } from "@/lib/utils";
 import { useLang } from "@/lib/LanguageContext";
 import { TX, tr } from "@/lib/translations";
 import { useState } from "react";
+import BranchTabs from "@/components/BranchTabs";
 
 const BRANCHES = ["Silver Rain", "Silver Rain Bali", "Silver Rain Ayol"] as const;
 type Branch = (typeof BRANCHES)[number];
 
-const BRANCH_LABELS: Record<Branch, string> = {
-  "Silver Rain": "Silver Rain",
-  "Silver Rain Bali": "Silver Rain Bali",
-  "Silver Rain Ayol": "Silver Rain Ayol",
-};
 
 export default function PackagesPage() {
   const PACKAGES = usePackages();
@@ -29,41 +25,23 @@ export default function PackagesPage() {
     <div className="pt-[68px] bg-sr-bg min-h-screen">
 
       {/* Header */}
-      <section className="py-16 md:py-20 border-b border-sr-primary text-center">
+      <section className="pt-16 md:pt-20 pb-10 md:pb-12 text-center">
         <FadeUp>
           <div className="max-w-[1400px] mx-auto px-6 md:px-10">
             <p className="text-[11px] tracking-[0.06em] text-sr-text mb-4">{tr(TX.pkgLabel, lang)}</p>
             <h1 className="text-[42px] md:text-[58px] font-semibold text-sr-text tracking-[-0.02em] leading-[1.08] mb-5">
               {tr(TX.pkgTitle, lang)}
             </h1>
-            <p className="text-[15px] text-sr-text max-w-lg mx-auto leading-[1.75]">
+            <p className="text-[15px] text-sr-text max-w-lg mx-auto leading-[1.75] mb-9">
               {tr(TX.pkgSubtitle, lang)}
             </p>
+            <BranchTabs items={BRANCHES} active={activeBranch} onChange={setActiveBranch} />
           </div>
         </FadeUp>
       </section>
 
-      {/* Branch filter */}
-      <section className="py-8 border-b border-sr-primary">
-        <div className="max-w-[1400px] mx-auto px-6 md:px-10 flex justify-center gap-3 flex-wrap">
-          {BRANCHES.map((branch) => (
-            <button
-              key={branch}
-              onClick={() => setActiveBranch(branch)}
-              className={`px-6 py-2.5 rounded-[8px] text-[13px] font-medium tracking-[0.01em] transition-all duration-200 ${
-                activeBranch === branch
-                  ? "bg-sr-primary text-white"
-                  : "border border-sr-primary text-sr-text hover:bg-sr-primary/10"
-              }`}
-            >
-              {BRANCH_LABELS[branch]}
-            </button>
-          ))}
-        </div>
-      </section>
-
       {/* Packages grid */}
-      <section className="py-16 md:py-24">
+      <section className="pb-16 md:pb-24">
         <div className="max-w-[1400px] mx-auto px-6 md:px-10">
           <StaggerContainer className="max-w-[1200px] mx-auto border-t border-sr-border">
             {filtered.map((pkg, i) => (
