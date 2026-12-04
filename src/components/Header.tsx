@@ -33,6 +33,7 @@ export default function Header() {
     { href: "/services", label: t(T.nav.services,  lang) },
     { href: "/packages", label: t(T.nav.packages,  lang) },
     { href: "/blog",     label: t(T.nav.blog,      lang) },
+    { href: "/faq",      label: t(T.nav.faq,       lang) },
     { href: "/about",    label: t(T.nav.about,     lang) },
     { href: "/contact",  label: t(T.nav.contact,   lang) },
   ];
@@ -70,7 +71,7 @@ export default function Header() {
         </Link>
 
         {/* CENTER — Desktop Nav */}
-        <nav className="hidden lg:flex items-center gap-1 absolute left-1/2 -translate-x-1/2">
+        <nav className="hidden lg:flex items-center xl:gap-1 absolute left-1/2 -translate-x-1/2">
           {NAV_LINKS.map((link) => {
             const active = pathname === link.href;
             return (
@@ -78,7 +79,9 @@ export default function Header() {
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  "px-4 py-2 text-[13.5px] rounded-[8px] transition-all duration-200 tracking-wide",
+                  "px-2.5 xl:px-4 py-2 text-[13.5px] rounded-[8px] transition-all duration-200 tracking-wide whitespace-nowrap",
+                  // The logo already links home; drop "Home" where seven links would crowd the bar.
+                  link.href === "/" && "hidden xl:inline-block",
                   overlay
                     ? active ? "text-white font-medium" : "text-white/70 hover:text-white"
                     : active

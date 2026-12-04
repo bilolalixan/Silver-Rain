@@ -23,6 +23,7 @@ export const T = {
     packages: { ru: "Пакеты",    en: "Packages",        uz: "Paketlar",       kz: "Пакеттер",    ky: "Пакеттер",     tr: "Paketler",    az: "Paketlər",    uk: "Пакети",     zh: "套餐",      es: "Paquetes",  tg: "Пакетҳо"        },
     blog:     { ru: "Блог",      en: "Blog",            uz: "Blog",           kz: "Блог",        ky: "Блог",         tr: "Blog",        az: "Bloq",        uk: "Блог",       zh: "博客",      es: "Blog",      tg: "Блог"           },
     about:    { ru: "О нас",     en: "About",           uz: "Biz haqimizda",  kz: "Біз туралы",  ky: "Биз жөнүндө",  tr: "Hakkımızda",  az: "Haqqımızda",  uk: "Про нас",    zh: "关于我们",  es: "Nosotros",  tg: "Дар бораи мо"  },
+    faq:      { ru: "FAQ",       en: "FAQ",             uz: "FAQ",            kz: "FAQ",         ky: "FAQ",          tr: "SSS",         az: "FAQ",         uk: "FAQ",        zh: "常见问题",  es: "FAQ",       tg: "FAQ"            },
     contact:  { ru: "Контакты",  en: "Contact",         uz: "Aloqa",          kz: "Байланыс",    ky: "Байланыш",     tr: "İletişim",    az: "Əlaqə",       uk: "Контакти",   zh: "联系我们",  es: "Contacto",  tg: "Тамос"          },
   },
   cta: {

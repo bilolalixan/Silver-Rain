@@ -20,6 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE_URL}/packages`, lastModified: SITE_LAST_UPDATED, changeFrequency: "monthly", priority: 0.8, alternates: { languages: alt("/packages") } },
     { url: `${BASE_URL}/booking`, lastModified: SITE_LAST_UPDATED, changeFrequency: "monthly", priority: 0.9, alternates: { languages: alt("/booking") } },
     { url: `${BASE_URL}/blog`, lastModified: SITE_LAST_UPDATED, changeFrequency: "weekly", priority: 0.7, alternates: { languages: alt("/blog") } },
+    { url: `${BASE_URL}/faq`, lastModified: new Date("2026-12-04"), changeFrequency: "monthly", priority: 0.8, alternates: { languages: alt("/faq") } },
     { url: `${BASE_URL}/about`, lastModified: SITE_LAST_UPDATED, changeFrequency: "monthly", priority: 0.6, alternates: { languages: alt("/about") } },
     { url: `${BASE_URL}/contact`, lastModified: SITE_LAST_UPDATED, changeFrequency: "monthly", priority: 0.6, alternates: { languages: alt("/contact") } },
     { url: `${BASE_URL}/privacy`, lastModified: SITE_LAST_UPDATED, changeFrequency: "yearly", priority: 0.3, alternates: { languages: alt("/privacy") } },
