@@ -194,7 +194,7 @@ export default function AboutPage() {
               </p>
               <Link
                 href="/booking"
-                className="inline-flex items-center gap-2.5 bg-white text-sr-text font-medium text-[13.5px] px-7 h-11 rounded-[8px] hover:bg-white/90 transition-colors"
+                className="inline-flex items-center gap-2.5 bg-white text-[#111111] font-medium text-[13.5px] px-7 h-11 rounded-[8px] hover:bg-white/90 transition-colors"
               >
                 {hero.btn} <ArrowRight size={14} />
               </Link>
