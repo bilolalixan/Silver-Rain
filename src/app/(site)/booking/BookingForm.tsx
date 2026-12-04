@@ -199,6 +199,18 @@ export default function BookingForm() {
 
   const set = (key: string, value: string) => setForm((f) => ({ ...f, [key]: value }));
 
+  // A gift card on the home page links here with ?type=gift&item=…&branch=…&note=…
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    if (q.get("type") !== "gift") return;
+    const b = q.get("branch");
+    /* eslint-disable react-hooks/set-state-in-effect -- one-time prefill from the URL after mount */
+    setRequestType("gift");
+    if (b && (BRANCHES as readonly string[]).includes(b)) setBranch(b as Branch);
+    setForm((f) => ({ ...f, service: q.get("item") ?? "", message: q.get("note") ?? "" }));
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
+
   const handleBranchChange = (b: Branch) => {
     setBranch(b);
     setForm((f) => ({ ...f, service: "" }));

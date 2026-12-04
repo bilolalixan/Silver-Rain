@@ -4,7 +4,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Star } from "lucide-react";
 import { BLOG_POSTS } from "@/lib/data";
-import { useServices, usePackages } from "@/lib/CatalogContext";
 import type { BlogPostData } from "@/lib/blogPosts";
 import ReviewsTicker from "@/components/ReviewsTicker";
 import ReviewsCarousel from "@/components/ReviewsCarousel";
@@ -14,15 +13,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { FadeUp, StaggerContainer, StaggerItem, TextReveal, ParallaxImage, CountUp } from "@/components/motion";
 import { useLang } from "@/lib/LanguageContext";
 import { TX, tr } from "@/lib/translations";
-import { formatPrice } from "@/lib/utils";
 import HeroSlider from "@/components/HeroSlider";
-
-const GIFT_PICKS = [
-  { kind: "service" as const, slug: "bali-massage", who: TX.giftPickBaliWho },
-  { kind: "service" as const, slug: "classic-massage", who: TX.giftPickDeepTissueWho },
-  { kind: "service" as const, slug: "ritual-swiss-chocolate", who: TX.giftPickRitualWho },
-  { kind: "package" as const, id: "prestige", who: TX.giftPickPackageWho },
-];
+import GiftCertificates from "@/components/GiftCertificates";
 
 type ContentMap = Record<string, { ru: string; uz: string; en: string }>;
 
@@ -41,8 +33,6 @@ type DbSlide = {
 };
 
 export default function HomeContent({ content = {}, slides = [], posts = BLOG_POSTS }: { content?: ContentMap; slides?: DbSlide[]; posts?: BlogPostData[] }) {
-  const SERVICES = useServices();
-  const PACKAGES = usePackages();
   const { lang } = useLang();
 
   // Returns DB value if exists, otherwise falls back to translation
@@ -62,81 +52,7 @@ export default function HomeContent({ content = {}, slides = [], posts = BLOG_PO
       <ServicesCarousel />
 
       {/* ─── GIFT CERTIFICATE ─────────────────────────────────── */}
-      <section id="gift-certificate" className="bg-sr-bg py-16 md:py-24">
-        <div className="max-w-[1400px] mx-auto px-6 md:px-10">
-          <FadeUp>
-            <div className="bg-sr-primary rounded-[8px] px-8 md:px-14 py-12 md:py-16">
-              <div className="max-w-2xl">
-                <p className="text-[11px] tracking-[0.06em] text-white/40 mb-4">{tr(TX.giftLabel, lang)}</p>
-                <h2 className="text-[30px] md:text-[42px] font-semibold text-white leading-[1.1] tracking-[-0.02em] mb-5">
-                  {tr(TX.giftTitle, lang)}
-                </h2>
-                <p className="text-[14px] text-white/55 leading-[1.75] mb-7">
-                  {tr(TX.giftDesc, lang)}
-                </p>
-                <div className="flex flex-wrap gap-2.5 mb-9">
-                  {[TX.giftBullet1, TX.giftBullet2, TX.giftBullet3].map((b) => (
-                    <span key={b.ru} className="text-[12px] text-white/70 border border-white/20 rounded-[8px] px-3.5 py-1.5">
-                      {tr(b, lang)}
-                    </span>
-                  ))}
-                </div>
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                  <Link
-                    href="/booking"
-                    className="inline-flex items-center justify-center gap-2.5 bg-sr-surface text-sr-text font-medium text-[14px] px-7 h-12 rounded-[8px] hover:bg-sr-bg transition-colors whitespace-nowrap w-full sm:w-auto"
-                  >
-                    {tr(TX.giftBtn, lang)}
-                  </Link>
-                  <Link
-                    href="/blog/spa-as-gift"
-                    className="inline-flex items-center justify-center gap-2 text-white/60 text-[14px] border border-white/20 px-7 h-12 rounded-[8px] hover:bg-white/10 hover:text-white transition-all whitespace-nowrap w-full sm:w-auto"
-                  >
-                    {tr(TX.giftReadMore, lang)} <ArrowRight size={13} />
-                  </Link>
-                </div>
-              </div>
-
-              {/* Recommendation picks */}
-              <div className="mt-12 pt-10 border-t border-white/15">
-                <p className="text-[13px] font-medium text-white/70 mb-5">{tr(TX.giftPicksTitle, lang)}</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                  {GIFT_PICKS.map((pick) => {
-                    const item =
-                      pick.kind === "service"
-                        ? SERVICES.find((s) => s.slug === pick.slug)
-                        : PACKAGES.find((p) => p.id === pick.id);
-                    if (!item) return null;
-                    const href = pick.kind === "service" ? `/services/${pick.slug}` : `/packages/${pick.id}`;
-                    const name = "title" in item ? tr(item.title, lang) : item.name;
-                    const categoryLabel = "category" in item ? tr(item.category, lang) : item.subtitle;
-                    return (
-                      <Link
-                        key={href}
-                        href={href}
-                        className="group flex flex-col justify-between bg-white/5 hover:bg-white/10 border border-white/10 rounded-[8px] p-5 transition-colors"
-                      >
-                        <div>
-                          <p className="text-[10px] tracking-[0.08em] text-white/40 mb-2">{categoryLabel}</p>
-                          <h3 className="text-[15px] font-semibold text-white leading-snug mb-2.5">{name}</h3>
-                          <p className="text-[11px] text-white/30 tracking-[0.04em] mb-1.5">{tr(TX.giftPickWho, lang)}</p>
-                          <p className="text-[12.5px] text-white/60 leading-[1.6]">{tr(pick.who, lang)}</p>
-                        </div>
-                        <div className="flex items-center justify-between mt-5 pt-4 border-t border-white/10">
-                          <span className="text-[13px] font-medium text-white/80">{formatPrice(item.price)}</span>
-                          <span className="inline-flex items-center gap-1 text-[12px] text-white/50 group-hover:text-white transition-colors">
-                            {tr(TX.giftPickChoose, lang)} <ArrowRight size={12} />
-                          </span>
-                        </div>
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </FadeUp>
-        </div>
-      </section>
+      <GiftCertificates />
 
       {/* ─── BENTO WHY US ─────────────────────────────────────── */}
       <section className="bg-sr-bg py-16 md:py-24">
