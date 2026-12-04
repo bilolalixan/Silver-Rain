@@ -22,61 +22,46 @@ const FIELDS: { section: string; items: { key: string; label: string; type?: "im
     ],
   },
   {
-    section: "Karta 1 — Asosiy rasm (baland)",
+    section: "Nega biz — 1-sabab (massaj)",
     items: [
-      { key: "bento_image_1", label: "Rasm URL", type: "image" },
-      { key: "bento_caption", label: "Sarlavha matni" },
+      { key: "bento_image_1", label: "Rasm", type: "image" },
+      { key: "bento_caption", label: "Sarlavha" },
       { key: "bento_duration", label: "Davomiylik (masalan: 60–120 мин)" },
-      { key: "bento_badge", label: "Nishon (masalan: Премиум массаж)" },
+      { key: "bento_badge", label: "Belgi (masalan: Премиум массаж)" },
     ],
   },
   {
-    section: "Karta 2 — Atmosfera",
+    section: "Nega biz — 2-sabab (atmosfera)",
     items: [
-      { key: "bento_image_2", label: "Rasm URL", type: "image" },
-      { key: "bento_atmosphere", label: "Sarlavha matni" },
+      { key: "bento_image_2", label: "Rasm", type: "image" },
+      { key: "bento_atmosphere", label: "Sarlavha" },
     ],
   },
   {
-    section: "Karta 3 — Statistika",
+    section: "Nega biz — 3-sabab (dastur)",
     items: [
-      { key: "bento_stat_number", label: "Raqam (masalan: 30)" },
-      { key: "bento_stat_suffix", label: "Qo'shimcha (masalan: +)" },
-      { key: "bento_spa_types", label: "Tavsif matni" },
-      { key: "bento_sessions", label: "Chip 1 (masalan: 5 000+ сеансов)" },
-      { key: "bento_masters", label: "Chip 2 (masalan: 12 мастеров)" },
-      { key: "bento_since", label: "Yil (masalan: с 2011)" },
+      { key: "bento_image_3", label: "Rasm", type: "image" },
+      { key: "bento_tailored", label: "Sarlavha" },
+      { key: "bento_tailored_desc", label: "Tavsif" },
     ],
   },
   {
-    section: "Karta 4 — Dastur",
+    section: "Nega biz — raqamlar",
     items: [
-      { key: "bento_tailored", label: "Sarlavha matni" },
-      { key: "bento_tailored_desc", label: "Tavsif matni" },
+      { key: "bento_stat_number", label: "Xizmat turlari soni (masalan: 30)" },
+      { key: "bento_stat_suffix", label: "Qo'shimcha belgi (masalan: +)" },
+      { key: "bento_spa_types", label: "Xizmat turlari matni" },
+      { key: "bento_masters", label: "Ustalar (masalan: 20+ мастеров)" },
+      { key: "bento_sessions", label: "Mehmonlar (masalan: 20 000+ гостей)" },
     ],
   },
   {
-    section: "Karta 5 — Mijozlar mamnuniyati",
+    section: "Nega biz — ish vaqti bandi",
     items: [
-      { key: "bento_satisfaction_number", label: "Raqam (masalan: 99)" },
-      { key: "bento_satisfaction_suffix", label: "Qo'shimcha (masalan: %)" },
-      { key: "bento_satisfaction_desc", label: "Tavsif matni" },
-    ],
-  },
-  {
-    section: "Karta 6 — Bepul sinov",
-    items: [
-      { key: "bento_free_badge", label: "Nishon matni (masalan: FREE)" },
+      { key: "bento_image_4", label: "Fon rasmi", type: "image" },
       { key: "bento_free_title", label: "Sarlavha" },
       { key: "bento_free_desc", label: "Tavsif" },
       { key: "bento_free_btn", label: "Tugma matni" },
-    ],
-  },
-  {
-    section: "Karta 7 — Pastki rasmlar",
-    items: [
-      { key: "bento_image_3", label: "Chap rasm URL", type: "image" },
-      { key: "bento_image_4", label: "O'ng rasm URL", type: "image" },
     ],
   },
   {
