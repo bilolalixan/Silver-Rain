@@ -8,6 +8,10 @@ import { formatPrice } from "@/lib/utils";
 import { useLang } from "@/lib/LanguageContext";
 import { TX, tr } from "@/lib/translations";
 import { serviceSlug } from "@/lib/slugMap";
+import { motion } from "framer-motion";
+import { FadeUp, StaggerContainer, TextReveal, itemVariants } from "@/components/motion";
+
+const MLink = motion.create(Link);
 
 export default function ServicesCarousel() {
   const SERVICES = useServices();
@@ -54,39 +58,46 @@ export default function ServicesCarousel() {
         {/* Header */}
         <div className="flex items-end justify-between mb-10">
           <div>
-            <p className="text-[10.5px] tracking-[0.06em] text-sr-text/40 mb-3">{tr(TX.carouselLabel, lang)}</p>
-            <h2 className="text-[32px] md:text-[42px] font-semibold text-sr-text leading-tight tracking-[-0.02em]">
-              {tr(TX.carouselTitle, lang)}
-            </h2>
+            <FadeUp>
+              <p className="text-[10.5px] tracking-[0.06em] text-sr-text/40 mb-3">{tr(TX.carouselLabel, lang)}</p>
+            </FadeUp>
+            <TextReveal
+              text={tr(TX.carouselTitle, lang)}
+              tag="h2"
+              className="text-[32px] md:text-[42px] font-semibold text-sr-text leading-tight tracking-[-0.02em]"
+              delay={0.1}
+            />
           </div>
-          <Link href="/services" className="hidden sm:flex items-center gap-1 text-[13px] text-sr-text/50 hover:text-sr-text transition-colors">
-            {tr(TX.allServices, lang)} <ChevronRight size={13} />
+          <Link href="/services" className="group hidden sm:flex items-center gap-1 text-[13px] text-sr-text/50 hover:text-sr-text transition-colors">
+            {tr(TX.allServices, lang)} <ChevronRight size={13} className="transition-transform duration-300 group-hover:translate-x-1" />
           </Link>
         </div>
 
         {/* Filter tabs */}
-        <div className="flex items-center gap-2 flex-wrap mb-8">
+        <StaggerContainer stagger={0.05} className="flex items-center gap-2 flex-wrap mb-8">
           {tabs.map((tab) => {
             const active = activeCategory === tab.key;
             return (
-              <button
+              <motion.button
+                variants={itemVariants.pop}
+                whileTap={{ scale: 0.95 }}
                 key={tab.key}
                 onClick={() => setActiveCategory(tab.key)}
                 className={`px-4 py-1.5 rounded-[8px] text-[12.5px] border transition-all duration-200 whitespace-nowrap ${
                   active
                     ? "bg-sr-text border-sr-text text-[#FAFAFA] dark:text-[#111111]"
-                    : "bg-transparent border-sr-border text-sr-text/50 hover:text-sr-text hover:border-sr-text/30"
+                    : "bg-transparent border-sr-border text-sr-text/50 hover:text-sr-text hover:border-sr-text/30 hover:-translate-y-0.5"
                 }`}
               >
                 {tab.label}
-              </button>
+              </motion.button>
             );
           })}
-        </div>
+        </StaggerContainer>
 
         {/* Services list — 3 columns */}
         {!showPackages && (
-          <div className="hidden sm:grid grid-cols-3 gap-x-8">
+          <StaggerContainer key={`grid-${activeCategory}`} stagger={0.04} className="hidden sm:grid grid-cols-3 gap-x-8">
             {[0, 1, 2].map((col) => (
               <div key={col}>
                 {filtered
@@ -94,16 +105,18 @@ export default function ServicesCarousel() {
                   .map((service) => {
                     const hovered = hoveredSlug === service.slug;
                     return (
-                      <Link
+                      <MLink
                         key={service.slug}
+                        variants={itemVariants.up}
                         href={`/services/${serviceSlug(service.slug)}`}
-                        className="group block border-t border-sr-border py-4"
+                        className="group relative block border-t border-sr-border py-4"
                         onMouseEnter={() => setHoveredSlug(service.slug)}
                         onMouseLeave={() => setHoveredSlug(null)}
                       >
+                        <span aria-hidden className="pointer-events-none absolute left-0 -top-px h-px w-full origin-left scale-x-0 bg-sr-text transition-transform duration-500 ease-out group-hover:scale-x-100" />
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex-1 min-w-0">
-                            <p className="text-[14px] font-medium text-sr-text group-hover:text-sr-primary transition-colors leading-snug">
+                            <p className="text-[14px] font-medium text-sr-text group-hover:text-sr-primary group-hover:translate-x-1 transition-all duration-300 leading-snug">
                               {tr(service.title, lang)}
                             </p>
                             <div className={`overflow-hidden transition-all duration-300 ${hovered ? "max-h-20 mt-1.5 opacity-100" : "max-h-0 opacity-0"}`}>
@@ -120,33 +133,35 @@ export default function ServicesCarousel() {
                             className={`shrink-0 mt-0.5 transition-all duration-200 ${hovered ? "text-sr-primary translate-x-0.5" : "text-sr-text/25"}`}
                           />
                         </div>
-                      </Link>
+                      </MLink>
                     );
                   })}
               </div>
             ))}
-          </div>
+          </StaggerContainer>
         )}
 
         {/* Packages list (standalone tab) */}
         {showPackages && (
-          <div className="hidden sm:grid grid-cols-3 gap-x-8">
+          <StaggerContainer key={`pkg-${activeCategory}`} stagger={0.04} className="hidden sm:grid grid-cols-3 gap-x-8">
             {[0, 1, 2].map((col) => (
               <div key={col}>
                 {mainPackages.filter((_, i) => i % 3 === col).map((pkg) => {
                   const hovered = hoveredSlug === pkg.id;
                   return (
-                    <Link
+                    <MLink
                       key={pkg.id}
+                        variants={itemVariants.up}
                       href="/packages"
-                      className="group block border-t border-sr-border py-4"
+                      className="group relative block border-t border-sr-border py-4"
                       onMouseEnter={() => setHoveredSlug(pkg.id)}
                       onMouseLeave={() => setHoveredSlug(null)}
                     >
+                      <span aria-hidden className="pointer-events-none absolute left-0 -top-px h-px w-full origin-left scale-x-0 bg-sr-text transition-transform duration-500 ease-out group-hover:scale-x-100" />
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
-                            <p className="text-[14px] font-medium text-sr-text group-hover:text-sr-primary transition-colors leading-snug">
+                            <p className="text-[14px] font-medium text-sr-text group-hover:text-sr-primary group-hover:translate-x-1 transition-all duration-300 leading-snug">
                               {pkg.name}
                             </p>
                             {pkg.popular && (
@@ -165,33 +180,35 @@ export default function ServicesCarousel() {
                           className={`shrink-0 mt-0.5 transition-all duration-200 ${hovered ? "text-sr-primary translate-x-0.5" : "text-sr-text/25"}`}
                         />
                       </div>
-                    </Link>
+                    </MLink>
                   );
                 })}
               </div>
             ))}
-          </div>
+          </StaggerContainer>
         )}
 
         {/* Packages shown in "All" tab */}
         {showPackagesInAll && (
-          <div className="hidden sm:grid grid-cols-3 gap-x-8 mt-0">
+          <StaggerContainer key={`pk-${activeCategory}`} stagger={0.04} delayChildren={0.2} className="hidden sm:grid grid-cols-3 gap-x-8 mt-0">
             {[0, 1, 2].map((col) => (
               <div key={col}>
                 {mainPackages.filter((_, i) => i % 3 === col).map((pkg) => {
                   const hovered = hoveredSlug === pkg.id;
                   return (
-                    <Link
+                    <MLink
                       key={pkg.id}
+                        variants={itemVariants.up}
                       href="/packages"
-                      className="group block border-t border-sr-border py-4"
+                      className="group relative block border-t border-sr-border py-4"
                       onMouseEnter={() => setHoveredSlug(pkg.id)}
                       onMouseLeave={() => setHoveredSlug(null)}
                     >
+                      <span aria-hidden className="pointer-events-none absolute left-0 -top-px h-px w-full origin-left scale-x-0 bg-sr-text transition-transform duration-500 ease-out group-hover:scale-x-100" />
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
-                            <p className="text-[14px] font-medium text-sr-text group-hover:text-sr-primary transition-colors leading-snug">
+                            <p className="text-[14px] font-medium text-sr-text group-hover:text-sr-primary group-hover:translate-x-1 transition-all duration-300 leading-snug">
                               {pkg.name}
                             </p>
                             {pkg.popular && (
@@ -210,27 +227,29 @@ export default function ServicesCarousel() {
                           className={`shrink-0 mt-0.5 transition-all duration-200 ${hovered ? "text-sr-primary translate-x-0.5" : "text-sr-text/25"}`}
                         />
                       </div>
-                    </Link>
+                    </MLink>
                   );
                 })}
               </div>
             ))}
-          </div>
+          </StaggerContainer>
         )}
 
         {/* Mobile */}
-        <div className="sm:hidden">
+        <StaggerContainer key={`m-${activeCategory}`} stagger={0.03} className="sm:hidden">
           {!showPackages && filtered.map((service) => (
-            <Link key={service.slug} href={`/services/${serviceSlug(service.slug)}`} className="flex items-center justify-between border-t border-sr-border py-4 group">
+            <MLink key={service.slug}
+                        variants={itemVariants.up} href={`/services/${serviceSlug(service.slug)}`} className="relative flex items-center justify-between border-t border-sr-border py-4 group"><span aria-hidden className="pointer-events-none absolute left-0 -top-px h-px w-full origin-left scale-x-0 bg-sr-text transition-transform duration-500 ease-out group-hover:scale-x-100" />
               <div>
                 <p className="text-[14px] font-medium text-sr-text">{tr(service.title, lang)}</p>
                 <p className="text-[12px] text-sr-text/40 mt-0.5">{formatPrice(service.price)}</p>
               </div>
               <ArrowRight size={14} className="text-sr-text/25 group-hover:text-sr-primary transition-colors" />
-            </Link>
+            </MLink>
           ))}
           {(showPackages || showPackagesInAll) && mainPackages.map((pkg) => (
-            <Link key={pkg.id} href="/packages" className="flex items-center justify-between border-t border-sr-border py-4 group">
+            <MLink key={pkg.id}
+                        variants={itemVariants.up} href="/packages" className="relative flex items-center justify-between border-t border-sr-border py-4 group"><span aria-hidden className="pointer-events-none absolute left-0 -top-px h-px w-full origin-left scale-x-0 bg-sr-text transition-transform duration-500 ease-out group-hover:scale-x-100" />
               <div className="flex items-center gap-2">
                 <p className="text-[14px] font-medium text-sr-text">{pkg.name}</p>
                 {pkg.popular && (
@@ -238,9 +257,9 @@ export default function ServicesCarousel() {
                 )}
               </div>
               <ArrowRight size={14} className="text-sr-text/25 group-hover:text-sr-primary transition-colors" />
-            </Link>
+            </MLink>
           ))}
-        </div>
+        </StaggerContainer>
 
       </div>
     </section>

@@ -8,7 +8,10 @@ import type { TR } from "@/lib/catalogMap";
 import { useLang } from "@/lib/LanguageContext";
 import { TX, tr } from "@/lib/translations";
 import { formatPrice } from "@/lib/utils";
-import { FadeUp } from "@/components/motion";
+import { motion } from "framer-motion";
+import { FadeUp, StaggerContainer, itemVariants } from "@/components/motion";
+
+const MLink = motion.create(Link);
 import BranchTabs from "@/components/BranchTabs";
 
 const TABS = ["1", "2", "3", "amount"] as const;
@@ -116,10 +119,10 @@ export default function GiftCertificates() {
 
   const shown = tab === "amount" ? [] : pick(offers.filter((o) => (tab === "3" ? o.guests >= 3 : o.guests === Number(tab))));
 
-  const card = "group flex flex-col rounded-[8px] bg-sr-surface p-6 transition-shadow duration-300 hover:shadow-[0_8px_32px_rgba(0,0,0,0.10)]";
+  const card = "group flex flex-col rounded-[8px] bg-sr-surface p-6 transition-[box-shadow,transform] duration-500 ease-out hover:-translate-y-1.5 hover:shadow-[0_18px_40px_rgba(0,0,0,0.12)]";
   const give = (
     <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-sr-text/60 group-hover:text-sr-text transition-colors">
-      {tr(TX.giftGive, lang)} <ArrowRight size={13} />
+      {tr(TX.giftGive, lang)} <ArrowRight size={13} className="transition-transform duration-300 group-hover:translate-x-1" />
     </span>
   );
 
@@ -137,15 +140,15 @@ export default function GiftCertificates() {
               <p className="text-[15px] text-sr-text/65 leading-[1.75] max-w-xl">{tr(TX.giftDesc, lang)}</p>
             </div>
             <div className="lg:col-span-4">
-              <ul className="space-y-2.5 mb-7">
+              <StaggerContainer stagger={0.12} delayChildren={0.2} className="space-y-2.5 mb-7">
                 {[TX.giftBullet1, TX.giftBullet2, TX.giftBullet3].map((b) => (
-                  <li key={b.ru} className="flex items-center gap-3 text-[14px] text-sr-text/80">
+                  <motion.div key={b.ru} variants={itemVariants.right} className="flex items-center gap-3 text-[14px] text-sr-text/80">
                     <Check size={14} className="text-sr-text/50 shrink-0" /> {tr(b, lang)}
-                  </li>
+                  </motion.div>
                 ))}
-              </ul>
-              <Link href="/blog/spa-gift-certificate-ideas" className="inline-flex items-center gap-2 text-[14px] text-sr-text/60 hover:text-sr-text transition-colors">
-                {tr(TX.giftReadMore, lang)} <ArrowRight size={13} />
+              </StaggerContainer>
+              <Link href="/blog/spa-gift-certificate-ideas" className="group inline-flex items-center gap-2 text-[14px] text-sr-text/60 hover:text-sr-text transition-colors">
+                {tr(TX.giftReadMore, lang)} <ArrowRight size={13} className="transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
             </div>
           </div>
@@ -157,28 +160,29 @@ export default function GiftCertificates() {
           <BranchTabs fill className="!mx-0" items={TABS} active={tab} onChange={setTab} label={(t) => tr(TAB_LABEL[t], lang)} />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <StaggerContainer key={tab} stagger={0.07} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {tab === "amount" ? (
             <>
               {AMOUNTS.map((a) => (
-                <Link key={a} href={bookingHref({ note: `${tr(TX.giftAmountCard, "ru")}: ${formatPrice(a)}` })} className={card}>
+                <MLink key={a} href={bookingHref({ note: `${tr(TX.giftAmountCard, "ru")}: ${formatPrice(a)}` })} variants={itemVariants.card} className={card}>
                   <p className="text-[12px] text-sr-text/50 mb-2">{tr(TX.giftAmountCard, lang)}</p>
                   <p className="text-[28px] font-semibold text-sr-text tracking-[-0.02em] leading-tight">{formatPrice(a)}</p>
                   <p className="text-[13px] text-sr-text/60 mt-2">{tr(TX.giftAmountDesc, lang)}</p>
                   <div className="mt-auto pt-8">{give}</div>
-                </Link>
+                </MLink>
               ))}
-              <Link href={bookingHref({})} className={card}>
+              <MLink href={bookingHref({})} variants={itemVariants.card} className={card}>
                 <p className="text-[12px] text-sr-text/50 mb-2">{tr(TX.giftAmountCard, lang)}</p>
                 <p className="text-[28px] font-semibold text-sr-text tracking-[-0.02em] leading-tight">{tr(TX.giftAmountOther, lang)}</p>
                 <p className="text-[13px] text-sr-text/60 mt-2">{tr(TX.giftAmountOtherDesc, lang)}</p>
                 <div className="mt-auto pt-8">{give}</div>
-              </Link>
+              </MLink>
             </>
           ) : (
             shown.map((o) => (
-              <Link
+              <MLink
                 key={o.key}
+                variants={itemVariants.card}
                 href={bookingHref({ item: o.item, branch: o.branch, note: `${o.name} — ${tr(o.option, "ru")}, ${formatPrice(o.price)}` })}
                 className={card}
               >
@@ -191,15 +195,15 @@ export default function GiftCertificates() {
                   <p className="text-[20px] font-semibold text-sr-text tracking-[-0.01em] whitespace-nowrap">{formatPrice(o.price)}</p>
                   {give}
                 </div>
-              </Link>
+              </MLink>
             ))
           )}
-        </div>
+        </StaggerContainer>
 
         <div className="mt-10 flex flex-col sm:flex-row gap-3">
           <Link
             href={bookingHref({})}
-            className="inline-flex items-center justify-center bg-sr-primary text-white font-medium text-[14px] px-7 h-12 rounded-[8px] hover:opacity-85 transition-opacity"
+            className="inline-flex items-center justify-center bg-sr-primary text-white font-medium text-[14px] px-7 h-12 rounded-[8px] hover:opacity-90 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(0,0,0,0.18)] transition-all duration-300"
           >
             {tr(TX.giftBtn, lang)}
           </Link>

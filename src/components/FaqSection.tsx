@@ -7,6 +7,8 @@ import { Plus, X } from "lucide-react";
 import { useLang } from "@/lib/LanguageContext";
 import { TX, tr } from "@/lib/translations";
 import { FAQ, ft } from "@/lib/faq";
+import { motion } from "framer-motion";
+import { FadeUp, ImageReveal, ParallaxImage, StaggerContainer, TextReveal, itemVariants } from "@/components/motion";
 
 type ContentMap = Record<string, { ru: string; uz: string; en: string }>;
 
@@ -33,23 +35,30 @@ export default function FaqSection({ content = {} }: { content?: ContentMap }) {
 
           {/* LEFT — stretches to match right column height */}
           <div className="flex flex-col h-full">
+            <FadeUp>
             <p className="inline-flex items-center gap-2 text-[11px] tracking-[0.06em] text-sr-text mb-4">
               <span className="w-1.5 h-1.5 rounded-full bg-[#111111]/35 inline-block" />
               {tr(TX.faqLabel, lang)}
             </p>
-            <h2 className="text-[38px] md:text-[48px] font-semibold text-sr-text tracking-[-0.02em] leading-[1.1] mb-8">
-              {tr(TX.faqTitle, lang)}
-            </h2>
+            </FadeUp>
+            <TextReveal
+              text={tr(TX.faqTitle, lang)}
+              tag="h2"
+              className="text-[38px] md:text-[48px] font-semibold text-sr-text tracking-[-0.02em] leading-[1.1] mb-8"
+              delay={0.1}
+            />
 
             {/* Photo fills remaining height */}
-            <div className="relative rounded-[8px] overflow-hidden flex-1 min-h-[220px]">
+            <ImageReveal className="group/img relative rounded-[8px] overflow-hidden flex-1 min-h-[220px]">
+              <ParallaxImage className="absolute inset-0" strength={30}>
               <Image
                 src={c(content, "faq_image", "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=800&q=80", lang)}
                 alt="Silver Rain СПА Ташкент"
                 fill
-                className="object-cover object-top"
+                className="object-cover object-top transition-transform duration-[1200ms] ease-out group-hover/img:scale-105"
                 sizes="(max-width: 1024px) 100vw, 50vw"
               />
+              </ParallaxImage>
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
               <div className="absolute bottom-0 left-0 right-0 p-6 flex items-end justify-between gap-4">
                 <div>
@@ -62,24 +71,24 @@ export default function FaqSection({ content = {} }: { content?: ContentMap }) {
                 </div>
                 <Link
                   href="/contact"
-                  className="shrink-0 inline-flex items-center gap-2 bg-white/20 border border-white/20 text-white text-[13px] rounded-[8px] px-4 py-2 hover:bg-white/30 transition-all whitespace-nowrap"
+                  className="shrink-0 inline-flex items-center gap-2 bg-white/20 border border-white/20 text-white text-[13px] rounded-[8px] px-4 py-2 hover:bg-white hover:text-[#111111] transition-all duration-300 whitespace-nowrap"
                 >
                   <span className="text-white/50 text-[10px]">✦</span>
                   {tr(TX.faqContactBtn, lang)}
                 </Link>
               </div>
-            </div>
+            </ImageReveal>
           </div>
 
           {/* RIGHT — accordion */}
-          <div className="flex flex-col justify-start divide-y divide-[#111111]/8">
+          <StaggerContainer stagger={0.07} delayChildren={0.15} className="flex flex-col justify-start divide-y divide-[#111111]/8">
             {FAQS.map((faq, i) => {
               const isOpen = open === i;
               return (
-                <div key={i}>
+                <motion.div key={i} variants={itemVariants.right}>
                   <button
                     onClick={() => setOpen(isOpen ? -1 : i)}
-                    className="w-full flex items-center justify-between gap-4 py-5 text-left group"
+                    className="w-full flex items-center justify-between gap-4 py-5 text-left group transition-[padding] duration-300 hover:pl-2"
                   >
                     <span className={`text-[15px] md:text-[16px] leading-snug transition-colors ${
                       isOpen
@@ -88,7 +97,7 @@ export default function FaqSection({ content = {} }: { content?: ContentMap }) {
                     }`}>
                       {faq.q}
                     </span>
-                    <span className={`shrink-0 w-7 h-7 rounded-full border flex items-center justify-center transition-all ${
+                    <span className={`shrink-0 w-7 h-7 rounded-full border flex items-center justify-center transition-all duration-300 group-hover:rotate-90 group-hover:bg-sr-text group-hover:text-sr-bg ${
                       isOpen
                         ? "border-sr-primary bg-sr-primary/6 text-sr-text"
                         : "border-sr-primary text-sr-text group-hover:border-sr-primary"
@@ -104,10 +113,10 @@ export default function FaqSection({ content = {} }: { content?: ContentMap }) {
                       {faq.a}
                     </p>
                   </div>
-                </div>
+                </motion.div>
               );
             })}
-          </div>
+          </StaggerContainer>
 
         </div>
       </div>
