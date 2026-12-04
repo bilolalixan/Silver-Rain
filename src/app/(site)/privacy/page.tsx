@@ -26,9 +26,9 @@ const SECTIONS: { heading: TR; body: TR }[] = [
   {
     heading: r("1. Какие данные мы собираем", "1. What data we collect", "1. Qanday ma'lumotlarni to'playmiz"),
     body: r(
-      "Когда вы заполняете форму записи на сайте, оставляете отзыв или связываетесь с нами через WhatsApp/Telegram, мы получаем ваше имя, номер телефона и, при необходимости, адрес электронной почты. Также автоматически собираются технические данные о вашем визите: тип устройства, браузер, IP-адрес, просмотренные страницы и источник перехода на сайт.",
-      "When you fill out the booking form on the site, leave a review, or contact us via WhatsApp/Telegram, we receive your name, phone number and, where relevant, your email address. We also automatically collect technical data about your visit: device type, browser, IP address, pages viewed, and the referral source.",
-      "Siz saytdagi yozilish formasini to'ldirganingizda, sharh qoldirganingizda yoki biz bilan WhatsApp/Telegram orqali bog'langaningizda, biz sizning ismingizni, telefon raqamingizni va zarur bo'lsa elektron pochta manzilingizni olamiz. Shuningdek, tashrifingiz haqidagi texnik ma'lumotlar avtomatik yig'iladi: qurilma turi, brauzer, IP-manzil, ko'rilgan sahifalar va saytga o'tish manbai."
+      "Когда вы заполняете форму записи на сайте, оставляете отзыв или связываетесь с нами через Telegram, мы получаем ваше имя, номер телефона и, при необходимости, адрес электронной почты. Также автоматически собираются технические данные о вашем визите: тип устройства, браузер, IP-адрес, просмотренные страницы и источник перехода на сайт.",
+      "When you fill out the booking form on the site, leave a review, or contact us via Telegram, we receive your name, phone number and, where relevant, your email address. We also automatically collect technical data about your visit: device type, browser, IP address, pages viewed, and the referral source.",
+      "Siz saytdagi yozilish formasini to'ldirganingizda, sharh qoldirganingizda yoki biz bilan Telegram orqali bog'langaningizda, biz sizning ismingizni, telefon raqamingizni va zarur bo'lsa elektron pochta manzilingizni olamiz. Shuningdek, tashrifingiz haqidagi texnik ma'lumotlar avtomatik yig'iladi: qurilma turi, brauzer, IP-manzil, ko'rilgan sahifalar va saytga o'tish manbai."
     ),
   },
   {
@@ -66,9 +66,9 @@ const SECTIONS: { heading: TR; body: TR }[] = [
   {
     heading: r("6. Ваши права", "6. Your rights", "6. Sizning huquqlaringiz"),
     body: r(
-      "Вы вправе запросить доступ к своим персональным данным, их исправление или удаление. Для этого напишите нам на info@silverrain.asia или свяжитесь через Telegram/WhatsApp, указанные в разделе «Контакты».",
-      "You have the right to request access to, correction of, or deletion of your personal data. To do so, email us at info@silverrain.asia or contact us via the Telegram/WhatsApp links in the Contact section.",
-      "Siz shaxsiy ma'lumotlaringizga kirish, ularni tuzatish yoki o'chirishni so'rash huquqiga egasiz. Buning uchun info@silverrain.asia manziliga yozing yoki \"Kontaktlar\" bo'limidagi Telegram/WhatsApp orqali bog'laning."
+      "Вы вправе запросить доступ к своим персональным данным, их исправление или удаление. Для этого напишите нам на info@silverrain.asia или свяжитесь через Telegram, указанные в разделе «Контакты».",
+      "You have the right to request access to, correction of, or deletion of your personal data. To do so, email us at info@silverrain.asia or contact us via the Telegram links in the Contact section.",
+      "Siz shaxsiy ma'lumotlaringizga kirish, ularni tuzatish yoki o'chirishni so'rash huquqiga egasiz. Buning uchun info@silverrain.asia manziliga yozing yoki \"Kontaktlar\" bo'limidagi Telegram orqali bog'laning."
     ),
   },
   {

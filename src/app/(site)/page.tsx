@@ -6,22 +6,22 @@ import { getBlogPosts } from "@/lib/blogPosts";
 import { type UrlLocale } from "@/lib/locale";
 import { getLocale } from "@/lib/getLocale";
 import { buildAlternates } from "@/lib/seo";
-import { TX, tr } from "@/lib/translations";
+import { FAQ, ft } from "@/lib/faq";
 
 export const revalidate = 30;
 
 const COPY: Record<UrlLocale, { title: string; description: string }> = {
   ru: {
-    title: "Silver Rain Health Center — Премиальный спа-центр в Ташкенте",
-    description: "Лазерная эпиляция, мезотерапия, криотерапия, IV-терапия, массаж. Премиальный спа-центр в Ташкенте.",
+    title: "Silver Rain Health Center — Массаж и СПА в Ташкенте",
+    description: "Массаж и СПА в Ташкенте: балийский, тайский, классический массаж, пилинги и СПА-ритуалы. 3 филиала, каждый день 11:00–23:00. Онлайн-запись.",
   },
   uz: {
-    title: "Silver Rain Health Center — Toshkentda premium spa-markaz",
-    description: "Lazer epilyatsiyasi, mezoterapiya, kriyoterapiya, IV-terapiya, massaj. Toshkentda premium spa-markaz.",
+    title: "Silver Rain Health Center — Toshkentda massaj va SPA",
+    description: "Toshkentda massaj va SPA: Bali, Tay, klassik massaj, pilinglar va SPA rituallari. 3 ta filial, har kuni 11:00–23:00. Onlayn yozilish.",
   },
   en: {
-    title: "Silver Rain Health Center — Premium Spa in Tashkent",
-    description: "Laser hair removal, mesotherapy, cryotherapy, IV therapy, massage. A premium spa center in Tashkent.",
+    title: "Silver Rain Health Center — Massage & Spa in Tashkent",
+    description: "Massage and spa in Tashkent: Balinese, Thai and classic massage, body peels and spa rituals. 3 locations, open daily 11:00–23:00. Book online.",
   },
 };
 
@@ -35,13 +35,6 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const FAQ_ITEMS = [
-  { qKey: "faq1_q", aKey: "faq1_a", txQ: TX.faq1q, txA: TX.faq1a },
-  { qKey: "faq2_q", aKey: "faq2_a", txQ: TX.faq2q, txA: TX.faq2a },
-  { qKey: "faq3_q", aKey: "faq3_a", txQ: TX.faq3q, txA: TX.faq3a },
-  { qKey: "faq4_q", aKey: "faq4_a", txQ: TX.faq4q, txA: TX.faq4a },
-  { qKey: "faq5_q", aKey: "faq5_a", txQ: TX.faq5q, txA: TX.faq5a },
-] as const;
 
 const getHomeData = unstable_cache(
   async () => {
@@ -70,12 +63,12 @@ export default async function HomePage() {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: FAQ_ITEMS.map((item) => ({
+    mainEntity: FAQ.map((item, i) => ({
       "@type": "Question",
-      name: content[item.qKey]?.[locale] || content[item.qKey]?.ru || tr(item.txQ, locale),
+      name: content[`faq${i + 1}_q`]?.[locale] || ft(item.q, locale),
       acceptedAnswer: {
         "@type": "Answer",
-        text: content[item.aKey]?.[locale] || content[item.aKey]?.ru || tr(item.txA, locale),
+        text: content[`faq${i + 1}_a`]?.[locale] || ft(item.a, locale),
       },
     })),
   };

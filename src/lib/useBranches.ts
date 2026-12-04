@@ -67,7 +67,6 @@ export function useBranches(): Branch[] {
             lat: b.lat,
             lng: b.lng,
             telegram: b.telegram,
-            whatsapp: b.whatsapp,
             photos: b.photos?.length ? b.photos : ["https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=800&q=80"],
           }));
           setBranches(mapped as unknown as Branch[]);

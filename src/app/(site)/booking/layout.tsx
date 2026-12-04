@@ -34,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: c.description,
     keywords: [
       "запись на массаж Ташкент", "онлайн запись спа", "забронировать процедуру",
-      "Silver Rain онлайн запись", "запись к косметологу Ташкент",
+      "Silver Rain онлайн запись", "записаться на СПА Ташкент",
     ],
     openGraph: {
       title: c.ogTitle,

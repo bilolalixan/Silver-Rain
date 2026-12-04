@@ -1538,7 +1538,7 @@ Muntazam kurs (6–10 seans) bilan pressoterapiya yaqqol sellülit qarshi effekt
 
 Для годовщины или как благодарность близкому человеку — Platinum Package. Он включает все ключевые процедуры, неограниченное время в акватермальной зоне и персонального мастера на весь день. Это самый полный и эмоциональный опыт из всего нашего меню.
 
-Сертификаты Silver Rain не имеют срока действия и доступны в любом номинале. Мы оформляем их в фирменном конверте с персональным пожеланием. Чтобы заказать — напишите нам в WhatsApp или позвоните: мы доставим сертификат в день обращения.`,
+Сертификаты Silver Rain не имеют срока действия и доступны в любом номинале. Мы оформляем их в фирменном конверте с персональным пожеланием. Чтобы заказать — напишите нам в Telegram или позвоните: мы доставим сертификат в день обращения.`,
       `Every month dozens of our guests come with the same request: "I want to give something special but don't know what." A spa certificate is the answer that will never disappoint. But to make the gift truly memorable, it is important to choose the right format.
 
 For a birthday, Swiss Chocolate Ritual or Gold Package are the best choices — programmes that have everything: massage, scrub, mask and time in the aquathermal zone. This is not just a procedure but a whole day of impressions. If the birthday person is coming with a friend, ask about couple rituals — we set up the VIP zone for two with champagne and fruit.
@@ -1547,14 +1547,14 @@ For Women's Day, popular choices are Asian Journey or Amazonian Discovery. These
 
 For an anniversary or as a token of gratitude — Platinum Package. It includes all key procedures, unlimited time in the aquathermal zone and a personal therapist for the whole day. This is the most complete and emotional experience on our menu.
 
-Silver Rain certificates have no expiry date and are available in any denomination. We present them in a branded envelope with a personal message. To order, message us on WhatsApp or call — we will deliver the certificate on the day of your enquiry.`,
+Silver Rain certificates have no expiry date and are available in any denomination. We present them in a branded envelope with a personal message. To order, message us on Telegram or call — we will deliver the certificate on the day of your enquiry.`,
       `Har oyda o'nlab mehmonlarimiz bir xil so'rov bilan murojaat qilishadi: "Biror maxsus narsa sovg'a qilmoqchiman, lekin nima ekanini bilmayapman." Spa sertifikati — hech qachon umidsizlantirmaydigan javob.
 
 Tug'ilgan kun uchun Swiss Chocolate Ritual yoki Gold Package eng yaxshi tanlov — hamma narsani o'z ichiga olgan dasturlar: massaj, skrab, niqob va akvatermik zonada vaqt. Bu shunchaki protsedura emas, balki butun kun taassurotlari.
 
 8-mart uchun mashhur tanlov — Asian Journey yoki Amazonian Discovery. Bular teri uchun aniq effektli rituallar. Yillik uchun yoki yaqin insonga minnatdorchilik sifatida — Platinum Package. U barcha asosiy protseduralar, akvatermik zonada cheksiz vaqt va kun bo'yi shaxsiy ustani o'z ichiga oladi.
 
-Silver Rain sertifikatlari muddatsiz va istalgan nominaldagi qiymatda mavjud. Biz ularni shaxsiy tilak bilan brendlangan konvertda rasmiylashtiradi. Buyurtma berish uchun WhatsApp'da yozing yoki qo'ng'iroq qiling — murojaatchi kunida yetkazib beramiz.`
+Silver Rain sertifikatlari muddatsiz va istalgan nominaldagi qiymatda mavjud. Biz ularni shaxsiy tilak bilan brendlangan konvertda rasmiylashtiradi. Buyurtma berish uchun Telegram'da yozing yoki qo'ng'iroq qiling — murojaatchi kunida yetkazib beramiz.`
     ),
     author: "Зарина Юсупова",
     date: "2025-02-14",
@@ -1726,9 +1726,9 @@ Biz maxsus dasturlarni erkaklar fiziologiyasini hisobga olgan holda ishlab chiqd
 
 export const STATS = [
   { value: "20 000+", label: r("довольных гостей","happy guests","mamnun mehmonlar","қанағаттанған қонақтар","канааттанган коноктор","memnun misafir","məmnun qonaq","задоволених гостей") },
-  { value: "20+", label: r("видов процедур","procedure types","protsedura turlari","процедура түрлері","процедура түрлөрү","prosedür türü","prosedur növü","видів процедур") },
+  { value: "30+", label: r("видов массажа и СПА","massage & spa types","massaj va SPA turlari","массаж және СПА түрлері","массаж жана СПА түрлөрү","masaj ve SPA türü","masaj və SPA növü","видів масажу та СПА") },
   { value: "15", label: r("лет на рынке","years on market","yil bozorda","жыл нарықта","жыл рынокта","yıldır piyasada","ildən bəri bazarda","роки на ринку") },
-  { value: "30", label: r("мастеров","masters","mutaxassis","шебер","устат","uzman","usta","майстрів") },
+  { value: "20+", label: r("мастеров","therapists","mutaxassis","шебер","устат","uzman","usta","майстрів") },
 ];
 
 export const BRANCHES = [
@@ -1745,8 +1745,7 @@ export const BRANCHES = [
     hours: r("Ежедневно: 11:00–23:00","Daily: 11:00–23:00","Har kuni: 11:00–23:00"),
     lat: 41.369545,
     lng: 69.273415,
-    telegram: "https://t.me/silverrain_uz",
-    whatsapp: "https://wa.me/998555180077",
+    telegram: "https://t.me/silverrainuz",
     photos: [
       "https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=800&q=80",
       "https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=800&q=80",
@@ -1768,7 +1767,6 @@ export const BRANCHES = [
     lat: 41.332547,
     lng: 69.283693,
     telegram: "https://t.me/silverrain_bali",
-    whatsapp: "https://wa.me/998997894999",
     photos: [
       "https://images.unsplash.com/photo-1600334129128-685c5582fd35?w=800&q=80",
       "https://images.unsplash.com/photo-1519823551278-64ac92734fb1?w=800&q=80",
@@ -1790,7 +1788,6 @@ export const BRANCHES = [
     lat: 41.340939,
     lng: 69.359894,
     telegram: "https://t.me/silverrain_ayol",
-    whatsapp: "https://wa.me/998555010501",
     photos: [
       "https://images.unsplash.com/photo-1559599101-f09722fb4948?w=800&q=80",
       "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=800&q=80",

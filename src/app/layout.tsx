@@ -12,15 +12,15 @@ import { buildAlternates } from "@/lib/seo";
 const DEFAULT: Record<UrlLocale, { title: string; description: string }> = {
   ru: {
     title: "Silver Rain — СПА центр в Ташкенте | Массаж, Уход за телом",
-    description: "Silver Rain — премиальный СПА центр в Ташкенте. Балийский массаж, ритуалы ухода, криотерапия, лазерная эпиляция. 3 филиала. Запись онлайн.",
+    description: "Silver Rain — премиальный СПА центр в Ташкенте. Балийский, тайский и классический массаж, пилинги, СПА-ритуалы. 3 филиала, каждый день 11:00–23:00. Запись онлайн.",
   },
   uz: {
     title: "Silver Rain — Toshkentda SPA markazi | Massaj, Tana parvarishi",
-    description: "Silver Rain — Toshkentdagi premium SPA markazi. Bali massaji, parvarish rituallari, kriyoterapiya, lazer epilyatsiyasi. 3 filial. Onlayn yozilish.",
+    description: "Silver Rain — Toshkentdagi premium SPA markazi. Bali, Tay va klassik massaj, pilinglar, SPA rituallari. 3 filial, har kuni 11:00–23:00. Onlayn yozilish.",
   },
   en: {
     title: "Silver Rain — Spa Center in Tashkent | Massage, Body Care",
-    description: "Silver Rain — a premium spa center in Tashkent. Balinese massage, care rituals, cryotherapy, laser hair removal. 3 branches. Book online.",
+    description: "Silver Rain — a premium spa center in Tashkent. Balinese, Thai and classic massage, body peels, spa rituals. 3 branches, open daily 11:00–23:00. Book online.",
   },
 };
 
@@ -63,7 +63,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { default: title, template: `%s | ${siteName}` },
     description,
-    keywords: ["СПА Ташкент", "спа центр Ташкент", "массаж Ташкент", "балийский массаж Ташкент", "Silver Rain спа", "лазерная эпиляция Ташкент", "криотерапия Ташкент", "спа для женщин Ташкент", "SPA Tashkent"],
+    keywords: ["СПА Ташкент", "спа центр Ташкент", "массаж Ташкент", "балийский массаж Ташкент", "Silver Rain спа", "тайский массаж Ташкент", "массаж для двоих Ташкент", "СПА сертификат Ташкент", "спа для женщин Ташкент", "SPA Tashkent"],
     icons: { icon: favicon, shortcut: favicon },
     openGraph: {
       type: "website",
@@ -103,19 +103,19 @@ const organizationSchema = {
   url: "https://silverrain.asia",
   logo: "https://silverrain.asia/logo-colored.svg",
   image: "https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=1200&q=80",
-  description: "Премиальный СПА центр в Ташкенте. Балийский массаж, ритуалы ухода за телом, криотерапия, лазерная эпиляция. 3 филиала в Ташкенте.",
+  description: "Премиальный СПА центр в Ташкенте. Балийский, тайский и классический массаж, пилинги и СПА-ритуалы. 3 филиала в Ташкенте, каждый день 11:00–23:00.",
   telephone: "+998555180077",
   address: {
     "@type": "PostalAddress",
-    streetAddress: "ул. Мустакиллик, 54А",
+    streetAddress: "ул. Амира Темура, 107Б (Yunusabad Residence)",
     addressLocality: "Ташкент",
     addressRegion: "Ташкент",
     addressCountry: "UZ",
   },
   geo: {
     "@type": "GeoCoordinates",
-    latitude: 41.2995,
-    longitude: 69.2401,
+    latitude: 41.369545,
+    longitude: 69.273415,
   },
   openingHoursSpecification: [
     {

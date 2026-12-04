@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { MapPin, Phone, Mail, Clock, MessageCircle } from "lucide-react";
+import { MapPin, Phone, Mail, Clock } from "lucide-react";
 import { useBranches } from "@/lib/useBranches";
 import { useLang } from "@/lib/LanguageContext";
 import { TX, tr } from "@/lib/translations";
@@ -92,10 +92,6 @@ export default function ContactPage() {
 
                 {/* Messengers */}
                 <div className="flex gap-3 pt-2">
-                  <a href={branch.whatsapp} target="_blank" rel="noopener noreferrer"
-                    className="flex items-center gap-2 px-4 py-2.5 border border-sr-border text-[13px] text-sr-text/55 hover:text-sr-text hover:border-sr-text/25 transition-colors rounded-[8px]">
-                    <MessageCircle size={13} className="text-[#25D366]" /> WhatsApp
-                  </a>
                   <a href={branch.telegram} target="_blank" rel="noopener noreferrer"
                     className="flex items-center gap-2 px-4 py-2.5 border border-sr-border text-[13px] text-sr-text/55 hover:text-sr-text hover:border-sr-text/25 transition-colors rounded-[8px]">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="#229ED9"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L7.8 13.9l-2.97-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.832.66z"/></svg>

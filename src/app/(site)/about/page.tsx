@@ -104,13 +104,12 @@ const schema = {
   "@context": "https://schema.org",
   "@type": "DaySpa",
   name: "Silver Rain Health Center",
-  description: "Премиальный спа-центр в Ташкенте",
+  description: "Массаж и СПА в Ташкенте: 3 филиала, более 30 видов массажа и СПА-программ.",
   url: "https://silverrain.asia",
   telephone: "+998555180077",
   address: { "@type": "PostalAddress", streetAddress: "ул. Амира Темура, 107Б", addressLocality: "Ташкент", addressCountry: "UZ" },
   openingHoursSpecification: [
-    { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], opens: "09:00", closes: "21:00" },
-    { "@type": "OpeningHoursSpecification", dayOfWeek: "Sunday", opens: "10:00", closes: "18:00" },
+    { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"], opens: "11:00", closes: "23:00" },
   ],
   priceRange: "$$$$",
 };

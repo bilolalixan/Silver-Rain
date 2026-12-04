@@ -34,9 +34,9 @@ const SECTIONS: { heading: TR; body: TR }[] = [
   {
     heading: r("2. Запись на процедуры", "2. Booking treatments", "2. Protseduralarga yozilish"),
     body: r(
-      "Запись осуществляется через форму на сайте, по телефону или через Telegram/WhatsApp. После отправки заявки наш администратор свяжется с вами для подтверждения даты, времени и филиала. Просим приходить на процедуру за 10–15 минут до назначенного времени.",
-      "Bookings are made via the website form, by phone, or via Telegram/WhatsApp. After you submit a request, our administrator will contact you to confirm the date, time and branch. Please arrive 10–15 minutes before your scheduled time.",
-      "Yozilish sayt formasi, telefon yoki Telegram/WhatsApp orqali amalga oshiriladi. So'rov yuborilgach, administratorimiz sana, vaqt va filialni tasdiqlash uchun siz bilan bog'lanadi. Iltimos, belgilangan vaqtdan 10–15 daqiqa oldin keling."
+      "Запись осуществляется через форму на сайте, по телефону или через Telegram. После отправки заявки наш администратор свяжется с вами для подтверждения даты, времени и филиала. Просим приходить на процедуру за 10–15 минут до назначенного времени.",
+      "Bookings are made via the website form, by phone, or via Telegram. After you submit a request, our administrator will contact you to confirm the date, time and branch. Please arrive 10–15 minutes before your scheduled time.",
+      "Yozilish sayt formasi, telefon yoki Telegram orqali amalga oshiriladi. So'rov yuborilgach, administratorimiz sana, vaqt va filialni tasdiqlash uchun siz bilan bog'lanadi. Iltimos, belgilangan vaqtdan 10–15 daqiqa oldin keling."
     ),
   },
   {

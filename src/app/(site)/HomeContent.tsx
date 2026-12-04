@@ -241,7 +241,7 @@ export default function HomeContent({ content = {}, slides = [], posts = BLOG_PO
             </div>
             </StaggerItem>
 
-            {/* Card 5 — 99% satisfaction + mini reviews */}
+            {/* Card 5 — 100% satisfaction + mini reviews */}
             <StaggerItem>
             <div className="rounded-[8px] bg-sr-primary p-7 text-white min-h-[200px] flex flex-col">
               <div className="flex items-center gap-1 mb-1">
@@ -250,18 +250,18 @@ export default function HomeContent({ content = {}, slides = [], posts = BLOG_PO
                 ))}
               </div>
               <p className="text-[52px] font-semibold leading-none tracking-[-0.03em] mt-1">
-                <CountUp value={Number(c("bento_satisfaction_number", "99"))} suffix={c("bento_satisfaction_suffix", "%")} className="text-white" />
+                <CountUp value={Number(c("bento_satisfaction_number", "100"))} suffix={c("bento_satisfaction_suffix", "%")} className="text-white" />
               </p>
               <p className="text-[12.5px] text-white/50 mt-1 mb-3">{c("bento_satisfaction_desc", tr(TX.bento99Desc, lang))}</p>
               <ReviewsTicker />
             </div>
             </StaggerItem>
 
-            {/* Card 6 — Free trial */}
+            {/* Card 6 — Opening hours */}
             <StaggerItem>
             <div className="rounded-[8px] bg-transparent border border-sr-border p-7 flex flex-col items-center justify-center text-center min-h-[200px]">
               <span className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-transparent border border-sr-border text-[10px] font-semibold text-sr-text/50 mb-4 tracking-[0.12em]">
-                {c("bento_free_badge", "FREE")}
+                {c("bento_free_badge", "11–23")}
               </span>
               <h3 className="text-[20px] font-semibold text-sr-text mb-1">{c("bento_free_title", tr(TX.bentoFreeTrial, lang))}</h3>
               <p className="text-[13px] text-sr-text mb-5">{c("bento_free_desc", tr(TX.bentoFreeTrialDesc, lang))}</p>

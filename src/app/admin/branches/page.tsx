@@ -113,10 +113,9 @@ export default function BranchesPage() {
           </FormSection>
 
           <FormSection title="Aloqa">
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Telefon"><TextInput value={editing.phone ?? ""} placeholder="+998 71 200-11-22" onChange={(e) => set({ phone: e.target.value })} /></Field>
               <Field label="Telegram havolasi"><TextInput value={editing.telegram ?? ""} placeholder="https://t.me/..." onChange={(e) => set({ telegram: e.target.value })} /></Field>
-              <Field label="WhatsApp havolasi"><TextInput value={editing.whatsapp ?? ""} placeholder="https://wa.me/..." onChange={(e) => set({ whatsapp: e.target.value })} /></Field>
             </div>
           </FormSection>
 

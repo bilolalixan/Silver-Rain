@@ -5,7 +5,7 @@ import { X, Send } from "lucide-react";
 import { useLang } from "@/lib/LanguageContext";
 import { TX, tr } from "@/lib/translations";
 
-const TG_USERNAME = "SilverRainuz";
+const TG_USERNAME = "silverrainuz";
 const TG_MESSAGE = encodeURIComponent("Здравствуйте! Хочу записаться на процедуру в Silver Rain Health Center.");
 
 export default function FloatingWidget() {

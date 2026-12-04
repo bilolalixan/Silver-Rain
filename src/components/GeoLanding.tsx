@@ -59,12 +59,12 @@ export default function GeoLanding({ country, title, subtitle, description, hero
                 Записаться онлайн <ArrowRight size={14} />
               </Link>
               <a
-                href="https://wa.me/998555180077"
+                href="https://t.me/silverrainuz"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 px-7 h-12 border border-white/25 text-white text-[14px] rounded-[8px] hover:bg-white/10 transition-colors"
               >
-                WhatsApp консультация
+                Написать в Telegram
               </a>
             </div>
             </FadeUp>
@@ -270,12 +270,12 @@ export default function GeoLanding({ country, title, subtitle, description, hero
               Записаться онлайн <ArrowRight size={14} />
             </Link>
             <a
-              href="https://wa.me/998555180077"
+              href="https://t.me/silverrainuz"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-7 h-12 border border-sr-primary text-sr-text text-[14px] rounded-[8px] hover:bg-sr-primary/5 hover:border-sr-primary transition-all"
             >
-              Написать в WhatsApp
+              Написать в Telegram
             </a>
           </div>
         </div>

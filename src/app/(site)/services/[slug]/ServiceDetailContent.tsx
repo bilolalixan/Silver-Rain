@@ -107,12 +107,12 @@ export default function ServiceDetailContent({ service, related, blogPosts }: Pr
               {tr(TX.sdBook, lang)}
             </Link>
             <a
-              href="https://wa.me/998555180077"
+              href="https://t.me/silverrainuz"
               target="_blank"
               rel="noopener noreferrer"
               className="block w-full text-center px-6 py-3.5 border border-sr-border text-sr-text text-[13.5px] hover:border-sr-text/30 transition-all rounded-[8px]"
             >
-              {tr(TX.sdWhatsapp, lang)}
+              {tr(TX.sdTelegram, lang)}
             </a>
 
             {/* Trust */}

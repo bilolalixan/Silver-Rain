@@ -21,7 +21,7 @@ function formatPrice(p: number) {
   return p.toLocaleString("ru-RU") + " сум";
 }
 
-const TIME_SLOTS = ["9:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00"];
+const TIME_SLOTS = ["11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00","21:00","22:00"];
 
 const fieldLabel = "text-[11px] tracking-[0.06em] text-sr-text mb-2 block font-medium";
 

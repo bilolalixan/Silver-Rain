@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Plus, X } from "lucide-react";
 import { useLang } from "@/lib/LanguageContext";
 import { TX, tr } from "@/lib/translations";
+import { FAQ, ft } from "@/lib/faq";
 
 type ContentMap = Record<string, { ru: string; uz: string; en: string }>;
 
@@ -20,13 +21,10 @@ export default function FaqSection({ content = {} }: { content?: ContentMap }) {
   const { lang } = useLang();
   const [open, setOpen] = useState<number>(0);
 
-  const FAQS = [
-    { q: c(content, "faq1_q", tr(TX.faq1q, lang), lang), a: c(content, "faq1_a", tr(TX.faq1a, lang), lang) },
-    { q: c(content, "faq2_q", tr(TX.faq2q, lang), lang), a: c(content, "faq2_a", tr(TX.faq2a, lang), lang) },
-    { q: c(content, "faq3_q", tr(TX.faq3q, lang), lang), a: c(content, "faq3_a", tr(TX.faq3a, lang), lang) },
-    { q: c(content, "faq4_q", tr(TX.faq4q, lang), lang), a: c(content, "faq4_a", tr(TX.faq4a, lang), lang) },
-    { q: c(content, "faq5_q", tr(TX.faq5q, lang), lang), a: c(content, "faq5_a", tr(TX.faq5a, lang), lang) },
-  ];
+  const FAQS = FAQ.map((f, i) => ({
+    q: c(content, `faq${i + 1}_q`, ft(f.q, lang), lang),
+    a: c(content, `faq${i + 1}_a`, ft(f.a, lang), lang),
+  }));
 
   return (
     <section className="bg-sr-bg py-20 md:py-28">
@@ -47,7 +45,7 @@ export default function FaqSection({ content = {} }: { content?: ContentMap }) {
             <div className="relative rounded-[8px] overflow-hidden flex-1 min-h-[220px]">
               <Image
                 src={c(content, "faq_image", "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=800&q=80", lang)}
-                alt="Silver Rain консультация"
+                alt="Silver Rain СПА Ташкент"
                 fill
                 className="object-cover object-top"
                 sizes="(max-width: 1024px) 100vw, 50vw"
