@@ -104,7 +104,7 @@ export default function Header() {
           <span className={cn("contents", overlay && "[&>div>button]:text-white!")}><LanguageSwitcher /></span>
           <Link
             href="/booking"
-            className={cn("inline-flex items-center gap-2 text-[13px] font-medium px-5 h-9 transition-colors", overlay ? "bg-white text-[#2F251E] hover:bg-white/90" : "bg-sr-primary text-white hover:bg-[#5c0000]")}
+            className={cn("inline-flex items-center gap-2 text-[13px] font-medium px-5 h-9 rounded-[8px] transition-colors", overlay ? "bg-white text-[#2F251E] hover:bg-white/90" : "bg-sr-primary text-white hover:bg-[#5c0000]")}
           >
             {t(T.cta.book, lang)}
           </Link>
