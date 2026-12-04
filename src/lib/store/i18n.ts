@@ -1,0 +1,163 @@
+import type { LangCode } from "@/lib/i18n";
+
+/** Store texts: ru, uz, en. Other site languages fall back to ru or en. */
+export type L3 = { ru: string; uz: string; en: string };
+
+const RU_FALLBACK: LangCode[] = ["kz", "ky", "tg", "uk"];
+
+export function pick(t: L3, lang: LangCode): string {
+  if (lang === "ru" || lang === "uz" || lang === "en") return t[lang];
+  return RU_FALLBACK.includes(lang) ? t.ru : t.en;
+}
+
+export function money(n: number, lang: LangCode): string {
+  const num = new Intl.NumberFormat("ru-RU").format(n).replace(/ /g, " ");
+  const unit = lang === "uz" ? "so'm" : lang === "en" ? "UZS" : "сум";
+  return `${num} ${unit}`;
+}
+
+const t = (ru: string, uz: string, en: string): L3 => ({ ru, uz, en });
+
+export const S = {
+  navStore: t("Магазин", "Do'kon", "Shop"),
+  storeLabel: t("Silver Rain Store", "Silver Rain Store", "Silver Rain Store"),
+  storeTitle: t("Спа-ритуал у вас дома", "Spa ritual uyingizda", "The spa ritual at home"),
+  storeLead: t(
+    "Масла, скрабы, ароматы и текстиль, которые мы используем в салоне. Доставка по Ташкенту или самовывоз из филиала.",
+    "Salonda ishlatadigan moylarimiz, skrablar, aromatlar va tekstil. Toshkent bo'ylab yetkazib berish yoki filialdan olib ketish.",
+    "The oils, scrubs, scents and textiles we use in the spa. Delivery across Tashkent or pickup from a branch.",
+  ),
+  demo: t(
+    "Демо-режим: товары, цены и оплата пока примерные — заказы никуда не отправляются.",
+    "Demo rejim: mahsulotlar, narxlar va to'lov hozircha namunaviy — buyurtmalar hech qayerga yuborilmaydi.",
+    "Demo mode: products, prices and payment are samples — orders are not sent anywhere.",
+  ),
+  all: t("Все", "Hammasi", "All"),
+  search: t("Поиск по магазину", "Do'kondan qidirish", "Search the shop"),
+  sort: t("Сортировка", "Saralash", "Sort"),
+  sortPopular: t("Популярные", "Ommabop", "Popular"),
+  sortCheap: t("Сначала дешевле", "Avval arzonlari", "Price: low to high"),
+  sortExpensive: t("Сначала дороже", "Avval qimmatlari", "Price: high to low"),
+  sortNew: t("Новинки", "Yangilari", "Newest"),
+  items: t("товаров", "ta mahsulot", "items"),
+  nothing: t("Ничего не нашлось", "Hech narsa topilmadi", "Nothing found"),
+  reset: t("Сбросить фильтры", "Filtrlarni tozalash", "Reset filters"),
+  bestseller: t("Хит", "Xit", "Bestseller"),
+  isNew: t("Новинка", "Yangi", "New"),
+  outOfStock: t("Нет в наличии", "Mavjud emas", "Out of stock"),
+  inStock: t("В наличии", "Mavjud", "In stock"),
+  fewLeft: t("Осталось мало", "Kam qoldi", "Only a few left"),
+  add: t("В корзину", "Savatga", "Add to cart"),
+  added: t("Добавлено", "Qo'shildi", "Added"),
+  buyNow: t("Купить сейчас", "Hozir sotib olish", "Buy now"),
+  quickAdd: t("Быстро добавить", "Tez qo'shish", "Quick add"),
+  from: t("от", "dan", "from"),
+  qty: t("Количество", "Soni", "Quantity"),
+  description: t("Описание", "Tavsif", "Description"),
+  howToUse: t("Как использовать", "Qanday ishlatiladi", "How to use"),
+  composition: t("Состав", "Tarkibi", "Ingredients"),
+  deliveryInfo: t("Доставка и возврат", "Yetkazish va qaytarish", "Delivery and returns"),
+  deliveryInfoText: t(
+    "Курьером по Ташкенту за 1–2 дня или самовывоз из любого филиала Silver Rain. Нераспечатанный товар можно вернуть в течение 14 дней.",
+    "Toshkent bo'ylab kuryer orqali 1–2 kunda yoki istalgan Silver Rain filialidan olib ketish. Ochilmagan mahsulotni 14 kun ichida qaytarish mumkin.",
+    "Courier across Tashkent in 1–2 days or pickup from any Silver Rain branch. Unopened items can be returned within 14 days.",
+  ),
+  related: t("С этим покупают", "Bu bilan birga olishadi", "Goes well with"),
+  backToStore: t("Магазин", "Do'kon", "Shop"),
+
+  cart: t("Корзина", "Savat", "Cart"),
+  cartEmpty: t("Корзина пуста", "Savat bo'sh", "Your cart is empty"),
+  cartEmptyHint: t("Добавьте что-нибудь из магазина — масло, свечу или халат.", "Do'kondan biror narsa qo'shing — moy, sham yoki xalat.", "Add something from the shop — an oil, a candle or a robe."),
+  toStore: t("Перейти в магазин", "Do'konga o'tish", "Go to the shop"),
+  continue: t("Продолжить покупки", "Xaridni davom ettirish", "Continue shopping"),
+  checkout: t("Оформить заказ", "Buyurtma berish", "Checkout"),
+  subtotal: t("Товары", "Mahsulotlar", "Subtotal"),
+  delivery: t("Доставка", "Yetkazish", "Delivery"),
+  free: t("Бесплатно", "Bepul", "Free"),
+  total: t("Итого", "Jami", "Total"),
+  freeLeft: t("До бесплатной доставки осталось", "Bepul yetkazishgacha qoldi", "Left until free delivery:"),
+  freeReached: t("Доставка по Ташкенту бесплатно", "Toshkent bo'ylab yetkazish bepul", "Free delivery across Tashkent"),
+  remove: t("Удалить", "O'chirish", "Remove"),
+
+  coStepContact: t("Контакты", "Kontaktlar", "Contact"),
+  coStepContactHint: t("Сюда придёт подтверждение заказа.", "Buyurtma tasdig'i shu raqamga keladi.", "We'll confirm the order here."),
+  coStepDelivery: t("Получение", "Qabul qilish", "Delivery"),
+  coStepPayment: t("Оплата", "To'lov", "Payment"),
+  coStepPaymentHint: t("Онлайн-оплата подключается — сейчас это демонстрация.", "Onlayn to'lov ulanmoqda — hozir bu namoyish.", "Online payment is being connected — this is a demo."),
+  coLoggedAs: t("Вы вошли как", "Siz kirgansiz:", "Signed in as"),
+  coLogin: t("Войти — адреса и заказы сохранятся", "Kirish — manzil va buyurtmalar saqlanadi", "Sign in to save addresses and orders"),
+  name: t("Имя", "Ism", "Name"),
+  phone: t("Телефон", "Telefon", "Phone"),
+  courier: t("Курьер по Ташкенту", "Toshkent bo'ylab kuryer", "Courier in Tashkent"),
+  courierHint: t("1–2 дня", "1–2 kun", "1–2 days"),
+  pickup: t("Самовывоз из филиала", "Filialdan olib ketish", "Pickup from a branch"),
+  pickupHint: t("Бесплатно, в день заказа", "Bepul, buyurtma kuni", "Free, same day"),
+  address: t("Адрес", "Manzil", "Address"),
+  addressPh: t("Район, улица, дом", "Tuman, ko'cha, uy", "District, street, building"),
+  apartment: t("Кв./офис", "Xonadon/ofis", "Apt/office"),
+  entrance: t("Подъезд, этаж", "Kirish, qavat", "Entrance, floor"),
+  savedAddresses: t("Сохранённые адреса", "Saqlangan manzillar", "Saved addresses"),
+  newAddress: t("Новый адрес", "Yangi manzil", "New address"),
+  saveAddress: t("Сохранить адрес в профиле", "Manzilni profilga saqlash", "Save this address to my profile"),
+  deliveryDay: t("День доставки", "Yetkazish kuni", "Delivery day"),
+  today: t("Сегодня", "Bugun", "Today"),
+  tomorrow: t("Завтра", "Ertaga", "Tomorrow"),
+  comment: t("Комментарий к заказу", "Buyurtmaga izoh", "Order note"),
+  commentPh: t("Например: позвонить за час, упаковать в подарок", "Masalan: bir soat oldin qo'ng'iroq qiling, sovg'a qilib o'rang", "E.g. call an hour ahead, gift-wrap it"),
+  payCash: t("Наличными или картой при получении", "Qabul qilganda naqd yoki karta", "Cash or card on delivery"),
+  payOnline: t("Онлайн", "Onlayn", "Online"),
+  placeOrder: t("Подтвердить заказ", "Buyurtmani tasdiqlash", "Place order"),
+  goPay: t("Перейти к оплате", "To'lovga o'tish", "Continue to payment"),
+  agree: t("Нажимая кнопку, вы соглашаетесь с условиями и политикой конфиденциальности.", "Tugmani bosib, shartlar va maxfiylik siyosatiga rozilik bildirasiz.", "By placing the order you agree to the terms and privacy policy."),
+  yourOrder: t("Ваш заказ", "Buyurtmangiz", "Your order"),
+  required: t("Заполните имя, телефон и адрес", "Ism, telefon va manzilni kiriting", "Fill in name, phone and address"),
+
+  payTitle: t("Оплата заказа", "Buyurtma to'lovi", "Order payment"),
+  payDemo: t(
+    "Это демонстрация страницы платёжной системы. Настоящая оплата появится после подключения мерчанта.",
+    "Bu to'lov tizimi sahifasining namoyishi. Haqiqiy to'lov merchant ulangandan keyin ishlaydi.",
+    "This is a demo of the payment provider page. Real payments start once the merchant account is connected.",
+  ),
+  payAmount: t("К оплате", "To'lanadi", "Amount"),
+  payNow: t("Оплатить", "To'lash", "Pay"),
+  payCancel: t("Отменить", "Bekor qilish", "Cancel"),
+  payFailed: t("Оплата не прошла", "To'lov amalga oshmadi", "Payment failed"),
+  payFailedHint: t("Деньги не списаны. Попробуйте снова или выберите другой способ.", "Pul yechilmadi. Qayta urinib ko'ring yoki boshqa usulni tanlang.", "No money was taken. Try again or choose another method."),
+  tryAgain: t("Попробовать снова", "Qayta urinish", "Try again"),
+
+  orderThanks: t("Спасибо! Заказ принят", "Rahmat! Buyurtma qabul qilindi", "Thank you! Order received"),
+  orderThanksHint: t("Мы позвоним в течение 15 минут, чтобы подтвердить детали.", "Tafsilotlarni tasdiqlash uchun 15 daqiqa ichida qo'ng'iroq qilamiz.", "We'll call within 15 minutes to confirm the details."),
+  order: t("Заказ", "Buyurtma", "Order"),
+  orderNotFound: t("Заказ не найден", "Buyurtma topilmadi", "Order not found"),
+  status: t("Статус", "Holat", "Status"),
+  stNew: t("Принят", "Qabul qilindi", "Received"),
+  stPaid: t("Оплачен", "To'landi", "Paid"),
+  stAwaiting: t("Ожидает оплаты", "To'lov kutilmoqda", "Awaiting payment"),
+  stPacking: t("Собираем", "Yig'ilmoqda", "Packing"),
+  stOnWay: t("В пути", "Yo'lda", "On the way"),
+  stDone: t("Доставлен", "Yetkazildi", "Delivered"),
+  stPickupReady: t("Готов к выдаче", "Olib ketishga tayyor", "Ready for pickup"),
+  payment: t("Оплата", "To'lov", "Payment"),
+  myOrders: t("Мои заказы", "Buyurtmalarim", "My orders"),
+
+  account: t("Личный кабинет", "Shaxsiy kabinet", "Account"),
+  login: t("Вход", "Kirish", "Sign in"),
+  loginLead: t("Войдите по номеру телефона — пароль не нужен.", "Telefon raqam orqali kiring — parol kerak emas.", "Sign in with your phone number — no password needed."),
+  getCode: t("Получить код", "Kod olish", "Get code"),
+  codeSent: t("Код отправлен на", "Kod yuborildi:", "Code sent to"),
+  code: t("Код из SMS", "SMS'dagi kod", "SMS code"),
+  demoCode: t("Демо: подойдёт любой код из 4 цифр", "Demo: istalgan 4 xonali kod ishlaydi", "Demo: any 4-digit code works"),
+  confirm: t("Войти", "Kirish", "Sign in"),
+  changePhone: t("Изменить номер", "Raqamni o'zgartirish", "Change number"),
+  logout: t("Выйти", "Chiqish", "Sign out"),
+  profile: t("Профиль", "Profil", "Profile"),
+  addresses: t("Адреса", "Manzillar", "Addresses"),
+  save: t("Сохранить", "Saqlash", "Save"),
+  saved: t("Сохранено", "Saqlandi", "Saved"),
+  makeDefault: t("Сделать основным", "Asosiy qilish", "Make default"),
+  isDefault: t("Основной", "Asosiy", "Default"),
+  addAddress: t("Добавить адрес", "Manzil qo'shish", "Add address"),
+  noAddresses: t("Адресов пока нет", "Hozircha manzil yo'q", "No addresses yet"),
+  noOrders: t("Заказов пока нет", "Hozircha buyurtma yo'q", "No orders yet"),
+  items2: t("шт.", "dona", "pcs"),
+} satisfies Record<string, L3>;

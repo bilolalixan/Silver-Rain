@@ -204,3 +204,14 @@ img { display: block; }
   from { transform: translateY(8px); opacity: 0.6; }
   to   { transform: translateY(0);   opacity: 1; }
 }
+
+@keyframes cartPop {
+  0% { transform: scale(0.4); }
+  60% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+/* Shop: lift the floating contact buttons above the mobile buy bar. */
+@media (max-width: 1023px) {
+  body:has([data-store-bar]) .sr-float-widget { bottom: 92px; }
+}

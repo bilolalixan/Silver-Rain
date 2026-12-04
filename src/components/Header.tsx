@@ -16,6 +16,7 @@ import {
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { useLang } from "@/lib/LanguageContext";
 import { T, t } from "@/lib/i18n";
+import CartButton from "@/components/store/CartButton";
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
@@ -32,6 +33,7 @@ export default function Header() {
     { href: "/",         label: t(T.nav.home,     lang) },
     { href: "/services", label: t(T.nav.services,  lang) },
     { href: "/packages", label: t(T.nav.packages,  lang) },
+    { href: "/store",    label: t(T.nav.store,     lang) },
     { href: "/blog",     label: t(T.nav.blog,      lang) },
     { href: "/faq",      label: t(T.nav.faq,       lang) },
     { href: "/about",    label: t(T.nav.about,     lang) },
@@ -73,7 +75,7 @@ export default function Header() {
         {/* CENTER — Desktop Nav */}
         <nav className="hidden lg:flex items-center xl:gap-1 absolute left-1/2 -translate-x-1/2">
           {NAV_LINKS.map((link) => {
-            const active = pathname === link.href;
+            const active = pathname === link.href || (link.href === "/store" && pathname.startsWith("/store"));
             return (
               <Link
                 key={link.href}
@@ -81,7 +83,7 @@ export default function Header() {
                 className={cn(
                   "px-2.5 xl:px-4 py-2 text-[13.5px] rounded-[8px] transition-all duration-200 tracking-wide whitespace-nowrap",
                   // The logo already links home; drop "Home" where seven links would crowd the bar.
-                  link.href === "/" && "hidden xl:inline-block",
+                  (link.href === "/" || link.href === "/faq" || link.href === "/blog") && "hidden xl:inline-block",
                   overlay
                     ? active ? "text-white font-medium" : "text-white/70 hover:text-white"
                     : active
@@ -105,6 +107,7 @@ export default function Header() {
             {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
           </button>
           <span className={cn("contents", overlay && "[&>div>button]:text-white!")}><LanguageSwitcher /></span>
+          <CartButton overlay={overlay} />
           <Link
             href="/booking"
             className={cn("inline-flex items-center gap-2 text-[13px] font-medium px-5 h-9 rounded-[8px] transition-colors", overlay ? "bg-white text-[#111111] hover:bg-white/90" : "bg-sr-primary text-white hover:bg-[#333333]")}
@@ -123,6 +126,7 @@ export default function Header() {
             {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
           </button>
           <span className={cn("contents", overlay && "[&>div>button]:text-white!")}><LanguageSwitcher /></span>
+          <CartButton overlay={overlay} />
           <Sheet>
             <SheetTrigger
               className={cn("flex items-center justify-center w-9 h-9 rounded-full transition-colors", overlay ? "text-white/80 hover:text-white" : "text-sr-text/60 hover:text-sr-text")}
