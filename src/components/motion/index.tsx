@@ -329,3 +329,82 @@ export function LineReveal({
     />
   );
 }
+
+// ─── CountUpText — "20 000+" / "5.0" / "30+" counts up, keeps the format ──
+export function CountUpText({ text, className, duration = 1.6 }: { text: string; className?: string; duration?: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-60px" });
+  const m = text.match(/^(\D*)([\d\s]+(?:[.,]\d+)?)(.*)$/);
+
+  useEffect(() => {
+    if (!inView || !m || !ref.current) return;
+    const [, pre, num, post] = m;
+    const decimals = (num.split(/[.,]/)[1] ?? "").length;
+    const target = parseFloat(num.replace(/\s/g, "").replace(",", "."));
+    const sep = num.includes(".") ? "." : ",";
+    const grouped = /\d\s\d/.test(num);
+    const el = ref.current;
+    const controls = animate(0, target, {
+      duration,
+      ease: EASE_SOFT,
+      onUpdate: (v) => {
+        let s = decimals ? v.toFixed(decimals).replace(".", sep) : String(Math.round(v));
+        if (grouped) s = s.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+        el.textContent = pre + s + post;
+      },
+    });
+    return () => controls.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inView, text, duration]);
+
+  return <span ref={ref} className={className}>{text}</span>;
+}
+
+// ─── BlurIn — fades in from a soft blur ─────────────────────
+export function BlurIn({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: "-60px" });
+  return (
+    <motion.div
+      ref={ref}
+      className={className}
+      initial={{ opacity: 0, filter: "blur(10px)", y: 16 }}
+      animate={inView ? { opacity: 1, filter: "blur(0px)", y: 0 } : {}}
+      transition={{ duration: 0.9, ease: EASE, delay }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+// ─── ScrollExpand — a block that grows to full size as it scrolls in ──
+export function ScrollExpand({ children, className, from = 0.9 }: { children: ReactNode; className?: string; from?: number }) {
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 0.35"] });
+  const scale = useTransform(scrollYProgress, [0, 1], [from, 1]);
+  const radius = useTransform(scrollYProgress, [0, 1], [24, 8]);
+  return (
+    <motion.div ref={ref} className={className} style={{ scale, borderRadius: radius, overflow: "hidden" }}>
+      {children}
+    </motion.div>
+  );
+}
+
+// ─── Stagger variants for custom item motions ───────────────
+export const itemVariants = {
+  up: { hidden: { opacity: 0, y: 28 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } } },
+  left: { hidden: { opacity: 0, x: -32 }, show: { opacity: 1, x: 0, transition: { duration: 0.7, ease: EASE } } },
+  right: { hidden: { opacity: 0, x: 32 }, show: { opacity: 1, x: 0, transition: { duration: 0.7, ease: EASE } } },
+  pop: { hidden: { opacity: 0, scale: 0.85 }, show: { opacity: 1, scale: 1, transition: { duration: 0.55, ease: EASE } } },
+  card: { hidden: { opacity: 0, y: 40, scale: 0.96 }, show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.75, ease: EASE } } },
+} as const;
+
+export function MotionItem({ children, className, variant = "up" }: { children: ReactNode; className?: string; variant?: keyof typeof itemVariants }) {
+  return (
+    <motion.div className={className} variants={itemVariants[variant]}>
+      {children}
+    </motion.div>
+  );
+}
+
+export { EASE };

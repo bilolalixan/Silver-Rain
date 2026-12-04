@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -252,6 +253,13 @@ export default function HeroSlider({ slides: dbSlides = [] }: { slides?: DbSlide
 
   const SLIDES_ACTIVE = dbSlides.length > 0 ? buildSlidesFromDb(dbSlides) : SLIDES;
 
+  // Scroll-linked exit: the photo slowly zooms while the text drifts up and fades.
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
+  const imgScale = useTransform(scrollYProgress, [0, 1], [1, 1.15]);
+  const textY = useTransform(scrollYProgress, [0, 1], [0, -120]);
+  const textOpacity = useTransform(scrollYProgress, [0, 0.6], [1, 0]);
+
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrent((c) => (c + 1) % SLIDES_ACTIVE.length);
@@ -260,10 +268,11 @@ export default function HeroSlider({ slides: dbSlides = [] }: { slides?: DbSlide
   }, [SLIDES_ACTIVE.length]);
 
   return (
-    <section className="bg-sr-bg">
+    <section ref={heroRef} className="bg-sr-bg">
       <div className="relative overflow-hidden h-[100svh] min-h-[560px] flex items-center">
 
         {/* Slides — horizontal slide transition */}
+        <motion.div className="absolute inset-0" style={{ scale: imgScale, zIndex: 1 }}>
         <div
           className="absolute top-0 left-0 bottom-0 flex"
           style={{
@@ -288,10 +297,12 @@ export default function HeroSlider({ slides: dbSlides = [] }: { slides?: DbSlide
             </div>
           ))}
         </div>
+        </motion.div>
 
         {/* Overlay */}
 
         {/* Content — slides with the track */}
+        <motion.div className="absolute inset-0 pointer-events-none" style={{ y: textY, opacity: textOpacity, zIndex: 3 }}>
         <div
           className="absolute top-0 left-0 bottom-0 flex pointer-events-none"
           style={{
@@ -307,7 +318,12 @@ export default function HeroSlider({ slides: dbSlides = [] }: { slides?: DbSlide
             className="flex-shrink-0 flex items-end md:items-center pointer-events-auto"
             style={{ width: `${100 / SLIDES_ACTIVE.length}%` }}
           >
-            <div className="w-full px-6 md:px-14 py-10 md:py-16 flex flex-col items-center text-center pointer-events-auto gap-0">
+            <motion.div
+              className="w-full px-6 md:px-14 py-10 md:py-16 flex flex-col items-center text-center pointer-events-auto gap-0"
+              initial={false}
+              animate={s.id - 1 === current ? { opacity: 1, y: 0 } : { opacity: 0, y: 40 }}
+              transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: s.id - 1 === current ? 0.35 : 0 }}
+            >
               <p className="text-[10px] md:text-[11px] tracking-[0.06em] text-white/45 mb-4 md:mb-7">
                 {t(s.label, lang)}
               </p>
@@ -320,22 +336,23 @@ export default function HeroSlider({ slides: dbSlides = [] }: { slides?: DbSlide
               <div className="flex flex-col md:flex-row items-center gap-2.5 md:gap-3 mb-8 md:mb-12 w-full max-w-xs md:w-auto md:max-w-none">
                 <Link
                   href={s.btn1.href}
-                  className="inline-flex w-full md:w-auto items-center justify-center gap-2 bg-white text-[#111111] font-medium text-[13px] md:text-[14px] px-7 md:px-8 h-12 md:h-13 rounded-[8px] hover:bg-white/90 transition-colors"
+                  className="inline-flex w-full md:w-auto items-center justify-center gap-2 bg-white text-[#111111] font-medium text-[13px] md:text-[14px] px-7 md:px-8 h-12 md:h-13 rounded-[8px] hover:bg-white/90 hover:-translate-y-0.5 hover:shadow-[0_10px_30px_rgba(0,0,0,0.25)] transition-all duration-300"
                 >
                   {t(s.btn1.label, lang)}
                 </Link>
                 <Link
                   href={s.btn2.href}
-                  className="inline-flex w-full md:w-auto items-center justify-center gap-2 px-7 md:px-8 h-12 md:h-13 text-[13px] md:text-[14px] text-white/65 border border-white/20 rounded-[8px] hover:bg-white/10 hover:text-white transition-all"
+                  className="group inline-flex w-full md:w-auto items-center justify-center gap-2 px-7 md:px-8 h-12 md:h-13 text-[13px] md:text-[14px] text-white/65 border border-white/20 rounded-[8px] hover:bg-white/10 hover:text-white transition-all"
                 >
-                  {t(s.btn2.label, lang)} <ArrowRight size={14} />
+                  {t(s.btn2.label, lang)} <ArrowRight size={14} className="transition-transform duration-300 group-hover:translate-x-1" />
                 </Link>
               </div>
 
-            </div>
+            </motion.div>
           </div>
           ))}
         </div>
+        </motion.div>
 
         {/* Dots */}
         <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-2" style={{ zIndex: 10 }}>

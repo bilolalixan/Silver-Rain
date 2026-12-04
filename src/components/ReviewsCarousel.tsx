@@ -5,6 +5,13 @@ import { Star, ArrowLeft, ArrowRight } from "lucide-react";
 import { useReviews } from "@/lib/CatalogContext";
 import { useLang } from "@/lib/LanguageContext";
 import { TX, tr } from "@/lib/translations";
+import { motion } from "framer-motion";
+import { CountUpText, FadeUp, StaggerContainer, TextReveal } from "@/components/motion";
+
+const blurItem = {
+  hidden: { opacity: 0, y: 24, filter: "blur(8px)" },
+  show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] as const } },
+};
 
 const PER_PAGE = 3;
 
@@ -36,38 +43,44 @@ export default function ReviewsCarousel() {
         {/* Header: title on the left, rating summary on the right */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-10 mb-10 md:mb-14">
           <div>
-            <p className="text-[12px] text-sr-text/50 mb-4">{tr(TX.reviewsLabel, lang)}</p>
-            <h2 className="text-[36px] md:text-[56px] font-semibold text-sr-text tracking-[-0.02em] leading-[1.05] max-w-xl">
-              {tr(TX.reviewsTitle, lang)}
-            </h2>
+            <FadeUp>
+              <p className="text-[12px] text-sr-text/50 mb-4">{tr(TX.reviewsLabel, lang)}</p>
+            </FadeUp>
+            <TextReveal
+              text={tr(TX.reviewsTitle, lang)}
+              tag="h2"
+              className="text-[36px] md:text-[56px] font-semibold text-sr-text tracking-[-0.02em] leading-[1.05] max-w-xl"
+              delay={0.1}
+            />
           </div>
 
-          <div className="flex items-end gap-10 md:gap-14">
+          <FadeUp delay={0.2} className="flex items-end gap-10 md:gap-14">
             <div>
-              <p className="text-[48px] md:text-[64px] font-semibold text-sr-text leading-none tracking-[-0.03em]">5.0</p>
+              <p className="text-[48px] md:text-[64px] font-semibold text-sr-text leading-none tracking-[-0.03em]"><CountUpText text="5.0" /></p>
               <div className="mt-3"><Stars n={5} /></div>
               <p className="mt-2 text-[13px] text-sr-text/55">{tr(TX.reviewsRating, lang)}</p>
             </div>
             <div>
-              <p className="text-[32px] md:text-[40px] font-semibold text-sr-text leading-none tracking-[-0.02em] whitespace-nowrap">20 000+</p>
+              <p className="text-[32px] md:text-[40px] font-semibold text-sr-text leading-none tracking-[-0.02em] whitespace-nowrap"><CountUpText text="20 000+" duration={2} /></p>
               <p className="mt-2 text-[13px] text-sr-text/55">{tr(TX.reviewsGuests, lang)}</p>
             </div>
-          </div>
+          </FadeUp>
         </div>
 
         {/* Reviews: three side by side on desktop, one on phones */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-x-10 border-t border-sr-border">
+        <StaggerContainer key={index} stagger={0.1} className="grid grid-cols-1 md:grid-cols-3 gap-x-10 border-t border-sr-border">
           {visible.map((review, k) => (
-            <figure
+            <motion.figure
+              variants={blurItem}
               key={`${review.name}-${(index + k) % total}`}
-              className={`flex flex-col pt-8 md:pt-10 ${k > 0 ? "hidden md:flex" : ""}`}
+              className={`group/rev flex flex-col pt-8 md:pt-10 ${k > 0 ? "hidden md:flex" : ""}`}
             >
               <Stars n={review.rating} size={13} />
               <blockquote className="mt-5 text-[17px] md:text-[18px] text-sr-text/85 leading-[1.65] flex-1">
                 {tr(review.text, lang)}
               </blockquote>
               <figcaption className="mt-8 flex items-center gap-3">
-                <span className="w-10 h-10 rounded-full bg-sr-surface flex items-center justify-center text-sr-text font-semibold text-[13px] shrink-0">
+                <span className="w-10 h-10 rounded-full bg-sr-surface transition-colors duration-300 group-hover/rev:bg-sr-text group-hover/rev:text-sr-bg flex items-center justify-center text-sr-text font-semibold text-[13px] shrink-0">
                   {review.avatar}
                 </span>
                 <span>
@@ -75,17 +88,17 @@ export default function ReviewsCarousel() {
                   <span className="block text-[13px] text-sr-text/50 mt-0.5">{review.service}</span>
                 </span>
               </figcaption>
-            </figure>
+            </motion.figure>
           ))}
-        </div>
+        </StaggerContainer>
 
         {/* Navigation */}
         {total > 1 && (
           <div className="flex items-center gap-4 mt-10 md:mt-12">
-            <button onClick={prev} aria-label="prev" className="w-12 h-12 rounded-full inline-flex items-center justify-center bg-sr-text/[0.07] text-sr-text hover:bg-sr-text hover:text-sr-bg transition-colors">
+            <button onClick={prev} aria-label="prev" className="w-12 h-12 rounded-full inline-flex items-center justify-center bg-sr-text/[0.07] text-sr-text hover:bg-sr-text hover:text-sr-bg hover:scale-110 active:scale-95 transition-all duration-300">
               <ArrowLeft size={17} />
             </button>
-            <button onClick={next} aria-label="next" className="w-12 h-12 rounded-full inline-flex items-center justify-center bg-sr-text/[0.07] text-sr-text hover:bg-sr-text hover:text-sr-bg transition-colors">
+            <button onClick={next} aria-label="next" className="w-12 h-12 rounded-full inline-flex items-center justify-center bg-sr-text/[0.07] text-sr-text hover:bg-sr-text hover:text-sr-bg hover:scale-110 active:scale-95 transition-all duration-300">
               <ArrowRight size={17} />
             </button>
             <span className="ml-2 text-[13px] text-sr-text/50 tabular-nums">
