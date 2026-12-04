@@ -321,13 +321,13 @@ export default function HeroSlider({ slides: dbSlides = [] }: { slides?: DbSlide
               <div className="flex flex-col md:flex-row items-center gap-2.5 md:gap-3 mb-8 md:mb-12 w-full max-w-xs md:w-auto md:max-w-none">
                 <Link
                   href={s.btn1.href}
-                  className="inline-flex w-full md:w-auto items-center justify-center gap-2 bg-white text-[#1C1A17] font-medium text-[13px] md:text-[14px] px-7 md:px-8 h-12 md:h-13 rounded-full hover:bg-white/90 transition-colors"
+                  className="inline-flex w-full md:w-auto items-center justify-center gap-2 bg-white text-[#1C1A17] font-medium text-[13px] md:text-[14px] px-7 md:px-8 h-12 md:h-13 rounded-[8px] hover:bg-white/90 transition-colors"
                 >
                   {t(s.btn1.label, lang)}
                 </Link>
                 <Link
                   href={s.btn2.href}
-                  className="inline-flex w-full md:w-auto items-center justify-center gap-2 px-7 md:px-8 h-12 md:h-13 text-[13px] md:text-[14px] text-white/65 border border-white/20 rounded-full hover:bg-white/10 hover:text-white transition-all"
+                  className="inline-flex w-full md:w-auto items-center justify-center gap-2 px-7 md:px-8 h-12 md:h-13 text-[13px] md:text-[14px] text-white/65 border border-white/20 rounded-[8px] hover:bg-white/10 hover:text-white transition-all"
                 >
                   {t(s.btn2.label, lang)} <ArrowRight size={14} />
                 </Link>
