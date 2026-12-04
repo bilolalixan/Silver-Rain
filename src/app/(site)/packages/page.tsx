@@ -70,8 +70,8 @@ export default function PackagesPage() {
               <div
                 className={`relative rounded-2xl overflow-hidden flex flex-col transition-all duration-300 ${
                   pkg.popular
-                    ? "bg-sr-primary shadow-[0_16px_48px_rgba(67,0,0,0.22)]"
-                    : "bg-sr-surface hover:shadow-[0_8px_32px_rgba(67,0,0,0.10)]"
+                    ? "bg-sr-primary shadow-[0_16px_48px_rgba(0,0,0,0.22)]"
+                    : "bg-sr-surface hover:shadow-[0_8px_32px_rgba(0,0,0,0.10)]"
                 }`}
               >
                 {pkg.popular && (
@@ -121,7 +121,7 @@ export default function PackagesPage() {
                     className={`block w-full text-center py-3.5 text-[13.5px] font-medium rounded-full transition-colors ${
                       pkg.popular
                         ? "bg-sr-surface text-sr-text hover:bg-sr-bg"
-                        : "bg-sr-primary text-white hover:bg-[#5c0000]"
+                        : "bg-sr-primary text-white hover:bg-[#333333]"
                     }`}
                   >
                     {tr(TX.pkgChoose, lang)}

@@ -319,7 +319,7 @@ export default function AboutPage() {
                     onClick={() => { setActiveBranch(null); setLightbox(null); }}
                     className={`px-5 h-9 rounded-full text-[13px] transition-all duration-200 ${
                       activeBranch === null
-                        ? "bg-sr-text text-[#FDFCF9] font-medium"
+                        ? "bg-sr-text text-[#FAFAFA] font-medium"
                         : "text-sr-text/55 border border-sr-border hover:text-sr-text hover:border-sr-text/20"
                     }`}
                   >
@@ -331,7 +331,7 @@ export default function AboutPage() {
                       onClick={() => { setActiveBranch(b); setLightbox(null); }}
                       className={`shrink-0 whitespace-nowrap px-5 h-9 rounded-full text-[13px] transition-all duration-200 ${
                         activeBranch === b
-                          ? "bg-sr-text text-[#FDFCF9] font-medium"
+                          ? "bg-sr-text text-[#FAFAFA] font-medium"
                           : "text-sr-text/55 border border-sr-border hover:text-sr-text hover:border-sr-text/20"
                       }`}
                     >
@@ -348,7 +348,7 @@ export default function AboutPage() {
                 <button
                   key={`${photo.branch}-${i}`}
                   onClick={() => openLightbox(i)}
-                  className={`group relative overflow-hidden rounded-2xl bg-[#EAE7E2] ${SPANS[i] ?? "col-span-1 row-span-1"} cursor-zoom-in`}
+                  className={`group relative overflow-hidden rounded-2xl bg-[#E6E6E6] ${SPANS[i] ?? "col-span-1 row-span-1"} cursor-zoom-in`}
                 >
                   <Image
                     src={photo.src}

@@ -55,7 +55,7 @@ export default function ServicesPage() {
         <div className="max-w-[1400px] mx-auto px-6 md:px-10">
           <FadeUp>
             <p className="inline-flex items-center gap-2 text-[11px] tracking-[0.06em] text-sr-text mb-5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#430000]/35 inline-block" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#111111]/35 inline-block" />
               {tr(TX.svcPageLabel, lang)}
             </p>
           </FadeUp>
@@ -101,7 +101,7 @@ export default function ServicesPage() {
               onClick={() => setActiveCategory(null)}
               className={`shrink-0 px-5 h-9 rounded-full text-[13px] font-medium transition-all duration-200 ${
                 activeCategory === null
-                  ? "bg-sr-text text-[#F5F0EB] dark:text-[#1C1A17] font-medium"
+                  ? "bg-sr-text text-[#EDEDED] dark:text-[#111111] font-medium"
                   : "text-sr-text/55 border border-sr-border hover:text-sr-text hover:border-sr-text/20 font-normal"
               }`}
             >
@@ -112,7 +112,7 @@ export default function ServicesPage() {
                 onClick={() => setActiveCategory(activeCategory === "packages" ? null : "packages")}
                 className={`shrink-0 px-5 h-9 rounded-full text-[13px] transition-all duration-200 ${
                   activeCategory === "packages"
-                    ? "bg-sr-text text-[#F5F0EB] dark:text-[#1C1A17] font-medium"
+                    ? "bg-sr-text text-[#EDEDED] dark:text-[#111111] font-medium"
                     : "text-sr-text/55 border border-sr-border hover:text-sr-text hover:border-sr-text/20 font-normal"
                 }`}
               >
@@ -125,7 +125,7 @@ export default function ServicesPage() {
                 onClick={() => setActiveCategory(activeCategory === cat.ru ? null : cat.ru)}
                 className={`shrink-0 px-5 h-9 rounded-full text-[13px] transition-all duration-200 ${
                   activeCategory === cat.ru
-                    ? "bg-sr-text text-[#F5F0EB] dark:text-[#1C1A17] font-medium"
+                    ? "bg-sr-text text-[#EDEDED] dark:text-[#111111] font-medium"
                     : "text-sr-text/55 border border-sr-border hover:text-sr-text hover:border-sr-text/20 font-normal"
                 }`}
               >

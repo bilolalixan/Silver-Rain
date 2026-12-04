@@ -71,7 +71,7 @@ export default function ServicesCarousel() {
                 onClick={() => setActiveCategory(tab.key)}
                 className={`px-4 py-1.5 rounded-full text-[12.5px] border transition-all duration-200 whitespace-nowrap ${
                   active
-                    ? "bg-sr-text border-sr-text text-[#FDFCF9] dark:text-[#1C1A17]"
+                    ? "bg-sr-text border-sr-text text-[#FAFAFA] dark:text-[#111111]"
                     : "bg-transparent border-sr-border text-sr-text/50 hover:text-sr-text hover:border-sr-text/30"
                 }`}
               >

@@ -64,7 +64,7 @@ export default function ReviewsCarousel() {
                     className={`rounded-full transition-all p-1.5 -m-1.5 ${
                       i === index
                         ? "w-4 h-1.5 bg-sr-primary"
-                        : "w-1.5 h-1.5 bg-[#430000]/20"
+                        : "w-1.5 h-1.5 bg-[#111111]/20"
                     }`}
                   />
                 ))}

@@ -90,7 +90,7 @@ export default async function BlogPostPage({ params }: Props) {
         </div>
 
         {/* Hero image */}
-        <div className="aspect-[16/9] overflow-hidden rounded-2xl mb-10 bg-[#EAE7E2]">
+        <div className="aspect-[16/9] overflow-hidden rounded-2xl mb-10 bg-[#E6E6E6]">
           <Image
             src={post.image}
             alt={post.title.ru}

@@ -36,7 +36,7 @@ export default function FaqSection({ content = {} }: { content?: ContentMap }) {
           {/* LEFT — stretches to match right column height */}
           <div className="flex flex-col h-full">
             <p className="inline-flex items-center gap-2 text-[11px] tracking-[0.06em] text-sr-text mb-4">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#430000]/35 inline-block" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#111111]/35 inline-block" />
               {tr(TX.faqLabel, lang)}
             </p>
             <h2 className="text-[38px] md:text-[48px] font-semibold text-sr-text tracking-[-0.02em] leading-[1.1] mb-8">
@@ -74,7 +74,7 @@ export default function FaqSection({ content = {} }: { content?: ContentMap }) {
           </div>
 
           {/* RIGHT — accordion */}
-          <div className="flex flex-col justify-start divide-y divide-[#430000]/8">
+          <div className="flex flex-col justify-start divide-y divide-[#111111]/8">
             {FAQS.map((faq, i) => {
               const isOpen = open === i;
               return (

@@ -169,7 +169,7 @@ export default function HomeContent({ content = {}, slides = [], posts = BLOG_PO
                 className="object-cover"
                 sizes="(max-width: 768px) 100vw, 33vw"
               />
-              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#2a0a00]/80 to-transparent p-6">
+              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#111111]/80 to-transparent p-6">
                 <p className="text-white font-semibold text-[17px] leading-tight mb-1">{c("bento_caption", tr(TX.bentoMassageCaption, lang))}</p>
                 <div className="flex items-center gap-3 mt-2">
                   <span className="text-white/60 text-[12px] flex items-center gap-1.5">
@@ -224,7 +224,7 @@ export default function HomeContent({ content = {}, slides = [], posts = BLOG_PO
             <div className="rounded-2xl bg-transparent border border-sr-border p-7 flex flex-col justify-between min-h-[200px] h-full">
               <div className="flex -space-x-2">
                 {["photo-1544161515-4ab6ce6db874","photo-1559599101-f09722fb4948","photo-1531746020798-e6953c6e8e04"].map((id, i) => (
-                  <div key={i} className="w-10 h-10 rounded-full border-2 border-[#EDE8E3] overflow-hidden relative shrink-0">
+                  <div key={i} className="w-10 h-10 rounded-full border-2 border-[#EBEBEB] overflow-hidden relative shrink-0">
                     <Image src={`https://images.unsplash.com/${id}?w=80&q=80`} alt="" fill className="object-cover" sizes="40px" />
                   </div>
                 ))}

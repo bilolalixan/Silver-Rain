@@ -63,7 +63,7 @@ export default function YandexMap({ lat, lng, branding = true }: Props) {
     const MyLayout = window.ymaps.templateLayoutFactory.createClass(`
       <div style="
         width: 48px; height: 48px;
-        background: #1C1A17;
+        background: #111111;
         border-radius: 50%;
         display: flex; align-items: center; justify-content: center;
         box-shadow: 0 4px 20px rgba(0,0,0,0.45);
@@ -95,7 +95,7 @@ export default function YandexMap({ lat, lng, branding = true }: Props) {
       {branding && (
         <div
           className="absolute bottom-3 right-3 flex items-center gap-2.5 rounded-xl shadow-lg"
-          style={{ background: "#1C1A17", padding: "8px 12px 8px 10px" }}
+          style={{ background: "#111111", padding: "8px 12px 8px 10px" }}
         >
           <div
             className="flex items-center justify-center rounded-lg shrink-0"

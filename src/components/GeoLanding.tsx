@@ -32,9 +32,9 @@ export default function GeoLanding({ country, title, subtitle, description, hero
 
       {/* Hero */}
       <div className="max-w-[1400px] mx-auto px-6 md:px-10 pt-6 pb-0">
-        <ImageReveal className="relative overflow-hidden rounded-[2rem] min-h-[70vh] flex items-end bg-[#EAE7E2]">
+        <ImageReveal className="relative overflow-hidden rounded-[2rem] min-h-[70vh] flex items-end bg-[#E6E6E6]">
           <Image src={heroImage} alt={title} fill className="object-cover" priority sizes="100vw" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#430000]/75 via-[#430000]/20 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#111111]/75 via-[#111111]/20 to-transparent" />
           <div className="relative z-10 w-full px-8 md:px-14 pb-12 md:pb-16">
             <FadeUp delay={0.5}>
               <div className="flex items-center gap-2 mb-4">
@@ -265,7 +265,7 @@ export default function GeoLanding({ country, title, subtitle, description, hero
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
               href="/booking"
-              className="inline-flex items-center gap-2 px-7 h-12 bg-sr-primary text-white text-[14px] font-medium rounded-full hover:bg-[#5c0000] transition-colors"
+              className="inline-flex items-center gap-2 px-7 h-12 bg-sr-primary text-white text-[14px] font-medium rounded-full hover:bg-[#333333] transition-colors"
             >
               Записаться онлайн <ArrowRight size={14} />
             </Link>

@@ -29,7 +29,7 @@ function BranchCard({ branch, index }: { branch: BranchData; index: number }) {
     <div className="group bg-transparent border border-sr-border rounded-2xl overflow-hidden hover:border-sr-text/20 transition-all duration-300">
 
       {/* Photo */}
-      <div className="relative aspect-[3/2] overflow-hidden bg-[#EAE7E2]">
+      <div className="relative aspect-[3/2] overflow-hidden bg-[#E6E6E6]">
         <Image
           key={active}
           src={branch.photos[active]}

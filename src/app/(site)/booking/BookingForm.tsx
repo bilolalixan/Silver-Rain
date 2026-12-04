@@ -233,7 +233,7 @@ export default function BookingForm() {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
         <div className="w-14 h-14 bg-sr-primary/8 rounded-full flex items-center justify-center mb-6">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#430000" strokeWidth="2">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="2">
             <polyline points="20 6 9 17 4 12" />
           </svg>
         </div>

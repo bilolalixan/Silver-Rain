@@ -102,7 +102,7 @@ export default function ServiceDetailContent({ service, related, blogPosts }: Pr
 
             <Link
               href="/booking"
-              className="block w-full text-center px-6 py-3.5 bg-sr-primary text-white text-[14px] font-medium rounded-full hover:bg-[#5c0000] transition-colors mb-3"
+              className="block w-full text-center px-6 py-3.5 bg-sr-primary text-white text-[14px] font-medium rounded-full hover:bg-[#333333] transition-colors mb-3"
             >
               {tr(TX.sdBook, lang)}
             </Link>

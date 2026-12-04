@@ -104,7 +104,7 @@ export default function Header() {
           <span className={cn("contents", overlay && "[&>div>button]:text-white!")}><LanguageSwitcher /></span>
           <Link
             href="/booking"
-            className={cn("inline-flex items-center gap-2 text-[13px] font-medium px-5 h-9 rounded-[8px] transition-colors", overlay ? "bg-white text-[#2F251E] hover:bg-white/90" : "bg-sr-primary text-white hover:bg-[#5c0000]")}
+            className={cn("inline-flex items-center gap-2 text-[13px] font-medium px-5 h-9 rounded-[8px] transition-colors", overlay ? "bg-white text-[#111111] hover:bg-white/90" : "bg-sr-primary text-white hover:bg-[#333333]")}
           >
             {t(T.cta.book, lang)}
           </Link>
@@ -130,7 +130,7 @@ export default function Header() {
             <SheetContent side="right" className="bg-sr-bg border-l-0 w-[320px] p-0 flex flex-col">
               {/* Header */}
               <div className="flex items-center justify-between px-7 pt-7 pb-6">
-                <img src="/logo-colored.svg" alt="Silver Rain" style={{ height: "30px", width: "auto" }} />
+                <img src={theme === "dark" ? "/logo-white.svg" : "/logo-dark.svg"} alt="Silver Rain" style={{ height: "30px", width: "auto" }} />
               </div>
 
               {/* Nav links */}
@@ -165,7 +165,7 @@ export default function Header() {
               <div className="px-7 py-7">
                 <SheetClose
                   onClick={() => router.push("/booking")}
-                  className="flex items-center justify-center w-full h-12 bg-sr-primary text-white text-[14px] font-medium rounded-full hover:bg-[#5c0000] transition-colors"
+                  className="flex items-center justify-center w-full h-12 bg-sr-primary text-white text-[14px] font-medium rounded-full hover:bg-[#333333] transition-colors"
                 >
                   {t(T.cta.bookOnline, lang)}
                 </SheetClose>

@@ -85,7 +85,7 @@ export default function PackageDetailContent({ pkg }: { pkg: (typeof PACKAGES)[n
 
             <Link
               href="/booking"
-              className="mt-8 inline-flex items-center gap-2.5 bg-sr-primary text-white font-medium text-[14px] px-8 h-12 rounded-full hover:bg-[#5c0000] transition-colors w-full justify-center"
+              className="mt-8 inline-flex items-center gap-2.5 bg-sr-primary text-white font-medium text-[14px] px-8 h-12 rounded-full hover:bg-[#333333] transition-colors w-full justify-center"
             >
               {tr(TX.pkgBookThis, lang)}
               <ArrowRight size={14} />

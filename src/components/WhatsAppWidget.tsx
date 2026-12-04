@@ -102,7 +102,7 @@ export default function FloatingWidget() {
               <button
                 onClick={handleSend}
                 disabled={!canSend}
-                className="mt-3 w-full h-10 bg-sr-primary text-white text-[13px] font-medium rounded-full hover:bg-[#5c0000] disabled:opacity-30 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
+                className="mt-3 w-full h-10 bg-sr-primary text-white text-[13px] font-medium rounded-full hover:bg-[#333333] disabled:opacity-30 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
               >
                 <Send size={12} /> {sending ? tr(TX.sending, lang) : tr(TX.send, lang)}
               </button>
@@ -115,7 +115,7 @@ export default function FloatingWidget() {
       <button
         onClick={() => setFeedbackOpen((v) => !v)}
         aria-label={tr(TX.wdgFeedbackTitle, lang)}
-        className="group flex items-center gap-2.5 bg-[#1C1A17] text-white pl-4 pr-5 h-11 rounded-full shadow-[0_4px_24px_rgba(0,0,0,0.22)] hover:bg-[#2e2b27] hover:shadow-[0_6px_32px_rgba(0,0,0,0.30)] hover:-translate-y-0.5 transition-all duration-300"
+        className="group flex items-center gap-2.5 bg-[#111111] text-white pl-4 pr-5 h-11 rounded-full shadow-[0_4px_24px_rgba(0,0,0,0.22)] hover:bg-[#2A2A2A] hover:shadow-[0_6px_32px_rgba(0,0,0,0.30)] hover:-translate-y-0.5 transition-all duration-300"
       >
         <span className="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center shrink-0">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

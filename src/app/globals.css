@@ -9,39 +9,39 @@
 /* ── Silver Rain Design Tokens → shadcn CSS vars ────────── */
 :root {
   /* Silver Rain palette */
-  --sr-bg:       #F5F4F0;
+  --sr-bg:       #F4F4F4;
   --sr-surface:  #FFFFFF;
-  --sr-border:   #E5E3DE;
-  --sr-border-2: #DDD9D3;
-  --sr-text:     #430000;
-  --sr-text-2:   #6B2020;
+  --sr-border:   #E4E4E4;
+  --sr-border-2: #D9D9D9;
+  --sr-text:     #111111;
+  --sr-text-2:   #444444;
   --sr-muted:    #878787;
   --sr-subtle:   #A0A0A0;
   --sr-faint:    #C0C0C0;
-  --sr-divider:  #D8D5D0;
-  --sr-hover:    #F0EDEC;
-  --sr-dark:     #430000;
+  --sr-divider:  #DADADA;
+  --sr-hover:    #EDEDED;
+  --sr-dark:     #111111;
   --nav-h:       72px;
 
   /* shadcn tokens mapped to Silver Rain */
-  --background:           #F5F4F0;
-  --foreground:           #1C1A17;
+  --background:           #F4F4F4;
+  --foreground:           #111111;
   --card:                 #FFFFFF;
-  --card-foreground:      #1C1A17;
+  --card-foreground:      #111111;
   --popover:              #FFFFFF;
-  --popover-foreground:   #1C1A17;
-  --primary:              #430000;
+  --popover-foreground:   #111111;
+  --primary:              #111111;
   --primary-foreground:   #FFFFFF;
-  --secondary:            #F0EDEC;
-  --secondary-foreground: #1C1A17;
-  --muted:                #F0EDEC;
+  --secondary:            #EDEDED;
+  --secondary-foreground: #111111;
+  --muted:                #EDEDED;
   --muted-foreground:     #878787;
-  --accent:               #F0EDEC;
-  --accent-foreground:    #1C1A17;
+  --accent:               #EDEDED;
+  --accent-foreground:    #111111;
   --destructive:          oklch(0.577 0.245 27.325);
-  --border:               #E5E3DE;
-  --input:                #E5E3DE;
-  --ring:                 #430000;
+  --border:               #E4E4E4;
+  --input:                #E4E4E4;
+  --ring:                 #111111;
   --radius:               0.5rem;
 }
 
@@ -99,7 +99,7 @@
 }
 
 /* ── Selection ──────────────────────────────────────────── */
-::selection { background: #430000; color: #FFFFFF; }
+::selection { background: #111111; color: #FFFFFF; }
 
 /* ── Scrollbar ──────────────────────────────────────────── */
 ::-webkit-scrollbar { width: 3px; }
@@ -168,27 +168,27 @@ img { display: block; }
 /* Must be OUTSIDE @layer so it beats :root (same specificity, wins by order) */
 .dark {
   color-scheme: dark;
-  --background:           #0d0a08;
-  --foreground:           #f0e6dc;
-  --card:                 #1a1210;
-  --card-foreground:      #f0e6dc;
-  --popover:              #1a1210;
-  --popover-foreground:   #f0e6dc;
-  --primary:              #6b0000;
+  --background:           #0B0B0B;
+  --foreground:           #F2F2F2;
+  --card:                 #161616;
+  --card-foreground:      #F2F2F2;
+  --popover:              #161616;
+  --popover-foreground:   #F2F2F2;
+  --primary:              #2A2A2A;
   --primary-foreground:   #ffffff;
-  --secondary:            #231915;
-  --secondary-foreground: #f0e6dc;
-  --muted:                #231915;
-  --muted-foreground:     #a09080;
-  --accent:               #231915;
-  --accent-foreground:    #f0e6dc;
-  --border:               #2e2018;
-  --input:                #2e2018;
-  --ring:                 #f0e6dc;
-  --sr-bg:                #0d0a08;
-  --sr-surface:           #1a1210;
-  --sr-border:            #2e2018;
-  --sr-text:              #f0e6dc;
+  --secondary:            #1C1C1C;
+  --secondary-foreground: #F2F2F2;
+  --muted:                #1C1C1C;
+  --muted-foreground:     #9A9A9A;
+  --accent:               #1C1C1C;
+  --accent-foreground:    #F2F2F2;
+  --border:               #262626;
+  --input:                #262626;
+  --ring:                 #F2F2F2;
+  --sr-bg:                #0B0B0B;
+  --sr-surface:           #161616;
+  --sr-border:            #262626;
+  --sr-text:              #F2F2F2;
 }
 
 /* sr-bg/sr-surface/sr-border/sr-text/sr-primary utilities (base, opacity
