@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
-import { SERVICES, BLOG_POSTS, PACKAGES } from "@/lib/data";
+import { BLOG_POSTS } from "@/lib/data";
+import { getServices, getPackages } from "@/lib/catalog";
 import { buildAlternates } from "@/lib/seo";
 
 const BASE_URL = "https://silverrain.asia";
@@ -11,7 +12,8 @@ const SITE_LAST_UPDATED = new Date("2026-07-17");
 // only `canonical` (unused here) differs — so "ru" is just an arbitrary pivot.
 const alt = (path: string) => buildAlternates(path, "ru").languages;
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [SERVICES, PACKAGES] = await Promise.all([getServices(), getPackages()]);
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: BASE_URL, lastModified: SITE_LAST_UPDATED, changeFrequency: "weekly", priority: 1, alternates: { languages: alt("/") } },
     { url: `${BASE_URL}/services`, lastModified: SITE_LAST_UPDATED, changeFrequency: "weekly", priority: 0.9, alternates: { languages: alt("/services") } },

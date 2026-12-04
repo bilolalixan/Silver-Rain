@@ -3,7 +3,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Star } from "lucide-react";
-import { BLOG_POSTS, SERVICES, PACKAGES } from "@/lib/data";
+import { BLOG_POSTS } from "@/lib/data";
+import { useServices, usePackages } from "@/lib/CatalogContext";
 import type { BlogPostData } from "@/lib/blogPosts";
 import ReviewsTicker from "@/components/ReviewsTicker";
 import ReviewsCarousel from "@/components/ReviewsCarousel";
@@ -40,6 +41,8 @@ type DbSlide = {
 };
 
 export default function HomeContent({ content = {}, slides = [], posts = BLOG_POSTS }: { content?: ContentMap; slides?: DbSlide[]; posts?: BlogPostData[] }) {
+  const SERVICES = useServices();
+  const PACKAGES = usePackages();
   const { lang } = useLang();
 
   // Returns DB value if exists, otherwise falls back to translation

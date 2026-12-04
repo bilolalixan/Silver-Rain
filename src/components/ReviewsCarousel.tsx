@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { Star, ArrowLeft, ArrowRight } from "lucide-react";
-import { REVIEWS } from "@/lib/data";
+import { useReviews } from "@/lib/CatalogContext";
 import { useLang } from "@/lib/LanguageContext";
 import { TX, tr } from "@/lib/translations";
 
@@ -15,6 +15,7 @@ const AVATARS = [
 ];
 
 export default function ReviewsCarousel() {
+  const REVIEWS = useReviews();
   const { lang } = useLang();
   const [index, setIndex] = useState(0);
 
@@ -85,7 +86,7 @@ export default function ReviewsCarousel() {
                   ))}
                 </div>
                 <p className="text-[14px] text-sr-text leading-[1.7] flex-1">
-                  {review.text}
+                  {tr(review.text, lang)}
                 </p>
                 <div className="flex items-center gap-3 pt-3 border-t border-sr-border">
                   <div className="w-9 h-9 rounded-full bg-sr-surface/80 flex items-center justify-center text-sr-text font-semibold text-[12px] shrink-0">

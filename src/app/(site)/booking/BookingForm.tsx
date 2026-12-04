@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { SERVICES, PACKAGES } from "@/lib/data";
+import { useServices, usePackages } from "@/lib/CatalogContext";
+import type { ServiceItem, PackageItem } from "@/lib/catalogMap";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -31,10 +32,12 @@ const BRANCHES = ["Silver Rain", "Silver Rain Bali", "Silver Rain Ayol"] as cons
 type Branch = (typeof BRANCHES)[number];
 
 type HoveredItem =
-  | { kind: "service"; item: typeof SERVICES[0] }
-  | { kind: "package"; item: typeof PACKAGES[0] };
+  | { kind: "service"; item: ServiceItem }
+  | { kind: "package"; item: PackageItem };
 
 function ServiceSelect({ value, onChange, lang, branch }: { value: string; onChange: (v: string) => void; lang: string; branch: Branch }) {
+  const SERVICES = useServices();
+  const PACKAGES = usePackages();
   const [open, setOpen] = useState(false);
   const [hovered, setHovered] = useState<HoveredItem | null>(null);
   const ref = useRef<HTMLDivElement>(null);

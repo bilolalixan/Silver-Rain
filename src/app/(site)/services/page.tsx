@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { SERVICES, PACKAGES } from "@/lib/data";
+import { useServices, usePackages } from "@/lib/CatalogContext";
 import { formatPrice } from "@/lib/utils";
 import { useLang } from "@/lib/LanguageContext";
 import { TX, tr } from "@/lib/translations";
@@ -13,6 +13,8 @@ const BRANCHES = ["Silver Rain", "Silver Rain Bali", "Silver Rain Ayol"] as cons
 type Branch = (typeof BRANCHES)[number];
 
 export default function ServicesPage() {
+  const SERVICES = useServices();
+  const PACKAGES = usePackages();
   const { lang } = useLang();
   const [activeBranch, setActiveBranch] = useState<Branch>("Silver Rain");
   const [activeCategory, setActiveCategory] = useState<string | null>(null);

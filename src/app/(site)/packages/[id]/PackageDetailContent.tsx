@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
-import { PACKAGES } from "@/lib/data";
+import type { PackageItem } from "@/lib/catalogMap";
 import { formatPrice } from "@/lib/utils";
 import { useLang } from "@/lib/LanguageContext";
 import { TX, tr } from "@/lib/translations";
@@ -13,9 +13,8 @@ function t(obj: Record<string, string> | string, lang: Lang): string {
   return obj[lang] ?? obj["ru"];
 }
 
-export default function PackageDetailContent({ pkg }: { pkg: (typeof PACKAGES)[number] }) {
+export default function PackageDetailContent({ pkg, others }: { pkg: PackageItem; others: PackageItem[] }) {
   const { lang } = useLang();
-  const others = PACKAGES.filter((p) => p.id !== pkg.id);
 
   return (
     <div className="pt-[68px] bg-sr-bg min-h-screen">
@@ -74,9 +73,11 @@ export default function PackageDetailContent({ pkg }: { pkg: (typeof PACKAGES)[n
                 <div key={i} className="flex items-center justify-between border border-sr-border rounded-[8px] px-6 py-5">
                   <div>
                     <p className="text-[14px] font-medium text-sr-text">{t(opt.label as Record<string, string>, lang)}</p>
-                    <p className="text-[12px] text-sr-text/40 mt-0.5">
-                      {tr(TX.pkgExtraGuest, lang)}: +{formatPrice(opt.extra)}
-                    </p>
+                    {opt.extra > 0 && (
+                      <p className="text-[12px] text-sr-text/40 mt-0.5">
+                        {tr(TX.pkgExtraGuest, lang)}: +{formatPrice(opt.extra)}
+                      </p>
+                    )}
                   </div>
                   <p className="text-[17px] font-semibold text-sr-text shrink-0 ml-4">{formatPrice(opt.price)}</p>
                 </div>

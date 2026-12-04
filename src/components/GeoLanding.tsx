@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Check, Plane, Plus } from "lucide-react";
-import { SERVICES, PACKAGES } from "@/lib/data";
+import { useServices, usePackages } from "@/lib/CatalogContext";
 import { formatPrice } from "@/lib/utils";
 import CurrencyConverter from "@/components/CurrencyConverter";
 import { FadeUp, StaggerContainer, StaggerItem, TextReveal, ImageReveal } from "@/components/motion";
@@ -22,9 +22,11 @@ interface GeoLandingProps {
 
 
 export default function GeoLanding({ country, title, subtitle, description, heroImage, benefits, faq }: GeoLandingProps) {
+  const SERVICES = useServices();
+  const PACKAGES = usePackages();
   const TOP = SERVICES.slice(0, 6);
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
-  const FEATURED = PACKAGES.find((p) => p.id === "prestige")!;
+  const FEATURED = PACKAGES.find((p) => p.id === "prestige") ?? PACKAGES.find((p) => p.popular) ?? PACKAGES[0];
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   return (

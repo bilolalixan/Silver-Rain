@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PACKAGES } from "@/lib/data";
+import { getPackages } from "@/lib/catalog";
 import { formatPrice } from "@/lib/utils";
 import PackageDetailContent from "./PackageDetailContent";
 import { type UrlLocale } from "@/lib/locale";
 import { getLocale } from "@/lib/getLocale";
 import { buildAlternates } from "@/lib/seo";
+
+export const revalidate = 30;
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -27,7 +30,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const pkg = PACKAGES.find((p) => p.id === id);
+  const pkg = (await getPackages()).find((p) => p.id === id);
   if (!pkg) return {};
 
   const locale = await getLocale();
@@ -49,7 +52,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PackageDetailPage({ params }: Props) {
   const { id } = await params;
-  const pkg = PACKAGES.find((p) => p.id === id);
+  const packages = await getPackages();
+  const pkg = packages.find((p) => p.id === id);
   if (!pkg) notFound();
 
   const schema = {
@@ -70,7 +74,7 @@ export default async function PackageDetailPage({ params }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
-      <PackageDetailContent pkg={pkg} />
+      <PackageDetailContent pkg={pkg} others={packages.filter((p) => p.id !== pkg.id)} />
     </>
   );
 }

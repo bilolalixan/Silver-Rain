@@ -1,12 +1,16 @@
 "use client";
 
 import { Star } from "lucide-react";
-import { REVIEWS } from "@/lib/data";
+import { useReviews } from "@/lib/CatalogContext";
+import { useLang } from "@/lib/LanguageContext";
+import { tr } from "@/lib/translations";
 
 // Ikki marta takrorlab uzluksiz scroll ta'minlaymiz
-const ITEMS = [...REVIEWS, ...REVIEWS];
 
 export default function ReviewsTicker() {
+  const REVIEWS = useReviews();
+  const { lang } = useLang();
+  const ITEMS = [...REVIEWS, ...REVIEWS];
   return (
     <div className="overflow-hidden mt-auto" style={{ maxHeight: "160px", maskImage: "linear-gradient(to bottom, transparent, black 10%, black 90%, transparent)", WebkitMaskImage: "linear-gradient(to bottom, transparent, black 10%, black 90%, transparent)" }}>
       <div
@@ -22,7 +26,7 @@ export default function ReviewsTicker() {
                 <Star key={j} size={9} className="fill-white/60 text-white/60" />
               ))}
             </div>
-            <p className="text-[12px] text-white/70 leading-[1.5] line-clamp-2">{r.text}</p>
+            <p className="text-[12px] text-white/70 leading-[1.5] line-clamp-2">{tr(r.text, lang)}</p>
             <p className="text-[11px] text-white/40 mt-1.5 font-medium">{r.name}</p>
           </div>
         ))}

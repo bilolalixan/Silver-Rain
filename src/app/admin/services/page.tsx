@@ -9,11 +9,48 @@ import {
 } from "../_ui/kit";
 import { CardGrid, ItemCard } from "../_ui/ItemCard";
 import { useCrud } from "../_ui/useCrud";
+import { PriceOptionsEditor, TrListEditor } from "../_ui/ListEditors";
+import { mapService, type ServiceRow } from "@/lib/catalogMap";
+
+const BRANCH_OPTIONS = [
+  { value: "", label: "Silver Rain va Silver Rain Bali" },
+  { value: "Silver Rain", label: "Faqat Silver Rain" },
+  { value: "Silver Rain Bali", label: "Faqat Silver Rain Bali" },
+  { value: "Silver Rain Ayol", label: "Faqat Silver Rain Ayol" },
+];
+
+/**
+ * Older rows only hold the basic fields; the site fills the rest from the
+ * built-in texts. Show those same texts in the form so saving keeps them.
+ */
+function withSiteDefaults(row: Partial<Service>): Partial<Service> {
+  if (!row.slug) return row;
+  const eff = mapService(row as unknown as ServiceRow);
+  const pick = (cur: string | null | undefined, v: string) => (cur && cur.trim() ? cur : v);
+  const hasLong = eff.longDescription !== eff.description;
+  return {
+    ...row,
+    category_uz: pick(row.category_uz, eff.category.uz),
+    category_en: pick(row.category_en, eff.category.en),
+    duration_uz: pick(row.duration_uz, eff.duration.uz),
+    duration_en: pick(row.duration_en, eff.duration.en),
+    long_description_ru: pick(row.long_description_ru, hasLong ? eff.longDescription.ru : ""),
+    long_description_uz: pick(row.long_description_uz, hasLong ? eff.longDescription.uz : ""),
+    long_description_en: pick(row.long_description_en, hasLong ? eff.longDescription.en : ""),
+    benefits: row.benefits?.length ? row.benefits : eff.benefits,
+    areas: row.areas?.length ? row.areas : eff.areas,
+    pricing: row.pricing?.length ? row.pricing : eff.pricing,
+    branch: row.branch ?? eff.branch ?? "",
+  };
+}
 
 const EMPTY: Partial<Service> = {
   slug: "", name_ru: "", name_en: "", name_uz: "",
   description_ru: "", description_en: "", description_uz: "",
-  price: 0, duration: "60 / 90 min", category_ru: "",
+  price: 0, duration: "60 / 90 мин", duration_uz: "60 / 90 daq", duration_en: "60 / 90 min",
+  category_ru: "", category_uz: "", category_en: "",
+  long_description_ru: "", long_description_uz: "", long_description_en: "",
+  benefits: [], areas: [], pricing: [], branch: "",
   image: "", active: true, order_index: 0,
 };
 
@@ -80,7 +117,7 @@ export default function ServicesPage() {
                 </>}
                 active={s.active}
                 onToggle={() => crud.toggleActive(s)}
-                onEdit={() => setEditing(s)}
+                onEdit={() => setEditing(withSiteDefaults(s))}
                 onDelete={() => crud.remove(s.id, `«${s.name_ru}» xizmati`)}
                 onMove={reorder ? (d) => crud.move(s.id, d) : undefined}
                 isFirst={i === 0}
@@ -109,11 +146,29 @@ export default function ServicesPage() {
               onChange={(l, v) => set({ [`name_${l}`]: v } as Partial<Service>)}
             />
             <LangField
-              label="Tavsif"
+              label="Qisqa tavsif"
+              hint="Kartochkalarda va ro'yxatlarda ko'rinadi"
               multiline
               values={{ ru: editing.description_ru, uz: editing.description_uz, en: editing.description_en }}
               onChange={(l, v) => set({ [`description_${l}`]: v } as Partial<Service>)}
             />
+            <LangField
+              label="To'liq tavsif"
+              hint="Xizmat sahifasidagi «Xizmat haqida» bo'limi"
+              multiline
+              rows={6}
+              values={{ ru: editing.long_description_ru, uz: editing.long_description_uz, en: editing.long_description_en }}
+              onChange={(l, v) => set({ [`long_description_${l}`]: v } as Partial<Service>)}
+            />
+            <Field label="Filial">
+              <select
+                className="h-11 w-full rounded-xl border border-black/[0.08] bg-white px-3 text-sm"
+                value={editing.branch ?? ""}
+                onChange={(e) => set({ branch: e.target.value })}
+              >
+                {BRANCH_OPTIONS.map((b) => <option key={b.value} value={b.value}>{b.label}</option>)}
+              </select>
+            </Field>
           </FormSection>
 
           <FormSection title="Narx va davomiylik">
@@ -121,10 +176,7 @@ export default function ServicesPage() {
               <Field label="Narx (so'm)">
                 <TextInput type="number" inputMode="numeric" value={editing.price ?? 0} onChange={(e) => set({ price: Number(e.target.value) })} />
               </Field>
-              <Field label="Davomiyligi">
-                <TextInput value={editing.duration ?? ""} placeholder="60 / 90 min" onChange={(e) => set({ duration: e.target.value })} />
-              </Field>
-              <Field label="Kategoriya">
+              <Field label="Kategoriya (RU)" hint="Saytdagi bo'limlar shu nom bo'yicha guruhlanadi">
                 <TextInput value={editing.category_ru ?? ""} list="service-categories" onChange={(e) => set({ category_ru: e.target.value })} />
                 <datalist id="service-categories">{categories.map((c) => <option key={c} value={c} />)}</datalist>
               </Field>
@@ -132,6 +184,28 @@ export default function ServicesPage() {
                 <TextInput value={editing.slug ?? ""} onChange={(e) => set({ slug: e.target.value })} />
               </Field>
             </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Kategoriya (UZ)"><TextInput value={editing.category_uz ?? ""} onChange={(e) => set({ category_uz: e.target.value })} /></Field>
+              <Field label="Kategoriya (EN)"><TextInput value={editing.category_en ?? ""} onChange={(e) => set({ category_en: e.target.value })} /></Field>
+            </div>
+            <LangField
+              label="Davomiyligi"
+              placeholder="60 / 90 мин"
+              values={{ ru: editing.duration, uz: editing.duration_uz, en: editing.duration_en }}
+              onChange={(l, v) => set(l === "ru" ? { duration: v } : ({ [`duration_${l}`]: v } as Partial<Service>))}
+            />
+          </FormSection>
+
+          <FormSection title="Narx variantlari" description="Masalan: 60 daqiqa — 750 000, 90 daqiqa — 1 000 000. Bo'sh qolsa, faqat asosiy narx ko'rsatiladi.">
+            <PriceOptionsEditor items={editing.pricing ?? []} onChange={(pricing) => set({ pricing: pricing as Service["pricing"] })} />
+          </FormSection>
+
+          <FormSection title="Foydalari" description="Xizmat sahifasidagi ✓ ro'yxat">
+            <TrListEditor label="Foyda" items={editing.benefits ?? []} onChange={(benefits) => set({ benefits })} addLabel="Foyda qo'shish" />
+          </FormSection>
+
+          <FormSection title="Zonalar" description="Masalan: butun tana, yelka, oyoqlar">
+            <TrListEditor label="Zona" items={editing.areas ?? []} onChange={(areas) => set({ areas })} addLabel="Zona qo'shish" />
           </FormSection>
 
           <FormSection title="Rasm">

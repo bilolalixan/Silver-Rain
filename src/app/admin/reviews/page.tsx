@@ -7,17 +7,17 @@ import { adminDb } from "@/lib/adminDb";
 import { cn } from "@/lib/utils";
 import {
   Avatar, Button, CardGridSkeleton, Drawer, EmptyState, Field, FormSection, PageHeader, Panel, Pill,
-  SearchBox, TextArea, TextInput, matches, useFeedback,
+  LangField, SearchBox, TextInput, matches, useFeedback,
 } from "../_ui/kit";
 import { CardGrid, ItemCard } from "../_ui/ItemCard";
 import { useCrud } from "../_ui/useCrud";
 
 type Review = {
-  id: string; name: string; city: string; rating: number; text_ru: string;
+  id: string; name: string; city: string; rating: number; text_ru: string; text_uz: string; text_en: string; order_index: number;
   service: string; avatar: string; active: boolean; created_at: string;
 };
 
-const EMPTY: Partial<Review> = { name: "", city: "", rating: 5, text_ru: "", service: "", avatar: "", active: true };
+const EMPTY: Partial<Review> = { name: "", city: "", rating: 5, text_ru: "", text_uz: "", text_en: "", service: "", avatar: "", active: true };
 
 function Stars({ value, onChange }: { value: number; onChange?: (v: number) => void }) {
   return (
@@ -39,7 +39,7 @@ function Stars({ value, onChange }: { value: number; onChange?: (v: number) => v
 }
 
 export default function ReviewsPage() {
-  const crud = useCrud<Review>("reviews", { column: "created_at", ascending: false });
+  const crud = useCrud<Review>("reviews", { column: "order_index" });
   const { toast } = useFeedback();
   const [editing, setEditing] = useState<Partial<Review> | null>(null);
   const [query, setQuery] = useState("");
@@ -49,8 +49,8 @@ export default function ReviewsPage() {
 
   async function seedReviews() {
     setSeeding(true);
-    const rows = REVIEWS.map((r) => ({
-      name: r.name, city: r.city, rating: r.rating, text_ru: r.text, service: r.service, avatar: r.avatar, active: true,
+    const rows = REVIEWS.map((r, i) => ({
+      name: r.name, city: r.city, rating: r.rating, text_ru: r.text, service: r.service, avatar: r.avatar, active: true, order_index: i,
     }));
     const { error } = await adminDb.from("reviews").insert(rows);
     toast(error ? `Yuklanmadi: ${error.message}` : "Sharhlar yuklandi", error ? "error" : "ok");
@@ -72,7 +72,7 @@ export default function ReviewsPage() {
         subtitle="Saytda ko'rsatiladigan mijozlar sharhlari."
         actions={<>
           <SearchBox value={query} onChange={setQuery} placeholder="Ism, shahar yoki matn" className="w-full sm:w-72" />
-          <Button icon={<Plus className="h-4 w-4" />} onClick={() => setEditing({ ...EMPTY })}>Yangi sharh</Button>
+          <Button icon={<Plus className="h-4 w-4" />} onClick={() => setEditing({ ...EMPTY, order_index: crud.items.length })}>Yangi sharh</Button>
         </>}
       />
 
@@ -84,7 +84,9 @@ export default function ReviewsPage() {
         </Panel>
       ) : (
         <CardGrid>
-          {visible.map((r) => (
+          {visible.map((r) => {
+            const i = crud.items.indexOf(r);
+            return (
             <ItemCard
               key={r.id}
               media={
@@ -103,8 +105,12 @@ export default function ReviewsPage() {
               onToggle={() => crud.toggleActive(r)}
               onEdit={() => setEditing(r)}
               onDelete={() => crud.remove(r.id, `${r.name} sharhi`)}
+              onMove={!query ? (d) => crud.move(r.id, d) : undefined}
+              isFirst={i === 0}
+              isLast={i === crud.items.length - 1}
             />
-          ))}
+            );
+          })}
         </CardGrid>
       )}
 
@@ -131,8 +137,10 @@ export default function ReviewsPage() {
               </Field>
             </div>
           </FormSection>
-          <FormSection title="Sharh matni (RU)">
-            <TextArea rows={6} value={editing.text_ru ?? ""} onChange={(e) => set({ text_ru: e.target.value })} />
+          <FormSection title="Sharh matni" description="O'zbek va ingliz tarjimasi bo'sh qolsa, rus matni ko'rsatiladi">
+            <LangField label="Matn" multiline rows={6}
+              values={{ ru: editing.text_ru, uz: editing.text_uz, en: editing.text_en }}
+              onChange={(l, v) => set({ [`text_${l}`]: v } as Partial<Review>)} />
           </FormSection>
         </>}
       </Drawer>

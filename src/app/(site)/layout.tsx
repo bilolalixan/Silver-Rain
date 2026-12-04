@@ -2,15 +2,24 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import WhatsAppWidget from "@/components/WhatsAppWidget";
 import CustomCursor from "@/components/CustomCursor";
+import { getCatalog } from "@/lib/catalog";
+import { CatalogProvider } from "@/lib/CatalogContext";
 
-export default function SiteLayout({ children }: { children: React.ReactNode }) {
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+  const { services, packages, reviews } = await getCatalog();
+  // Lists and cards only need the short fields; the service detail page gets
+  // the long description, benefits and areas from its own server loader.
+  const lite = services.map((s) => ({ ...s, longDescription: s.description, benefits: [], areas: [] }));
+
   return (
-    <div className="sr-cursor-zone flex flex-col flex-1">
-      <CustomCursor />
-      <Header />
-      <main className="flex-1">{children}</main>
-      <Footer />
-      <WhatsAppWidget />
-    </div>
+    <CatalogProvider value={{ services: lite, packages, reviews }}>
+      <div className="sr-cursor-zone flex flex-col flex-1">
+        <CustomCursor />
+        <Header />
+        <main className="flex-1">{children}</main>
+        <Footer />
+        <WhatsAppWidget />
+      </div>
+    </CatalogProvider>
   );
 }

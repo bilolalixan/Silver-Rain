@@ -3,19 +3,21 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronRight } from "lucide-react";
-import { SERVICES, PACKAGES } from "@/lib/data";
+import { useServices, usePackages } from "@/lib/CatalogContext";
 import { formatPrice } from "@/lib/utils";
 import { useLang } from "@/lib/LanguageContext";
 import { TX, tr } from "@/lib/translations";
 
 export default function ServicesCarousel() {
+  const SERVICES = useServices();
+  const PACKAGES = usePackages();
   const { lang } = useLang();
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
 
   // only main branch (Silver Rain) services on home page
   const mainServices = useMemo(() =>
-    SERVICES.filter((s) => !("branch" in s) || !s.branch || s.branch === "Silver Rain"),
+    SERVICES.filter((s) => !s.branch || s.branch === "Silver Rain"),
   []);
 
   // use ru as stable key so filter survives language change

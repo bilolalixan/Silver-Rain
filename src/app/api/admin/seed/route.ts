@@ -15,6 +15,9 @@ const GALLERY_DEFAULTS = [
   { src: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=800&q=85",  alt: "СПА кабинет",        branch: "Silver Rain Ayol" },
 ];
 
+// Fills the database from the built-in data in lib/data.ts. It only ADDS what
+// is missing: existing rows are never overwritten or deleted, so edits made in
+// the admin panel are safe.
 export async function POST(req: NextRequest) {
   // Verify admin PIN
   if (!verifySessionToken(req.cookies.get(ADMIN_COOKIE)?.value)) {
@@ -36,6 +39,7 @@ export async function POST(req: NextRequest) {
     price: s.price,
     duration: s.duration.ru,
     category_ru: s.category.ru,
+    branch: (s as { branch?: string }).branch ?? "",
     image: s.image,
     active: true,
     order_index: i,
@@ -43,7 +47,7 @@ export async function POST(req: NextRequest) {
 
   const { error: svcErr, count: svcCount } = await supabase
     .from("services")
-    .upsert(serviceRows, { onConflict: "slug", ignoreDuplicates: false })
+    .upsert(serviceRows, { onConflict: "slug", ignoreDuplicates: true })
     .select();
   results.services = svcErr ? `Error: ${svcErr.message}` : `${serviceRows.length} ta xizmat qo'shildi`;
 
@@ -67,7 +71,7 @@ export async function POST(req: NextRequest) {
 
   const { error: blogErr } = await supabase
     .from("blog_posts")
-    .upsert(blogRows, { onConflict: "slug", ignoreDuplicates: false });
+    .upsert(blogRows, { onConflict: "slug", ignoreDuplicates: true });
   results.blog = blogErr ? `Error: ${blogErr.message}` : `${blogRows.length} ta post qo'shildi`;
 
   // Seed packages
@@ -82,17 +86,21 @@ export async function POST(req: NextRequest) {
     price: p.price,
     duration: p.duration?.ru ?? "",
     image: "",
-    badge: p.popular ? "TOP" : "",
+    badge: "",
+    subtitle: p.subtitle,
+    branch: p.branch,
+    popular: p.popular,
+    order_index: PACKAGES.indexOf(p),
     active: true,
   }));
 
   const { error: pkgErr } = await supabase
     .from("packages")
-    .upsert(packageRows, { onConflict: "id", ignoreDuplicates: false });
+    .upsert(packageRows, { onConflict: "id", ignoreDuplicates: true });
   results.packages = pkgErr ? `Error: ${pkgErr.message}` : `${packageRows.length} ta paket qo'shildi`;
 
   // Seed team members — delete existing first to avoid duplicates
-  await supabase.from("team_members").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+  const { count: teamExisting } = await supabase.from("team_members").select("id", { count: "exact", head: true });
   const teamRows = TEAM.map((m, i) => ({
     name: m.name,
     role_ru: m.role.ru,
@@ -102,11 +110,13 @@ export async function POST(req: NextRequest) {
     order_index: i,
     active: true,
   }));
-  const { error: teamErr } = await supabase.from("team_members").insert(teamRows);
+  const { error: teamErr } = (teamExisting ?? 0) > 0
+    ? { error: null }
+    : await supabase.from("team_members").insert(teamRows);
   results.team = teamErr ? `Error: ${teamErr.message}` : `${teamRows.length} ta xodim qo'shildi`;
 
   // Seed reviews — delete existing first to avoid duplicates
-  await supabase.from("reviews").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+  const { count: reviewsExisting } = await supabase.from("reviews").select("id", { count: "exact", head: true });
   const reviewRows = REVIEWS.map((r) => ({
     name: r.name,
     city: r.city,
@@ -116,11 +126,13 @@ export async function POST(req: NextRequest) {
     avatar: r.avatar,
     active: true,
   }));
-  const { error: reviewErr } = await supabase.from("reviews").insert(reviewRows);
+  const { error: reviewErr } = (reviewsExisting ?? 0) > 0
+    ? { error: null }
+    : await supabase.from("reviews").insert(reviewRows);
   results.reviews = reviewErr ? `Error: ${reviewErr.message}` : `${reviewRows.length} ta sharh qo'shildi`;
 
   // Seed hero slides — delete existing first
-  await supabase.from("hero_slides").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+  const { count: heroExisting } = await supabase.from("hero_slides").select("id", { count: "exact", head: true });
   const heroRows = [
     {
       image: "https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=1800&q=90",
@@ -159,11 +171,13 @@ export async function POST(req: NextRequest) {
       active: true,
     },
   ];
-  const { error: heroErr } = await supabase.from("hero_slides").insert(heroRows);
+  const { error: heroErr } = (heroExisting ?? 0) > 0
+    ? { error: null }
+    : await supabase.from("hero_slides").insert(heroRows);
   results.hero = heroErr ? `Error: ${heroErr.message}` : `${heroRows.length} ta slayd qo'shildi`;
 
   // Seed gallery photos — delete existing first to avoid duplicates
-  await supabase.from("gallery_photos").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+  const { count: galleryExisting } = await supabase.from("gallery_photos").select("id", { count: "exact", head: true });
   const galleryRows = GALLERY_DEFAULTS.map((p, i) => ({
     image: p.src,
     alt_ru: p.alt,
@@ -171,11 +185,13 @@ export async function POST(req: NextRequest) {
     order_index: i,
     active: true,
   }));
-  const { error: galleryErr } = await supabase.from("gallery_photos").insert(galleryRows);
+  const { error: galleryErr } = (galleryExisting ?? 0) > 0
+    ? { error: null }
+    : await supabase.from("gallery_photos").insert(galleryRows);
   results.gallery = galleryErr ? `Error: ${galleryErr.message}` : `${galleryRows.length} ta rasm qo'shildi`;
 
   // Seed branches — delete existing first to avoid duplicates
-  await supabase.from("branches").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+  const { count: branchesExisting } = await supabase.from("branches").select("id", { count: "exact", head: true });
   const branchRows = BRANCHES.map((b, i) => ({
     slug: b.id,
     name: b.name,
@@ -191,7 +207,9 @@ export async function POST(req: NextRequest) {
     order_index: i,
     active: true,
   }));
-  const { error: branchErr } = await supabase.from("branches").insert(branchRows);
+  const { error: branchErr } = (branchesExisting ?? 0) > 0
+    ? { error: null }
+    : await supabase.from("branches").insert(branchRows);
   results.branches = branchErr ? `Error: ${branchErr.message}` : `${branchRows.length} ta filial qo'shildi`;
 
   return NextResponse.json({ success: true, results });

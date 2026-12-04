@@ -3,7 +3,7 @@
 import { FadeUp, StaggerContainer, StaggerItem, ScaleIn } from "@/components/motion";
 import Link from "next/link";
 import { Check, ArrowRight } from "lucide-react";
-import { PACKAGES } from "@/lib/data";
+import { usePackages } from "@/lib/CatalogContext";
 import { formatPrice } from "@/lib/utils";
 import { useLang } from "@/lib/LanguageContext";
 import { TX, tr } from "@/lib/translations";
@@ -19,6 +19,7 @@ const BRANCH_LABELS: Record<Branch, string> = {
 };
 
 export default function PackagesPage() {
+  const PACKAGES = usePackages();
   const { lang } = useLang();
   const [activeBranch, setActiveBranch] = useState<Branch>("Silver Rain");
 

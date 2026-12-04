@@ -2,7 +2,8 @@
 
 import { useState, useRef, useEffect } from "react";
 import { ArrowLeftRight, ChevronDown } from "lucide-react";
-import { PACKAGES, SERVICES } from "@/lib/data";
+import { useServices, usePackages } from "@/lib/CatalogContext";
+import type { ServiceItem } from "@/lib/catalogMap";
 
 const CURRENCIES = [
   { code: "UZS", label: "Сум",    symbol: "сум", flag: "🇺🇿", rate: 1 },
@@ -67,6 +68,8 @@ function fmt(value: number, symbol: string, code: string) {
 }
 
 export default function CurrencyConverter() {
+  const SERVICES = useServices();
+  const PACKAGES = usePackages();
   const [amountRaw, setAmountRaw] = useState("650000");
   const [fromCode, setFromCode] = useState("UZS");
   const [toCode, setToCode] = useState("KZT");
@@ -126,7 +129,7 @@ export default function CurrencyConverter() {
             </button>
 
             {svcOpen && (() => {
-              const grouped = SERVICES.reduce<Record<string, typeof SERVICES>>((acc, svc) => {
+              const grouped = SERVICES.reduce<Record<string, ServiceItem[]>>((acc, svc) => {
                 const cat = svc.category.ru;
                 if (!acc[cat]) acc[cat] = [];
                 acc[cat].push(svc);

@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, Clock } from "lucide-react";
-import { SERVICES, BLOG_POSTS } from "@/lib/data";
+import { BLOG_POSTS } from "@/lib/data";
+import type { ServiceItem } from "@/lib/catalogMap";
 import { formatPrice } from "@/lib/utils";
 import { useLang } from "@/lib/LanguageContext";
 import { TX, tr } from "@/lib/translations";
 
-type Service = (typeof SERVICES)[number];
+type Service = ServiceItem;
 
 type Props = {
   service: Service;
@@ -136,7 +137,7 @@ export default function ServiceDetailContent({ service, related, blogPosts }: Pr
             {tr(TX.sdAbout, lang)}
           </p>
           <p className="text-[15px] text-sr-text leading-[1.85]">
-            {tr((service as any).longDescription ?? service.description, lang)}
+            {tr(service.longDescription, lang)}
           </p>
         </div>
       </section>

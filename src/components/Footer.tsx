@@ -4,7 +4,8 @@ import Link from "next/link";
 import { Phone, Mail, MapPin, Clock, ArrowRight, Award } from "lucide-react";
 import { useLang } from "@/lib/LanguageContext";
 import { TX, tr } from "@/lib/translations";
-import { SERVICES, BRANCHES } from "@/lib/data";
+import { BRANCHES } from "@/lib/data";
+import { useServices } from "@/lib/CatalogContext";
 
 const SEO_LINKS = [
   { key: "footerSeoSpaTashkent", href: "/services" },
@@ -17,6 +18,7 @@ const SEO_LINKS = [
 ] as const;
 
 export default function Footer() {
+  const SERVICES = useServices();
   const { lang } = useLang();
 
   return (

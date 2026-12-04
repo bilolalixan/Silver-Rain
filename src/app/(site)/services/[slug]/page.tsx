@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SERVICES, BLOG_POSTS } from "@/lib/data";
+import { getServices } from "@/lib/catalog";
 import ServiceDetailContent from "./ServiceDetailContent";
 import { type UrlLocale } from "@/lib/locale";
 import { getLocale } from "@/lib/getLocale";
 import { buildAlternates } from "@/lib/seo";
+
+export const revalidate = 30;
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -20,7 +23,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const service = SERVICES.find((s) => s.slug === slug);
+  const service = (await getServices()).find((s) => s.slug === slug);
   if (!service) return {};
   const locale = await getLocale();
   const { canonical, languages } = buildAlternates(`/services/${slug}`, locale);
@@ -34,10 +37,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ServicePage({ params }: Props) {
   const { slug } = await params;
-  const service = SERVICES.find((s) => s.slug === slug);
+  const services = await getServices();
+  const service = services.find((s) => s.slug === slug);
   if (!service) notFound();
 
-  const related = SERVICES.filter((s) => s.slug !== slug).slice(0, 3);
+  const related = services
+    .filter((s) => s.slug !== slug && (s.branch || "") === (service.branch || ""))
+    .slice(0, 3);
 
   const blogPosts = BLOG_POSTS.filter((p) => p.category.ru === service.category.ru).slice(0, 3).length > 0
     ? BLOG_POSTS.filter((p) => p.category.ru === service.category.ru).slice(0, 3)
@@ -47,7 +53,7 @@ export default async function ServicePage({ params }: Props) {
     "@context": "https://schema.org",
     "@type": "Service",
     name: service.title.ru,
-    description: (service.longDescription as any)?.ru ?? service.description.ru,
+    description: service.longDescription.ru || service.description.ru,
     provider: {
       "@type": "DaySpa",
       name: "Silver Rain Health Center",
