@@ -65,70 +65,69 @@ export default function PackagesPage() {
       {/* Packages grid */}
       <section className="py-16 md:py-24">
         <div className="max-w-[1400px] mx-auto px-6 md:px-10">
-          <StaggerContainer className="grid grid-cols-1 lg:grid-cols-3 gap-4 max-w-5xl mx-auto">
-            {filtered.map((pkg) => (
+          <StaggerContainer className="max-w-[1200px] mx-auto border-t border-sr-border">
+            {filtered.map((pkg, i) => (
               <StaggerItem key={pkg.id}>
-              <div
-                className={`relative rounded-[8px] overflow-hidden flex flex-col transition-all duration-300 ${
-                  pkg.popular
-                    ? "bg-sr-primary shadow-[0_16px_48px_rgba(0,0,0,0.22)]"
-                    : "bg-sr-surface hover:shadow-[0_8px_32px_rgba(0,0,0,0.10)]"
-                }`}
-              >
-                {pkg.popular && (
-                  <div className="text-center py-2.5 bg-white/8 border-b border-white/10">
-                    <span className="text-[10px] tracking-[0.06em] text-white/55 font-medium">
-                      {tr(TX.pkgPopular, lang)}
-                    </span>
-                  </div>
-                )}
-                <div className="p-7 md:p-8 flex flex-col flex-1">
-                  <div className="mb-6">
-                    <p className={`text-[10px] tracking-[0.06em] mb-2.5 ${pkg.popular ? "text-white/40" : "text-sr-text"}`}>
-                      {pkg.subtitle}
-                    </p>
-                    <h2 className={`text-[28px] font-semibold tracking-[-0.01em] ${pkg.popular ? "text-white" : "text-sr-text"}`}>
+                <article className="group grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 py-10 md:py-14 border-b border-sr-border">
+                  {/* Name */}
+                  <div className="md:col-span-4">
+                    <div className="flex items-center gap-3 mb-5">
+                      <span className="text-[12px] text-sr-text/40 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                      {pkg.popular && (
+                        <span className="text-[11px] px-2.5 py-1 rounded-[8px] bg-sr-primary text-white">
+                          {tr(TX.pkgPopular, lang)}
+                        </span>
+                      )}
+                    </div>
+                    {pkg.subtitle && <p className="text-[12px] text-sr-text/50 mb-2">{pkg.subtitle}</p>}
+                    <h2 className="text-[32px] md:text-[40px] font-semibold text-sr-text tracking-[-0.02em] leading-[1.05]">
                       {pkg.name}
                     </h2>
+                    <Link
+                      href={`/packages/${pkg.id}`}
+                      className="mt-5 inline-flex items-center gap-2 text-[13px] text-sr-text/60 hover:text-sr-text transition-colors"
+                    >
+                      {tr(TX.details, lang)} <ArrowRight size={13} />
+                    </Link>
                   </div>
 
-                  <ul className="space-y-2.5 mb-8 flex-1">
+                  {/* What's included */}
+                  <ul className="md:col-span-4 space-y-3 md:pt-9">
                     {pkg.services.map((s, idx) => (
-                      <li key={idx} className={`flex items-start gap-3 text-[13px] leading-snug ${pkg.popular ? "text-white/65" : "text-sr-text"}`}>
-                        <Check size={13} className={`shrink-0 mt-0.5 ${pkg.popular ? "text-white/35" : "text-sr-text"}`} />
+                      <li key={idx} className="flex items-start gap-3 text-[14px] leading-snug text-sr-text/80">
+                        <Check size={14} className="shrink-0 mt-0.5 text-sr-text/50" />
                         {tr(s, lang)}
                       </li>
                     ))}
                   </ul>
 
-                  <div className={`space-y-4 mb-7 pt-6 border-t ${pkg.popular ? "border-white/10" : "border-sr-primary"}`}>
-                    {pkg.options.map((opt, idx) => (
-                      <div key={idx}>
-                        <p className={`text-[11px] mb-0.5 ${pkg.popular ? "text-white/35" : "text-sr-text"}`}>{tr(opt.label, lang)}</p>
-                        <p className={`text-[24px] font-semibold tracking-[-0.01em] ${pkg.popular ? "text-white" : "text-sr-text"}`}>
-                          {formatPrice(opt.price)}
-                        </p>
-                        {opt.extra > 0 && (
-                          <p className={`text-[11px] mt-0.5 ${pkg.popular ? "text-white/25" : "text-sr-text"}`}>
-                            {tr(pkg.extra, lang).split(":")[0]}: +{formatPrice(opt.extra)}
+                  {/* Prices */}
+                  <div className="md:col-span-4 md:pt-9 flex flex-col">
+                    <div className="divide-y divide-sr-border border-y border-sr-border">
+                      {pkg.options.map((opt, idx) => (
+                        <div key={idx} className="flex items-baseline justify-between gap-4 py-3.5">
+                          <div>
+                            <p className="text-[13px] text-sr-text/70">{tr(opt.label, lang)}</p>
+                            {opt.extra > 0 && (
+                              <p className="text-[11px] text-sr-text/45 mt-0.5">
+                                {tr(TX.pkgExtraGuest, lang)}: +{formatPrice(opt.extra)}
+                              </p>
+                            )}
+                          </div>
+                          <p className="text-[20px] font-semibold text-sr-text tracking-[-0.01em] whitespace-nowrap">
+                            {formatPrice(opt.price)}
                           </p>
-                        )}
-                      </div>
-                    ))}
+                        </div>
+                      ))}
+                    </div>
+                    <Link
+                      href="/booking"
+                      className="mt-6 block w-full text-center py-3.5 text-[13.5px] font-medium rounded-[8px] bg-sr-primary text-white hover:opacity-85 transition-opacity"
+                    >
+                      {tr(TX.pkgChoose, lang)}
+                    </Link>
                   </div>
-
-                  <Link
-                    href="/booking"
-                    className={`block w-full text-center py-3.5 text-[13.5px] font-medium rounded-[8px] transition-colors ${
-                      pkg.popular
-                        ? "bg-sr-surface text-sr-text hover:bg-sr-bg"
-                        : "bg-sr-primary text-white hover:bg-[#333333]"
-                    }`}
-                  >
-                    {tr(TX.pkgChoose, lang)}
-                  </Link>
-                </div>
-              </div>
+                </article>
               </StaggerItem>
             ))}
           </StaggerContainer>
