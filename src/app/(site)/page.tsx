@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { unstable_cache } from "next/cache";
-import NevaHome from "./NevaHome";
+import HomeContent from "./HomeContent";
 import { supabase } from "@/lib/supabase";
 import { getBlogPosts } from "@/lib/blogPosts";
 import { type UrlLocale } from "@/lib/locale";
@@ -57,7 +57,7 @@ const getHomeData = unstable_cache(
 
 export default async function HomePage() {
   const locale = await getLocale();
-  const [{ data }, posts] = await Promise.all([
+  const [{ data, slides }, posts] = await Promise.all([
     getHomeData(),
     getBlogPosts(),
   ]);
@@ -83,7 +83,7 @@ export default async function HomePage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
-      <NevaHome content={content} posts={posts} />
+      <HomeContent content={content} slides={slides ?? []} posts={posts} />
     </>
   );
 }

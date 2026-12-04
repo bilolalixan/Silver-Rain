@@ -260,8 +260,8 @@ export default function HeroSlider({ slides: dbSlides = [] }: { slides?: DbSlide
   }, [SLIDES_ACTIVE.length]);
 
   return (
-    <section className="bg-sr-bg pt-[68px] px-4 md:px-6 pb-6">
-      <div className="relative rounded-[2rem] overflow-hidden min-h-[88svh] md:min-h-[82vh] flex items-center">
+    <section className="bg-sr-bg">
+      <div className="relative overflow-hidden h-[100svh] min-h-[560px] flex items-center">
 
         {/* Slides — horizontal slide transition */}
         <div

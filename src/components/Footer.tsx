@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Phone, Mail, MapPin, Clock, ArrowRight, Award } from "lucide-react";
 import { useLang } from "@/lib/LanguageContext";
 import { TX, tr } from "@/lib/translations";
@@ -19,8 +18,6 @@ const SEO_LINKS = [
 
 export default function Footer() {
   const { lang } = useLang();
-  const pathname = usePathname();
-  if (pathname === "/" || pathname === "/uz" || pathname === "/en") return <HomeFooter />;
 
   return (
     <footer className="bg-sr-bg">
@@ -218,47 +215,6 @@ export default function Footer() {
         </div>
       </div>
 
-    </footer>
-  );
-}
-
-// Minimal dark footer used on the home page (NEVA-style reference).
-function HomeFooter() {
-  const { lang } = useLang();
-  const main = BRANCHES[0];
-  const t = (o: { ru: string; uz: string; en: string }) => (o as Record<string, string>)[lang] ?? o.ru;
-  const head = "text-[12px] text-white/45 mb-3";
-  const item = "block text-[12.5px] text-white/85 leading-[1.7] hover:text-white transition-colors";
-  return (
-    <footer className="bg-[#1A1816] text-white overflow-hidden">
-      <div className="px-4 md:px-[2vw] pt-12 md:pt-14 grid grid-cols-2 md:grid-cols-4 gap-y-10 gap-x-6">
-        <div>
-          <p className={head}>{t({ ru: "Соцсети", uz: "Ijtimoiy tarmoqlar", en: "Social" })}</p>
-          <a href="https://instagram.com/silverrain_uz" target="_blank" rel="noopener noreferrer" className={item}>Instagram</a>
-          <a href="https://t.me/SilverRainuz" target="_blank" rel="noopener noreferrer" className={item}>Telegram</a>
-          <a href={main.whatsapp} target="_blank" rel="noopener noreferrer" className={item}>WhatsApp</a>
-        </div>
-        <div>
-          <p className={head}>{t({ ru: "Контакты", uz: "Kontaktlar", en: "Contact" })}</p>
-          <a href={`tel:${main.phone.replace(/\s/g, "")}`} className={item}>{main.phone}</a>
-          <a href="mailto:info@silverrain.asia" className={item}>info@silverrain.asia</a>
-        </div>
-        <div>
-          <p className={head}>{t({ ru: "Адрес", uz: "Manzil", en: "Address" })}</p>
-          <p className={item}>{tr(main.address, lang)}</p>
-        </div>
-        <div>
-          <p className={head}>{t({ ru: "Каждый день", uz: "Har kuni", en: "Every day" })}</p>
-          <p className={item}>11:00 — 23:00</p>
-          <Link href="/contact" className={item}>{t({ ru: "Все филиалы", uz: "Barcha filiallar", en: "All branches" })}</Link>
-        </div>
-      </div>
-      <p
-        aria-hidden
-        className="mt-20 md:mt-32 px-2 md:px-[1vw] whitespace-nowrap leading-[0.8] font-medium tracking-[-0.04em] text-white/[0.07] text-[22vw] -mb-[4vw] select-none"
-      >
-        Silver Rain
-      </p>
     </footer>
   );
 }
