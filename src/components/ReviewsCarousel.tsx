@@ -104,7 +104,7 @@ export default function ReviewsCarousel() {
           <div className="rounded-[8px] border border-sr-border bg-transparent min-h-[420px] flex flex-col items-center justify-center gap-6 p-8">
             {/* Score */}
             <div className="flex flex-col items-center gap-3">
-              <span className="text-[80px] font-semibold text-sr-text leading-none tracking-[-0.04em]">4.9</span>
+              <span className="text-[80px] font-semibold text-sr-text leading-none tracking-[-0.04em]">5.0</span>
               <div className="flex gap-1.5">
                 {[1,2,3,4,5].map(i => (
                   <Star key={i} size={18} className="fill-sr-primary text-sr-primary" />
@@ -120,8 +120,8 @@ export default function ReviewsCarousel() {
 
             {/* Stats */}
             <div className="flex flex-col items-center gap-1">
-              <span className="text-[32px] font-semibold text-sr-text leading-none tracking-[-0.02em]">500+</span>
-              <p className="text-[12px] text-sr-text/40">отзывов клиентов</p>
+              <span className="text-[32px] font-semibold text-sr-text leading-none tracking-[-0.02em]">20 000+</span>
+              <p className="text-[12px] text-sr-text/40">{tr(TX.reviewsGuests, lang)}</p>
             </div>
           </div>
 

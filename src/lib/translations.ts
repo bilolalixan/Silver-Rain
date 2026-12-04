@@ -316,7 +316,8 @@ export const TX = {
   // ─── REVIEWS SECTION ──────────────────────────────────────────────
   reviewsLabel:    r("Отзывы","Reviews","Sharhlar","Пікірлер","Пикирлер","Yorumlar","Rəylər","Відгуки","评价","Reseñas","Шарҳҳо"),
   reviewsTitle:    r("Что говорят наши клиенты","What our clients say","Mijozlarimiz nima deyishadi","Клиенттеріміз не дейді","Кардарларыбыз эмне дейт","Müşterilerimiz ne diyor","Müştərilərimiz nə deyir","Що кажуть наші клієнти","我们的客户怎么说","Lo que dicen nuestros clientes","Мизоҷони мо чӣ мегӯянд"),
-  reviewsRating:   r("Рейтинг клиентов","Client rating","Mijozlar reytingi","Клиент рейтингі","Кардарлар рейтинги","Müşteri puanı","Müştəri reytinqi","Рейтинг клієнтів","客户评分","Calificación de clientes","Рейтинги мизоҷон"),
+  reviewsRating: r("Рейтинг в Google и Яндекс","Rating on Google and Yandex","Google va Yandex'dagi reyting","Рейтинг в Google и Яндекс","Рейтинг в Google и Яндекс","Rating on Google and Yandex","Rating on Google and Yandex","Рейтинг в Google и Яндекс","Rating on Google and Yandex","Rating on Google and Yandex","Рейтинг в Google и Яндекс"),
+  reviewsGuests: r("довольных гостей","happy guests","mamnun mehmonlar","довольных гостей","довольных гостей","happy guests","happy guests","довольных гостей","happy guests","happy guests","довольных гостей"),
 
   // ─── FAQ SECTION ──────────────────────────────────────────────────
   faqLabel:      r("Вопросы и ответы","FAQ","Savollar va javoblar","Сұрақтар мен жауаптар","Суроолор жана жооптор","Sorular ve Cevaplar","Suallar və Cavablar","Питання та відповіді","问答","Preguntas y respuestas","Саволҳо ва ҷавобҳо"),

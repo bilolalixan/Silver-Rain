@@ -1766,7 +1766,7 @@ export const BRANCHES = [
     hours: r("Ежедневно: 11:00–23:00","Daily: 11:00–23:00","Har kuni: 11:00–23:00"),
     lat: 41.332547,
     lng: 69.283693,
-    telegram: "https://t.me/silverrain_bali",
+    telegram: "https://t.me/silverrainuz",
     photos: [
       "https://images.unsplash.com/photo-1600334129128-685c5582fd35?w=800&q=80",
       "https://images.unsplash.com/photo-1519823551278-64ac92734fb1?w=800&q=80",
@@ -1787,7 +1787,7 @@ export const BRANCHES = [
     hours: r("Ежедневно: 11:00–23:00","Daily: 11:00–23:00","Har kuni: 11:00–23:00"),
     lat: 41.340939,
     lng: 69.359894,
-    telegram: "https://t.me/silverrain_ayol",
+    telegram: "https://t.me/silverrainuz",
     photos: [
       "https://images.unsplash.com/photo-1559599101-f09722fb4948?w=800&q=80",
       "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=800&q=80",
