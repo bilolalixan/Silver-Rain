@@ -290,7 +290,6 @@ export default function HeroSlider({ slides: dbSlides = [] }: { slides?: DbSlide
         </div>
 
         {/* Overlay */}
-        <div className="absolute inset-0 bg-[#2a0a00]/60" style={{ zIndex: 2 }} />
 
         {/* Content — slides with the track */}
         <div
