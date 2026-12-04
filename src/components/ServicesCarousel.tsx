@@ -7,6 +7,7 @@ import { useServices, usePackages } from "@/lib/CatalogContext";
 import { formatPrice } from "@/lib/utils";
 import { useLang } from "@/lib/LanguageContext";
 import { TX, tr } from "@/lib/translations";
+import { serviceSlug } from "@/lib/slugMap";
 
 export default function ServicesCarousel() {
   const SERVICES = useServices();
@@ -95,7 +96,7 @@ export default function ServicesCarousel() {
                     return (
                       <Link
                         key={service.slug}
-                        href={`/services/${service.slug}`}
+                        href={`/services/${serviceSlug(service.slug)}`}
                         className="group block border-t border-sr-border py-4"
                         onMouseEnter={() => setHoveredSlug(service.slug)}
                         onMouseLeave={() => setHoveredSlug(null)}
@@ -220,7 +221,7 @@ export default function ServicesCarousel() {
         {/* Mobile */}
         <div className="sm:hidden">
           {!showPackages && filtered.map((service) => (
-            <Link key={service.slug} href={`/services/${service.slug}`} className="flex items-center justify-between border-t border-sr-border py-4 group">
+            <Link key={service.slug} href={`/services/${serviceSlug(service.slug)}`} className="flex items-center justify-between border-t border-sr-border py-4 group">
               <div>
                 <p className="text-[14px] font-medium text-sr-text">{tr(service.title, lang)}</p>
                 <p className="text-[12px] text-sr-text/40 mt-0.5">{formatPrice(service.price)}</p>

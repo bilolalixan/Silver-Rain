@@ -4,7 +4,7 @@ import { geoMetadata } from "@/lib/geoMetadata";
 import { GEO_BENEFITS, geoFaq } from "@/lib/geoContent";
 
 export const metadata: Metadata = geoMetadata(
-  "Silver Rain для гостей из Туркменистана — СПА №1 в Ташкенте",
+  "Массаж и СПА в Ташкенте для гостей из Туркменистана",
   "Массаж и СПА в Ташкенте для гостей из Ашхабада: балийский, тайский и классический массаж, пилинги, СПА-ритуалы. Рейтинг 5.0, каждый день 11:00–23:00.",
   "for-turkmenistan"
 );

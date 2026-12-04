@@ -144,7 +144,7 @@ export default function GiftCertificates() {
                   </li>
                 ))}
               </ul>
-              <Link href="/blog/spa-as-gift" className="inline-flex items-center gap-2 text-[14px] text-sr-text/60 hover:text-sr-text transition-colors">
+              <Link href="/blog/spa-gift-certificate-ideas" className="inline-flex items-center gap-2 text-[14px] text-sr-text/60 hover:text-sr-text transition-colors">
                 {tr(TX.giftReadMore, lang)} <ArrowRight size={13} />
               </Link>
             </div>

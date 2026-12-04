@@ -7,6 +7,7 @@ import type { BlogPostData } from "@/lib/blogPosts";
 import { useLang } from "@/lib/LanguageContext";
 import { TX, tr } from "@/lib/translations";
 import { FadeUp, TextReveal } from "@/components/motion";
+import { blogSlug } from "@/lib/slugMap";
 
 export default function BlogListContent({ posts }: { posts: BlogPostData[] }) {
   const { lang } = useLang();
@@ -95,7 +96,7 @@ export default function BlogListContent({ posts }: { posts: BlogPostData[] }) {
                   return (
                     <Link
                       key={post.slug}
-                      href={`/blog/${post.slug}`}
+                      href={`/blog/${blogSlug(post.slug)}`}
                       className="group block border-t border-sr-border py-5"
                       onMouseEnter={() => setHoveredSlug(post.slug)}
                       onMouseLeave={() => setHoveredSlug(null)}
@@ -131,7 +132,7 @@ export default function BlogListContent({ posts }: { posts: BlogPostData[] }) {
             {filtered.map((post) => (
               <Link
                 key={post.slug}
-                href={`/blog/${post.slug}`}
+                href={`/blog/${blogSlug(post.slug)}`}
                 className="flex items-start justify-between border-t border-sr-border py-4 gap-3 group"
               >
                 <div>

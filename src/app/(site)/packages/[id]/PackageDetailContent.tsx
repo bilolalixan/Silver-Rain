@@ -6,6 +6,7 @@ import type { PackageItem } from "@/lib/catalogMap";
 import { formatPrice } from "@/lib/utils";
 import { useLang } from "@/lib/LanguageContext";
 import { TX, tr } from "@/lib/translations";
+import { packageSlug } from "@/lib/slugMap";
 
 type Lang = string;
 function t(obj: Record<string, string> | string, lang: Lang): string {
@@ -106,7 +107,7 @@ export default function PackageDetailContent({ pkg, others }: { pkg: PackageItem
             {others.map((p) => (
               <Link
                 key={p.id}
-                href={`/packages/${p.id}`}
+                href={`/packages/${packageSlug(p.id)}`}
                 className="group flex items-center justify-between border border-sr-border rounded-[8px] px-6 py-5 hover:border-sr-text/20 hover:-translate-y-0.5 hover:shadow-sm transition-all duration-200"
               >
                 <div>

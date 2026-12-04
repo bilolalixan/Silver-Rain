@@ -5,22 +5,22 @@ import { buildAlternates } from "@/lib/seo";
 
 const COPY: Record<UrlLocale, { title: string; description: string; ogTitle: string; ogDescription: string }> = {
   ru: {
-    title: "Наши услуги — массаж, уход за телом и лицом в Ташкенте",
-    description: "14 процедур на выбор: балийский массаж, прессотерапия, ритуалы с камнями, швейцарский шоколад и другие. Профессиональный уход в Silver Rain Health Center, Ташкент.",
+    title: "Услуги и цены: массаж и СПА в Ташкенте | Silver Rain",
+    description: "Более 30 процедур с ценами: балийский, тайский и классический массаж от 600 000 сум, пилинги тела, СПА-ритуалы для одного и для пары, женские программы Silver Rain Ayol. 3 филиала в Ташкенте.",
     ogTitle: "Наши услуги — Silver Rain Health Center",
-    ogDescription: "Выберите процедуру, которая подходит именно вам. Массаж, ритуалы, аппаратные процедуры в Ташкенте.",
+    ogDescription: "Массаж, пилинги и СПА-ритуалы в Ташкенте: цены и описание каждой процедуры.",
   },
   uz: {
-    title: "Xizmatlarimiz — Toshkentda massaj, tana va yuz parvarishi",
-    description: "Tanlash uchun 14 protsedura: Bali massaji, pressoterapiya, toshli rituallar, Shveytsariya shokoladi va boshqalar. Silver Rain Health Center'da professional parvarish, Toshkent.",
+    title: "Xizmatlar va narxlar: Toshkentda massaj va SPA | Silver Rain",
+    description: "30 dan ortiq protsedura narxlari bilan: bali, tay va klassik massaj 600 000 so'mdan, tana pilinglari, bir kishi va juftlik uchun SPA-rituallar, Silver Rain Ayol ayollar dasturlari. Toshkentda 3 ta filial.",
     ogTitle: "Xizmatlarimiz — Silver Rain Health Center",
-    ogDescription: "Aynan sizga mos protsedurani tanlang. Toshkentda massaj, rituallar, apparat protseduralari.",
+    ogDescription: "Toshkentda massaj, piling va SPA-rituallar: har bir protsedura narxi va tavsifi.",
   },
   en: {
-    title: "Our Services — massage, body and facial care in Tashkent",
-    description: "14 treatments to choose from: Balinese massage, pressotherapy, stone rituals, Swiss chocolate and more. Professional care at Silver Rain Health Center, Tashkent.",
+    title: "Services & prices: massage and spa in Tashkent | Silver Rain",
+    description: "30+ treatments with prices: Balinese, Thai and classic massage from 600,000 UZS, body peels, spa rituals for one or for couples, and women-only programs at Silver Rain Ayol. 3 branches in Tashkent.",
     ogTitle: "Our Services — Silver Rain Health Center",
-    ogDescription: "Choose the treatment that's right for you. Massage, rituals, and equipment-based procedures in Tashkent.",
+    ogDescription: "Massage, body peels and spa rituals in Tashkent: prices and details for every treatment.",
   },
 };
 

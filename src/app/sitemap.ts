@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
-import { BLOG_POSTS } from "@/lib/data";
+import { getBlogPosts } from "@/lib/blogPosts";
 import { getServices, getPackages } from "@/lib/catalog";
 import { buildAlternates } from "@/lib/seo";
+import { serviceSlug, packageSlug, blogSlug } from "@/lib/slugMap";
 
 const BASE_URL = "https://silverrain.asia";
 // Bump this date only when site-wide structure/content actually changes —
@@ -13,7 +14,7 @@ const SITE_LAST_UPDATED = new Date("2026-07-17");
 const alt = (path: string) => buildAlternates(path, "ru").languages;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [SERVICES, PACKAGES] = await Promise.all([getServices(), getPackages()]);
+  const [SERVICES, PACKAGES, BLOG_POSTS] = await Promise.all([getServices(), getPackages(), getBlogPosts()]);
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: BASE_URL, lastModified: SITE_LAST_UPDATED, changeFrequency: "weekly", priority: 1, alternates: { languages: alt("/") } },
     { url: `${BASE_URL}/services`, lastModified: SITE_LAST_UPDATED, changeFrequency: "weekly", priority: 0.9, alternates: { languages: alt("/services") } },
@@ -34,27 +35,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   const serviceRoutes: MetadataRoute.Sitemap = SERVICES.map((s) => ({
-    url: `${BASE_URL}/services/${s.slug}`,
+    url: `${BASE_URL}/services/${serviceSlug(s.slug)}`,
     lastModified: SITE_LAST_UPDATED,
     changeFrequency: "monthly",
     priority: 0.7,
-    alternates: { languages: alt(`/services/${s.slug}`) },
+    alternates: { languages: alt(`/services/${serviceSlug(s.slug)}`) },
   }));
 
   const blogRoutes: MetadataRoute.Sitemap = BLOG_POSTS.map((p) => ({
-    url: `${BASE_URL}/blog/${p.slug}`,
+    url: `${BASE_URL}/blog/${blogSlug(p.slug)}`,
     lastModified: new Date(p.date),
     changeFrequency: "monthly",
     priority: 0.6,
-    alternates: { languages: alt(`/blog/${p.slug}`) },
+    alternates: { languages: alt(`/blog/${blogSlug(p.slug)}`) },
   }));
 
   const packageRoutes: MetadataRoute.Sitemap = PACKAGES.map((p) => ({
-    url: `${BASE_URL}/packages/${p.id}`,
+    url: `${BASE_URL}/packages/${packageSlug(p.id)}`,
     lastModified: SITE_LAST_UPDATED,
     changeFrequency: "monthly",
     priority: 0.7,
-    alternates: { languages: alt(`/packages/${p.id}`) },
+    alternates: { languages: alt(`/packages/${packageSlug(p.id)}`) },
   }));
 
   return [...staticRoutes, ...serviceRoutes, ...blogRoutes, ...packageRoutes];

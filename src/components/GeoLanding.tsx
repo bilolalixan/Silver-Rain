@@ -8,6 +8,7 @@ import { useServices, usePackages } from "@/lib/CatalogContext";
 import { formatPrice } from "@/lib/utils";
 import CurrencyConverter from "@/components/CurrencyConverter";
 import { FadeUp, StaggerContainer, StaggerItem, TextReveal, ImageReveal } from "@/components/motion";
+import { serviceSlug } from "@/lib/slugMap";
 
 interface GeoLandingProps {
   country: string;
@@ -129,7 +130,7 @@ export default function GeoLanding({ country, title, subtitle, description, hero
                   return (
                     <Link
                       key={s.slug}
-                      href={`/services/${s.slug}`}
+                      href={`/services/${serviceSlug(s.slug)}`}
                       className="group block border-t border-sr-border py-5"
                       onMouseEnter={() => setHoveredSlug(s.slug)}
                       onMouseLeave={() => setHoveredSlug(null)}
@@ -160,7 +161,7 @@ export default function GeoLanding({ country, title, subtitle, description, hero
           {/* Mobile */}
           <div className="sm:hidden">
             {TOP.map((s) => (
-              <Link key={s.slug} href={`/services/${s.slug}`} className="flex items-center justify-between border-t border-sr-border py-4 group">
+              <Link key={s.slug} href={`/services/${serviceSlug(s.slug)}`} className="flex items-center justify-between border-t border-sr-border py-4 group">
                 <div>
                   <p className="text-[14px] font-medium text-sr-text">{s.title.ru}</p>
                   <p className="text-[12px] text-sr-text/40 mt-0.5">{formatPrice(s.price)}</p>

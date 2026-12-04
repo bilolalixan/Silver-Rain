@@ -14,6 +14,7 @@ import { useLang } from "@/lib/LanguageContext";
 import { TX, tr } from "@/lib/translations";
 import HeroSlider from "@/components/HeroSlider";
 import GiftCertificates from "@/components/GiftCertificates";
+import { blogSlug } from "@/lib/slugMap";
 
 /** "20 000+ гостей" → big "20 000+", small "гостей"; text without a leading number stays whole. */
 function splitStat(text: string): { big: string; small: string } {
@@ -196,7 +197,7 @@ export default function HomeContent({ content = {}, slides = [], posts = BLOG_PO
             {posts.slice(0, 4).map((post, i) => (
               <StaggerItem key={post.slug}>
                 <Link
-                  href={`/blog/${post.slug}`}
+                  href={`/blog/${blogSlug(post.slug)}`}
                   className="group grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-10 py-8 md:py-10 border-b border-sr-border"
                 >
                   <div className="md:col-span-1 flex items-center gap-3 md:block">

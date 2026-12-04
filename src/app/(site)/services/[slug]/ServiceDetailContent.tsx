@@ -7,6 +7,7 @@ import type { ServiceItem } from "@/lib/catalogMap";
 import { formatPrice } from "@/lib/utils";
 import { useLang } from "@/lib/LanguageContext";
 import { TX, tr } from "@/lib/translations";
+import { serviceSlug } from "@/lib/slugMap";
 
 type Service = ServiceItem;
 
@@ -152,7 +153,7 @@ export default function ServiceDetailContent({ service, related, blogPosts }: Pr
             {related.map((s) => (
               <Link
                 key={s.slug}
-                href={`/services/${s.slug}`}
+                href={`/services/${serviceSlug(s.slug)}`}
                 className="group flex items-center justify-between border border-sr-border rounded-[8px] px-6 py-5 hover:border-sr-text/20 hover:-translate-y-0.5 hover:shadow-sm transition-all duration-200"
               >
                 <div>

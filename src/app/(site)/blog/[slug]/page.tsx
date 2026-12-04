@@ -9,25 +9,26 @@ import { formatDate } from "@/lib/utils";
 import { StaggerContainer, StaggerItem } from "@/components/motion";
 import { getLocale } from "@/lib/getLocale";
 import { buildAlternates } from "@/lib/seo";
+import { blogSlug, blogKey } from "@/lib/slugMap";
 
 export const revalidate = 30;
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateStaticParams() {
-  return BLOG_POSTS.map((p) => ({ slug: p.slug }));
+  return BLOG_POSTS.map((p) => ({ slug: blogSlug(p.slug) }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const posts = await getBlogPosts();
-  const post = posts.find((p) => p.slug === slug);
+  const post = posts.find((p) => p.slug === blogKey(slug));
   if (!post) return {};
   const locale = await getLocale();
   const { canonical, languages } = buildAlternates(`/blog/${slug}`, locale);
   return {
-    title: { absolute: `${post.title[locale] || post.title.ru} | Silver Rain Health Center` },
-    description: post.excerpt[locale] || post.excerpt.ru,
+    title: { absolute: `${post.title[locale] || post.title.ru} | Silver Rain` },
+    description: (post.excerpt[locale] || post.excerpt.ru).replace(/\s+/g, " ").trim(),
     openGraph: { images: [{ url: post.image }] },
     alternates: { canonical, languages },
   };
@@ -36,10 +37,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
   const posts = await getBlogPosts();
-  const post = posts.find((p) => p.slug === slug);
+  const post = posts.find((p) => p.slug === blogKey(slug));
   if (!post) notFound();
 
-  const related = posts.filter((p) => p.slug !== slug).slice(0, 2);
+  const related = posts.filter((p) => p.slug !== blogKey(slug)).slice(0, 2);
 
   const schema = {
     "@context": "https://schema.org",
@@ -55,7 +56,7 @@ export default async function BlogPostPage({ params }: Props) {
       name: "Silver Rain Health Center",
       logo: { "@type": "ImageObject", url: "https://silverrain.asia/logo-dark.svg" },
     },
-    mainEntityOfPage: { "@type": "WebPage", "@id": `https://silverrain.asia/blog/${post.slug}` },
+    mainEntityOfPage: { "@type": "WebPage", "@id": `https://silverrain.asia/blog/${slug}` },
   };
 
   return (
@@ -141,7 +142,7 @@ export default async function BlogPostPage({ params }: Props) {
               {related.map((r, i) => (
                 <StaggerItem key={r.slug}>
                   <Link
-                    href={`/blog/${r.slug}`}
+                    href={`/blog/${blogSlug(r.slug)}`}
                     className={`group flex items-center justify-between gap-6 py-4 ${i < related.length - 1 ? "border-b border-sr-border" : ""} hover:opacity-60 transition-opacity`}
                   >
                     <div>

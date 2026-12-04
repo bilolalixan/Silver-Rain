@@ -6,12 +6,13 @@ import { useLang } from "@/lib/LanguageContext";
 import { TX, tr } from "@/lib/translations";
 import { BRANCHES } from "@/lib/data";
 import { useServices } from "@/lib/CatalogContext";
+import { serviceSlug } from "@/lib/slugMap";
 
 const SEO_LINKS = [
   { key: "footerSeoSpaTashkent", href: "/services" },
   { key: "footerSeoMassageTashkent", href: "/services" },
   { key: "footerSeoSpaYunusabad", href: "/contact" },
-  { key: "footerSeoBaliMassage", href: "/services/bali-massage" },
+  { key: "footerSeoBaliMassage", href: "/services/balinese-massage" },
   { key: "footerSeoPackages", href: "/packages" },
   { key: "footerSeoBooking", href: "/booking" },
   { key: "footerSeoGiftCertificate", href: "/#gift-certificate" },
@@ -123,7 +124,7 @@ export default function Footer() {
             <ul className="space-y-3">
               {SERVICES.slice(0, 6).map((s) => (
                 <li key={s.slug}>
-                  <Link href={`/services/${s.slug}`} className="text-[13px] text-sr-text hover:text-sr-text transition-colors">
+                  <Link href={`/services/${serviceSlug(s.slug)}`} className="text-[13px] text-sr-text hover:text-sr-text transition-colors">
                     {tr(s.title, lang)}
                   </Link>
                 </li>

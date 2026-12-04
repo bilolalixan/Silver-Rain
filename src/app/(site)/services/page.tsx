@@ -9,6 +9,7 @@ import { formatPrice } from "@/lib/utils";
 import { useLang } from "@/lib/LanguageContext";
 import { TX, tr } from "@/lib/translations";
 import { FadeUp, TextReveal } from "@/components/motion";
+import { serviceSlug, packageSlug } from "@/lib/slugMap";
 
 const BRANCHES = ["Silver Rain", "Silver Rain Bali", "Silver Rain Ayol"] as const;
 type Branch = (typeof BRANCHES)[number];
@@ -144,7 +145,7 @@ export default function ServicesPage() {
                   return (
                     <Link
                       key={pkg.id}
-                      href={`/packages/${pkg.id}`}
+                      href={`/packages/${packageSlug(pkg.id)}`}
                       className="group block border-t border-sr-border py-5"
                       onMouseEnter={() => setHoveredSlug(pkg.id)}
                       onMouseLeave={() => setHoveredSlug(null)}
@@ -185,7 +186,7 @@ export default function ServicesPage() {
               </div>
               <div className="sm:hidden">
                 {PACKAGES.filter((p) => p.branch === activeBranch).map((pkg) => (
-                  <Link key={pkg.id} href={`/packages/${pkg.id}`} className="flex items-center justify-between border-t border-sr-border py-4 group">
+                  <Link key={pkg.id} href={`/packages/${packageSlug(pkg.id)}`} className="flex items-center justify-between border-t border-sr-border py-4 group">
                     <div>
                       <p className="text-[14px] font-medium text-sr-text">{pkg.name}</p>
                       <p className="text-[12px] text-sr-text/40 mt-0.5">{formatPrice(pkg.price)}</p>
@@ -206,7 +207,7 @@ export default function ServicesPage() {
                   return (
                     <Link
                       key={service.slug}
-                      href={`/services/${service.slug}`}
+                      href={`/services/${serviceSlug(service.slug)}`}
                       className="group block border-t border-sr-border py-5"
                       onMouseEnter={() => setHoveredSlug(service.slug)}
                       onMouseLeave={() => setHoveredSlug(null)}
@@ -240,7 +241,7 @@ export default function ServicesPage() {
           {/* Mobile single col */}
           {!showPackages && <div className="sm:hidden">
             {filtered.map((service) => (
-              <Link key={service.slug} href={`/services/${service.slug}`} className="flex items-center justify-between border-t border-sr-border py-4 group">
+              <Link key={service.slug} href={`/services/${serviceSlug(service.slug)}`} className="flex items-center justify-between border-t border-sr-border py-4 group">
                 <div>
                   <p className="text-[14px] font-medium text-sr-text">{tr(service.title, lang)}</p>
                   <p className="text-[12px] text-sr-text/40 mt-0.5">{formatPrice(service.price)}</p>

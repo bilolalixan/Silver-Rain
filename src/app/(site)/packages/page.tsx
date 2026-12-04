@@ -9,6 +9,7 @@ import { useLang } from "@/lib/LanguageContext";
 import { TX, tr } from "@/lib/translations";
 import { useState } from "react";
 import BranchTabs from "@/components/BranchTabs";
+import { packageSlug } from "@/lib/slugMap";
 
 const BRANCHES = ["Silver Rain", "Silver Rain Bali", "Silver Rain Ayol"] as const;
 type Branch = (typeof BRANCHES)[number];
@@ -62,7 +63,7 @@ export default function PackagesPage() {
                       {pkg.name}
                     </h2>
                     <Link
-                      href={`/packages/${pkg.id}`}
+                      href={`/packages/${packageSlug(pkg.id)}`}
                       className="mt-5 inline-flex items-center gap-2 text-[13px] text-sr-text/60 hover:text-sr-text transition-colors"
                     >
                       {tr(TX.details, lang)} <ArrowRight size={13} />
