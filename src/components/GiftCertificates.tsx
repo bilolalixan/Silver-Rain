@@ -16,6 +16,38 @@ type Tab = (typeof TABS)[number];
 const TAB_LABEL = { "1": TX.giftFor1, "2": TX.giftFor2, "3": TX.giftFor3, amount: TX.giftForAmount };
 const AMOUNTS = [500_000, 1_000_000, 1_500_000, 2_000_000, 3_000_000];
 const MAX_CARDS = 8;
+// Most guests choose the Bali massage at Silver Rain, so it always leads.
+const FEATURED = "bali-massage";
+// Silver Rain first, then Bali; Ayol gets at most two cards.
+const BRANCH_RANK: Record<string, number> = { "Silver Rain": 0, "Silver Rain Bali": 1, "Silver Rain Ayol": 2 };
+const BRANCH_CAP = [4, 2, 2];
+const rankOf = (o: Offer) => BRANCH_RANK[o.branch] ?? 0;
+const isFeatured = (o: Offer) => o.key.startsWith(`s-${FEATURED}`);
+
+/** Pick up to MAX_CARDS offers: featured first, Silver Rain and Bali over Ayol. */
+function pick(offers: Offer[]): Offer[] {
+  const order = [...offers].sort((a, b) =>
+    Number(isFeatured(b)) - Number(isFeatured(a)) || rankOf(a) - rankOf(b) || a.price - b.price);
+  const used = [0, 0, 0];
+  const chosen = new Set<Offer>();
+  // One card per package or service: its cheapest option for this group size.
+  const items = new Set<string>();
+  for (const o of [...order]) {
+    if (items.has(o.item)) order.splice(order.indexOf(o), 1);
+    else items.add(o.item);
+  }
+  for (const o of order) {
+    if (chosen.size >= MAX_CARDS) break;
+    const r = rankOf(o);
+    if (used[r] < BRANCH_CAP[r]) { used[r]++; chosen.add(o); }
+  }
+  // Fill any free slots from Silver Rain and Bali (never more Ayol).
+  for (const o of order) {
+    if (chosen.size >= MAX_CARDS) break;
+    if (!chosen.has(o) && rankOf(o) < 2) chosen.add(o);
+  }
+  return order.filter((o) => chosen.has(o));
+}
 
 type Offer = {
   key: string;
@@ -60,7 +92,16 @@ export default function GiftCertificates() {
           kicker: s.category, option: o.label, price: o.price, guests: guestsOf(o.label.ru)!,
         }));
       } else if (s.price > 0) {
-        list.push({ key: `s-${s.slug}`, item: s.title.ru, name: tr(s.title, lang), branch: s.branch || "Silver Rain", kicker: s.category, option: s.duration, price: s.price, guests: 1 });
+        const base = { item: s.title.ru, name: tr(s.title, lang), branch: s.branch || "Silver Rain", kicker: s.category };
+        list.push({ ...base, key: `s-${s.slug}`, option: s.duration, price: s.price, guests: 1 });
+        // The featured massage is also offered for two: two sessions at the single price each.
+        if (s.slug === FEATURED) {
+          const first = s.pricing[0] ?? { label: s.duration, price: s.price };
+          const two = Object.fromEntries(
+            Object.entries(first.label).map(([l, d]) => [l, `${tr(TX.giftTwoGuests, l as keyof TR)} · ${d}`]),
+          ) as TR;
+          list.push({ ...base, key: `s-${s.slug}-x2`, option: two, price: first.price * 2, guests: 2 });
+        }
       }
     }
     // An Ayol program exists both as a package and as a service: keep one card.
@@ -73,11 +114,7 @@ export default function GiftCertificates() {
     });
   }, [packages, services, lang]);
 
-  const shown = tab === "amount" ? [] : offers
-    .filter((o) => (tab === "3" ? o.guests >= 3 : o.guests === Number(tab)))
-    // packages first (they make the fuller gift), then by price
-    .sort((a, b) => Number(b.key.startsWith("p-")) - Number(a.key.startsWith("p-")) || a.price - b.price)
-    .slice(0, MAX_CARDS);
+  const shown = tab === "amount" ? [] : pick(offers.filter((o) => (tab === "3" ? o.guests >= 3 : o.guests === Number(tab))));
 
   const card = "group flex flex-col rounded-[8px] bg-sr-surface p-6 transition-shadow duration-300 hover:shadow-[0_8px_32px_rgba(0,0,0,0.10)]";
   const give = (

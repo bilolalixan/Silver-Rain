@@ -66,6 +66,7 @@ export const TX = {
   giftFor2:       r("Для пары","For a couple","Juftlik uchun","Жұпқа","Жупка","Çiftler için","Cütlük üçün","Для пари","情侣","Para pareja","Барои ҷуфт"),
   giftFor3:       r("3 и больше","3+ people","3+ kishi","3+ адам","3+ киши","3+ kişi","3+ nəfər","Від 3 людей","3人以上","3+ personas","3+ нафар"),
   giftForAmount:  r("Сумма","Amount","Summa","Сома","Сумма","Tutar","Məbləğ","Сума","金额","Importe","Маблағ"),
+  giftTwoGuests:  r("2 человека","2 people","2 kishi","2 адам","2 киши","2 kişi","2 nəfər","2 людини","2人","2 personas","2 нафар"),
   giftGive:       r("Подарить","Give","Sovg'a qilish","Сыйлау","Белек кылуу","Hediye et","Hədiyyə et","Подарувати","赠送","Regalar","Тӯҳфа кардан"),
   giftAmountCard: r("Сертификат на сумму","Certificate for","Sertifikat summasi","Сертификат сомасы","Сертификаттын суммасы","Tutarlı sertifika","Məbləğli sertifikat","Сертифікат на суму","面值证书","Certificado por","Сертификат ба маблағи"),
   giftAmountDesc: r("Получатель сам выберет процедуру","The recipient chooses the treatment","Oluvchi protsedurani o'zi tanlaydi","Алушы процедураны өзі таңдайды","Алуучу процедураны өзү тандайт","Alıcı işlemi kendisi seçer","Alan şəxs proseduru özü seçir","Отримувач сам обере процедуру","收礼人自选项目","El destinatario elige el tratamiento","Гиранда амалро худаш интихоб мекунад"),
