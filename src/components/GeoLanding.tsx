@@ -32,7 +32,7 @@ export default function GeoLanding({ country, title, subtitle, description, hero
 
       {/* Hero */}
       <div className="max-w-[1400px] mx-auto px-6 md:px-10 pt-6 pb-0">
-        <ImageReveal className="relative overflow-hidden rounded-[2rem] min-h-[70vh] flex items-end bg-[#E6E6E6]">
+        <ImageReveal className="relative overflow-hidden rounded-[8px] min-h-[70vh] flex items-end bg-[#E6E6E6]">
           <Image src={heroImage} alt={title} fill className="object-cover" priority sizes="100vw" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#111111]/75 via-[#111111]/20 to-transparent" />
           <div className="relative z-10 w-full px-8 md:px-14 pb-12 md:pb-16">
@@ -54,7 +54,7 @@ export default function GeoLanding({ country, title, subtitle, description, hero
             <div className="flex flex-col sm:flex-row gap-3">
               <Link
                 href="/booking"
-                className="inline-flex items-center justify-center gap-2 px-7 h-12 bg-sr-surface text-sr-text text-[14px] font-medium rounded-full hover:bg-sr-bg transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-7 h-12 bg-sr-surface text-sr-text text-[14px] font-medium rounded-[8px] hover:bg-sr-bg transition-colors"
               >
                 Записаться онлайн <ArrowRight size={14} />
               </Link>
@@ -62,7 +62,7 @@ export default function GeoLanding({ country, title, subtitle, description, hero
                 href="https://wa.me/998555180077"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-7 h-12 border border-white/25 text-white text-[14px] rounded-full hover:bg-white/10 transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-7 h-12 border border-white/25 text-white text-[14px] rounded-[8px] hover:bg-white/10 transition-colors"
               >
                 WhatsApp консультация
               </a>
@@ -93,7 +93,7 @@ export default function GeoLanding({ country, title, subtitle, description, hero
           <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {benefits.map((b) => (
               <StaggerItem key={b}>
-              <div className="flex items-center gap-4 border border-sr-border rounded-2xl px-5 py-4">
+              <div className="flex items-center gap-4 border border-sr-border rounded-[8px] px-5 py-4">
                 <span className="shrink-0 w-7 h-7 rounded-full bg-sr-primary/8 flex items-center justify-center">
                   <Check size={13} className="text-sr-text" />
                 </span>
@@ -173,7 +173,7 @@ export default function GeoLanding({ country, title, subtitle, description, hero
       {/* Package CTA */}
       <section className="py-16 md:py-20 border-t border-sr-border">
         <div className="max-w-[1400px] mx-auto px-6 md:px-10">
-          <div className="bg-sr-primary rounded-[2rem] px-8 md:px-14 py-12 md:py-16 grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+          <div className="bg-sr-primary rounded-[8px] px-8 md:px-14 py-12 md:py-16 grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
             <div>
               <p className="text-[10.5px] tracking-[0.07em] text-white/35 mb-3">Специальный пакет</p>
               <h2 className="text-[30px] md:text-[40px] font-semibold text-white tracking-[-0.02em] leading-[1.1] mb-3">
@@ -185,7 +185,7 @@ export default function GeoLanding({ country, title, subtitle, description, hero
               </p>
               <Link
                 href="/booking"
-                className="inline-flex items-center gap-2 px-7 h-12 bg-sr-surface text-sr-text text-[14px] font-medium rounded-full hover:bg-sr-bg transition-colors"
+                className="inline-flex items-center gap-2 px-7 h-12 bg-sr-surface text-sr-text text-[14px] font-medium rounded-[8px] hover:bg-sr-bg transition-colors"
               >
                 Забронировать пакет <ArrowRight size={14} />
               </Link>
@@ -227,7 +227,7 @@ export default function GeoLanding({ country, title, subtitle, description, hero
                 return (
                   <div
                     key={item.q}
-                    className={`border border-sr-border rounded-2xl overflow-hidden transition-all duration-300 ${isOpen ? "border-sr-text/15" : ""}`}
+                    className={`border border-sr-border rounded-[8px] overflow-hidden transition-all duration-300 ${isOpen ? "border-sr-text/15" : ""}`}
                   >
                     <button
                       onClick={() => setOpenFaq(isOpen ? null : i)}
@@ -265,7 +265,7 @@ export default function GeoLanding({ country, title, subtitle, description, hero
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
               href="/booking"
-              className="inline-flex items-center gap-2 px-7 h-12 bg-sr-primary text-white text-[14px] font-medium rounded-full hover:bg-[#333333] transition-colors"
+              className="inline-flex items-center gap-2 px-7 h-12 bg-sr-primary text-white text-[14px] font-medium rounded-[8px] hover:bg-[#333333] transition-colors"
             >
               Записаться онлайн <ArrowRight size={14} />
             </Link>
@@ -273,7 +273,7 @@ export default function GeoLanding({ country, title, subtitle, description, hero
               href="https://wa.me/998555180077"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-7 h-12 border border-sr-primary text-sr-text text-[14px] rounded-full hover:bg-sr-primary/5 hover:border-sr-primary transition-all"
+              className="inline-flex items-center gap-2 px-7 h-12 border border-sr-primary text-sr-text text-[14px] rounded-[8px] hover:bg-sr-primary/5 hover:border-sr-primary transition-all"
             >
               Написать в WhatsApp
             </a>

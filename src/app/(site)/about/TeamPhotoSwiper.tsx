@@ -21,7 +21,7 @@ export default function TeamPhotoSwiper() {
         {items.map((src, i) => (
           <div
             key={i}
-            className="relative aspect-[4/5] w-[180px] md:w-[220px] shrink-0 overflow-hidden rounded-2xl bg-[#E6E6E6]"
+            className="relative aspect-[4/5] w-[180px] md:w-[220px] shrink-0 overflow-hidden rounded-[8px] bg-[#E6E6E6]"
             style={{ marginRight: GAP }}
           >
             <Image

@@ -78,7 +78,7 @@ export default function Header() {
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  "px-4 py-2 text-[13.5px] rounded-full transition-all duration-200 tracking-wide",
+                  "px-4 py-2 text-[13.5px] rounded-[8px] transition-all duration-200 tracking-wide",
                   overlay
                     ? active ? "text-white font-medium" : "text-white/70 hover:text-white"
                     : active
@@ -165,7 +165,7 @@ export default function Header() {
               <div className="px-7 py-7">
                 <SheetClose
                   onClick={() => router.push("/booking")}
-                  className="flex items-center justify-center w-full h-12 bg-sr-primary text-white text-[14px] font-medium rounded-full hover:bg-[#333333] transition-colors"
+                  className="flex items-center justify-center w-full h-12 bg-sr-primary text-white text-[14px] font-medium rounded-[8px] hover:bg-[#333333] transition-colors"
                 >
                   {t(T.cta.bookOnline, lang)}
                 </SheetClose>

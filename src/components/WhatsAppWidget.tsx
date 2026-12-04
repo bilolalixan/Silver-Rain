@@ -46,7 +46,7 @@ export default function FloatingWidget() {
 
       {/* Feedback popup */}
       {feedbackOpen && (
-        <div className="w-[310px] bg-sr-bg rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.12)] border border-sr-border overflow-hidden">
+        <div className="w-[310px] bg-sr-bg rounded-[8px] shadow-[0_8px_40px_rgba(0,0,0,0.12)] border border-sr-border overflow-hidden">
           {/* Header */}
           <div className="flex items-center justify-between px-5 pt-5 pb-4">
             <div className="flex items-center gap-2.5">
@@ -82,27 +82,27 @@ export default function FloatingWidget() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder={tr(TX.wdgNamePlaceholder, lang)}
-                  className="w-full rounded-xl border border-sr-border bg-transparent px-3.5 py-2.5 text-[13px] text-sr-text placeholder:text-sr-text/35 outline-none focus:border-sr-text/25 transition-colors"
+                  className="w-full rounded-[8px] border border-sr-border bg-transparent px-3.5 py-2.5 text-[13px] text-sr-text placeholder:text-sr-text/35 outline-none focus:border-sr-text/25 transition-colors"
                 />
                 <input
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder={tr(TX.wdgPhonePlaceholder, lang)}
                   type="tel"
-                  className="w-full rounded-xl border border-sr-border bg-transparent px-3.5 py-2.5 text-[13px] text-sr-text placeholder:text-sr-text/35 outline-none focus:border-sr-text/25 transition-colors"
+                  className="w-full rounded-[8px] border border-sr-border bg-transparent px-3.5 py-2.5 text-[13px] text-sr-text placeholder:text-sr-text/35 outline-none focus:border-sr-text/25 transition-colors"
                 />
                 <textarea
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                   placeholder={tr(TX.wdgPlaceholder, lang)}
                   rows={3}
-                  className="w-full rounded-xl border border-sr-border bg-transparent px-3.5 py-3 text-[13px] text-sr-text placeholder:text-sr-text/35 outline-none focus:border-sr-text/25 resize-none transition-colors"
+                  className="w-full rounded-[8px] border border-sr-border bg-transparent px-3.5 py-3 text-[13px] text-sr-text placeholder:text-sr-text/35 outline-none focus:border-sr-text/25 resize-none transition-colors"
                 />
               </div>
               <button
                 onClick={handleSend}
                 disabled={!canSend}
-                className="mt-3 w-full h-10 bg-sr-primary text-white text-[13px] font-medium rounded-full hover:bg-[#333333] disabled:opacity-30 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
+                className="mt-3 w-full h-10 bg-sr-primary text-white text-[13px] font-medium rounded-[8px] hover:bg-[#333333] disabled:opacity-30 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
               >
                 <Send size={12} /> {sending ? tr(TX.sending, lang) : tr(TX.send, lang)}
               </button>
@@ -115,7 +115,7 @@ export default function FloatingWidget() {
       <button
         onClick={() => setFeedbackOpen((v) => !v)}
         aria-label={tr(TX.wdgFeedbackTitle, lang)}
-        className="group flex items-center gap-2.5 bg-[#111111] text-white pl-4 pr-5 h-11 rounded-full shadow-[0_4px_24px_rgba(0,0,0,0.22)] hover:bg-[#2A2A2A] hover:shadow-[0_6px_32px_rgba(0,0,0,0.30)] hover:-translate-y-0.5 transition-all duration-300"
+        className="group flex items-center gap-2.5 bg-[#111111] text-white pl-4 pr-5 h-11 rounded-[8px] shadow-[0_4px_24px_rgba(0,0,0,0.22)] hover:bg-[#2A2A2A] hover:shadow-[0_6px_32px_rgba(0,0,0,0.30)] hover:-translate-y-0.5 transition-all duration-300"
       >
         <span className="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center shrink-0">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -134,7 +134,7 @@ export default function FloatingWidget() {
         className="group relative w-14 h-14 bg-[#229ED9] rounded-full flex items-center justify-center shadow-[0_4px_20px_rgba(34,158,217,0.4)] hover:scale-105 hover:shadow-[0_6px_28px_rgba(34,158,217,0.5)] transition-all duration-300"
       >
         {/* Tooltip */}
-        <span className="absolute right-[calc(100%+10px)] top-1/2 -translate-y-1/2 bg-[#0A0A0A] text-white text-[12px] px-3 py-1.5 rounded-full whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+        <span className="absolute right-[calc(100%+10px)] top-1/2 -translate-y-1/2 bg-[#0A0A0A] text-white text-[12px] px-3 py-1.5 rounded-[8px] whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
           {tr(TX.wdgTelegram, lang)}
         </span>
         <svg width="26" height="26" viewBox="0 0 24 24" fill="white">

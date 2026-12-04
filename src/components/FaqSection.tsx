@@ -44,7 +44,7 @@ export default function FaqSection({ content = {} }: { content?: ContentMap }) {
             </h2>
 
             {/* Photo fills remaining height */}
-            <div className="relative rounded-2xl overflow-hidden flex-1 min-h-[220px]">
+            <div className="relative rounded-[8px] overflow-hidden flex-1 min-h-[220px]">
               <Image
                 src={c(content, "faq_image", "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=800&q=80", lang)}
                 alt="Silver Rain консультация"
@@ -64,7 +64,7 @@ export default function FaqSection({ content = {} }: { content?: ContentMap }) {
                 </div>
                 <Link
                   href="/contact"
-                  className="shrink-0 inline-flex items-center gap-2 bg-white/20 border border-white/20 text-white text-[13px] rounded-full px-4 py-2 hover:bg-white/30 transition-all whitespace-nowrap"
+                  className="shrink-0 inline-flex items-center gap-2 bg-white/20 border border-white/20 text-white text-[13px] rounded-[8px] px-4 py-2 hover:bg-white/30 transition-all whitespace-nowrap"
                 >
                   <span className="text-white/50 text-[10px]">✦</span>
                   {tr(TX.faqContactBtn, lang)}

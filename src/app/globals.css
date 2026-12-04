@@ -126,8 +126,7 @@
 /* ── Eyebrow label ───────────────────────────────────────── */
 .eyebrow {
   font-size: 11px;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   color: var(--sr-subtle);
   display: block;
 }

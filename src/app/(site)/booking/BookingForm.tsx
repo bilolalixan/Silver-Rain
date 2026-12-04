@@ -66,7 +66,7 @@ function ServiceSelect({ value, onChange, lang, branch }: { value: string; onCha
       <button
         type="button"
         onClick={() => setOpen(v => !v)}
-        className="flex w-full items-center justify-between h-11 rounded-[10px] border border-sr-border bg-transparent px-4 text-[13.5px] text-sr-text transition-colors outline-none hover:border-sr-text/30"
+        className="flex w-full items-center justify-between h-11 rounded-[8px] border border-sr-border bg-transparent px-4 text-[13.5px] text-sr-text transition-colors outline-none hover:border-sr-text/30"
       >
         <span className={selectedLabel ? "text-sr-text" : "text-sr-text/40"}>
           {selectedLabel ?? tr(TX.bkSelectService, lang as any)}
@@ -78,7 +78,7 @@ function ServiceSelect({ value, onChange, lang, branch }: { value: string; onCha
 
       {/* Dropdown */}
       {open && (
-        <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 rounded-xl border border-sr-border bg-sr-bg shadow-[0_8px_24px_rgba(0,0,0,0.10)] overflow-hidden flex">
+        <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 rounded-[8px] border border-sr-border bg-sr-bg shadow-[0_8px_24px_rgba(0,0,0,0.10)] overflow-hidden flex">
           {/* List */}
           <div className="flex-1 overflow-y-auto max-h-[300px] py-1.5">
             {/* Packages section */}
@@ -263,7 +263,7 @@ export default function BookingForm() {
             key={t.key}
             type="button"
             onClick={() => handleTypeChange(t.key)}
-            className={`min-h-11 py-2.5 px-2 rounded-[10px] text-[12.5px] sm:text-[13px] font-medium leading-snug text-center transition-all duration-150 ${
+            className={`min-h-11 py-2.5 px-2 rounded-[8px] text-[12.5px] sm:text-[13px] font-medium leading-snug text-center transition-all duration-150 ${
               requestType === t.key
                 ? "bg-sr-primary text-white"
                 : "border border-sr-border text-sr-text hover:border-sr-primary/50"
@@ -307,7 +307,7 @@ export default function BookingForm() {
               key={b}
               type="button"
               onClick={() => handleBranchChange(b)}
-              className={`px-4 py-1.5 rounded-full text-[12.5px] font-medium transition-all duration-150 ${
+              className={`px-4 py-1.5 rounded-[8px] text-[12.5px] font-medium transition-all duration-150 ${
                 branch === b
                   ? "bg-sr-primary text-white"
                   : "border border-sr-border text-sr-text hover:border-sr-primary/50"
@@ -363,7 +363,7 @@ export default function BookingForm() {
       </div>
 
       {status === "error" && (
-        <p className="text-red-600 text-[13px] bg-red-50 border border-red-100 px-4 py-3 rounded-xl">
+        <p className="text-red-600 text-[13px] bg-red-50 border border-red-100 px-4 py-3 rounded-[8px]">
           {tr(TX.bkError, lang)}
         </p>
       )}

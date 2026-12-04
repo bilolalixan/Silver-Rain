@@ -16,7 +16,7 @@ export default function ReviewsTicker() {
         }}
       >
         {ITEMS.map((r, i) => (
-          <div key={i} className="bg-white/10 rounded-xl px-4 py-3 shrink-0">
+          <div key={i} className="bg-white/10 rounded-[8px] px-4 py-3 shrink-0">
             <div className="flex items-center gap-1 mb-1">
               {Array.from({ length: r.rating }).map((_, j) => (
                 <Star key={j} size={9} className="fill-white/60 text-white/60" />

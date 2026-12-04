@@ -66,7 +66,7 @@ export default async function BlogPostPage({ params }: Props) {
       <div className="max-w-[1400px] mx-auto px-6 md:px-10 py-6">
         <Link
           href="/blog"
-          className="inline-flex items-center gap-2 text-[13px] text-sr-text/55 border border-sr-border bg-transparent px-5 h-9 rounded-full hover:text-sr-text font-normal transition-all duration-200"
+          className="inline-flex items-center gap-2 text-[13px] text-sr-text/55 border border-sr-border bg-transparent px-5 h-9 rounded-[8px] hover:text-sr-text font-normal transition-all duration-200"
         >
           <ArrowLeft size={13} /> Все статьи
         </Link>
@@ -90,7 +90,7 @@ export default async function BlogPostPage({ params }: Props) {
         </div>
 
         {/* Hero image */}
-        <div className="aspect-[16/9] overflow-hidden rounded-2xl mb-10 bg-[#E6E6E6]">
+        <div className="aspect-[16/9] overflow-hidden rounded-[8px] mb-10 bg-[#E6E6E6]">
           <Image
             src={post.image}
             alt={post.title.ru}
@@ -119,7 +119,7 @@ export default async function BlogPostPage({ params }: Props) {
         </div>
 
         {/* CTA block */}
-        <div className="mt-12 bg-sr-primary rounded-2xl p-8">
+        <div className="mt-12 bg-sr-primary rounded-[8px] p-8">
           <p className="text-[11px] tracking-[0.06em] text-white/35 mb-3">Бесплатно</p>
           <h3 className="text-[20px] font-semibold text-white mb-2.5 tracking-[-0.01em]">Хотите попробовать?</h3>
           <p className="text-[13.5px] text-white/45 mb-6 leading-[1.7]">
@@ -127,7 +127,7 @@ export default async function BlogPostPage({ params }: Props) {
           </p>
           <Link
             href="/booking"
-            className="inline-flex items-center gap-2 bg-sr-surface text-sr-text font-medium text-[13.5px] px-6 h-11 rounded-full hover:bg-sr-bg transition-colors"
+            className="inline-flex items-center gap-2 bg-sr-surface text-sr-text font-medium text-[13.5px] px-6 h-11 rounded-[8px] hover:bg-sr-bg transition-colors"
           >
             Записаться <ArrowRight size={13} />
           </Link>

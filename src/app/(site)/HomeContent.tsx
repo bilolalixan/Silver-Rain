@@ -62,7 +62,7 @@ export default function HomeContent({ content = {}, slides = [], posts = BLOG_PO
       <section id="gift-certificate" className="bg-sr-bg py-16 md:py-24">
         <div className="max-w-[1400px] mx-auto px-6 md:px-10">
           <FadeUp>
-            <div className="bg-sr-primary rounded-[2rem] px-8 md:px-14 py-12 md:py-16">
+            <div className="bg-sr-primary rounded-[8px] px-8 md:px-14 py-12 md:py-16">
               <div className="max-w-2xl">
                 <p className="text-[11px] tracking-[0.06em] text-white/40 mb-4">{tr(TX.giftLabel, lang)}</p>
                 <h2 className="text-[30px] md:text-[42px] font-semibold text-white leading-[1.1] tracking-[-0.02em] mb-5">
@@ -73,7 +73,7 @@ export default function HomeContent({ content = {}, slides = [], posts = BLOG_PO
                 </p>
                 <div className="flex flex-wrap gap-2.5 mb-9">
                   {[TX.giftBullet1, TX.giftBullet2, TX.giftBullet3].map((b) => (
-                    <span key={b.ru} className="text-[12px] text-white/70 border border-white/20 rounded-full px-3.5 py-1.5">
+                    <span key={b.ru} className="text-[12px] text-white/70 border border-white/20 rounded-[8px] px-3.5 py-1.5">
                       {tr(b, lang)}
                     </span>
                   ))}
@@ -81,13 +81,13 @@ export default function HomeContent({ content = {}, slides = [], posts = BLOG_PO
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                   <Link
                     href="/booking"
-                    className="inline-flex items-center justify-center gap-2.5 bg-sr-surface text-sr-text font-medium text-[14px] px-7 h-12 rounded-full hover:bg-sr-bg transition-colors whitespace-nowrap w-full sm:w-auto"
+                    className="inline-flex items-center justify-center gap-2.5 bg-sr-surface text-sr-text font-medium text-[14px] px-7 h-12 rounded-[8px] hover:bg-sr-bg transition-colors whitespace-nowrap w-full sm:w-auto"
                   >
                     {tr(TX.giftBtn, lang)}
                   </Link>
                   <Link
                     href="/blog/spa-as-gift"
-                    className="inline-flex items-center justify-center gap-2 text-white/60 text-[14px] border border-white/20 px-7 h-12 rounded-full hover:bg-white/10 hover:text-white transition-all whitespace-nowrap w-full sm:w-auto"
+                    className="inline-flex items-center justify-center gap-2 text-white/60 text-[14px] border border-white/20 px-7 h-12 rounded-[8px] hover:bg-white/10 hover:text-white transition-all whitespace-nowrap w-full sm:w-auto"
                   >
                     {tr(TX.giftReadMore, lang)} <ArrowRight size={13} />
                   </Link>
@@ -111,7 +111,7 @@ export default function HomeContent({ content = {}, slides = [], posts = BLOG_PO
                       <Link
                         key={href}
                         href={href}
-                        className="group flex flex-col justify-between bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl p-5 transition-colors"
+                        className="group flex flex-col justify-between bg-white/5 hover:bg-white/10 border border-white/10 rounded-[8px] p-5 transition-colors"
                       >
                         <div>
                           <p className="text-[10px] tracking-[0.08em] text-white/40 mb-2">{categoryLabel}</p>
@@ -161,7 +161,7 @@ export default function HomeContent({ content = {}, slides = [], posts = BLOG_PO
 
             {/* Card 1 — Massage photo (tall, spans 2 rows) */}
             <StaggerItem className="md:row-span-2">
-            <div className="relative rounded-2xl overflow-hidden min-h-[360px] md:min-h-full bg-sr-surface/60">
+            <div className="relative rounded-[8px] overflow-hidden min-h-[360px] md:min-h-full bg-sr-surface/60">
               <Image
                 src={c("bento_image_1", "https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?w=800&q=80")}
                 alt="Массаж в Silver Rain"
@@ -187,7 +187,7 @@ export default function HomeContent({ content = {}, slides = [], posts = BLOG_PO
 
             {/* Card 2 — Atmosphere */}
             <StaggerItem className="h-full">
-            <div className="relative rounded-2xl overflow-hidden min-h-[200px] h-full bg-neutral-900">
+            <div className="relative rounded-[8px] overflow-hidden min-h-[200px] h-full bg-neutral-900">
               <Image
                 src={c("bento_image_2", "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=800&q=80")}
                 alt="Атмосфера СПА"
@@ -204,7 +204,7 @@ export default function HomeContent({ content = {}, slides = [], posts = BLOG_PO
 
             {/* Card 3 — Stats */}
             <StaggerItem className="h-full">
-            <div className="rounded-2xl bg-transparent border border-sr-border p-7 flex flex-col justify-between min-h-[200px] h-full">
+            <div className="rounded-[8px] bg-transparent border border-sr-border p-7 flex flex-col justify-between min-h-[200px] h-full">
               <div>
                 <p className="text-[52px] font-semibold text-sr-text leading-none tracking-[-0.03em]">
                   <CountUp value={Number(c("bento_stat_number", "30"))} suffix={c("bento_stat_suffix", "+")} />
@@ -212,8 +212,8 @@ export default function HomeContent({ content = {}, slides = [], posts = BLOG_PO
                 <p className="text-[13px] text-sr-text mt-1">{c("bento_spa_types", tr(TX.bentoSpaTypes, lang))}</p>
               </div>
               <div className="flex flex-wrap gap-2 mt-4">
-                <span className="text-[11.5px] text-sr-text border border-sr-primary rounded-full px-3 py-1">{c("bento_sessions", tr(TX.bentoSessions, lang))}</span>
-                <span className="text-[11.5px] text-sr-text border border-sr-primary rounded-full px-3 py-1">{c("bento_masters", tr(TX.bentoMasters, lang))}</span>
+                <span className="text-[11.5px] text-sr-text border border-sr-primary rounded-[8px] px-3 py-1">{c("bento_sessions", tr(TX.bentoSessions, lang))}</span>
+                <span className="text-[11.5px] text-sr-text border border-sr-primary rounded-[8px] px-3 py-1">{c("bento_masters", tr(TX.bentoMasters, lang))}</span>
               </div>
               <p className="text-[42px] font-semibold text-sr-text leading-none tracking-[-0.03em] mt-2 text-right">{c("bento_since", tr(TX.bentoSince, lang))}</p>
             </div>
@@ -221,7 +221,7 @@ export default function HomeContent({ content = {}, slides = [], posts = BLOG_PO
 
             {/* Card 4 — Tailored */}
             <StaggerItem>
-            <div className="rounded-2xl bg-transparent border border-sr-border p-7 flex flex-col justify-between min-h-[200px] h-full">
+            <div className="rounded-[8px] bg-transparent border border-sr-border p-7 flex flex-col justify-between min-h-[200px] h-full">
               <div className="flex -space-x-2">
                 {["photo-1544161515-4ab6ce6db874","photo-1559599101-f09722fb4948","photo-1531746020798-e6953c6e8e04"].map((id, i) => (
                   <div key={i} className="w-10 h-10 rounded-full border-2 border-[#EBEBEB] overflow-hidden relative shrink-0">
@@ -231,7 +231,7 @@ export default function HomeContent({ content = {}, slides = [], posts = BLOG_PO
               </div>
               <div className="flex flex-wrap gap-2 py-4">
                 {[TX.tagRelax, TX.tagDetox, TX.tagAntiStress, TX.tagHammam, TX.tagFloating, TX.tagAroma].map((tag) => (
-                  <span key={tag.ru} className="text-[11.5px] text-sr-text border border-sr-border bg-sr-bg rounded-full px-3 py-1">{tr(tag, lang)}</span>
+                  <span key={tag.ru} className="text-[11.5px] text-sr-text border border-sr-border bg-sr-bg rounded-[8px] px-3 py-1">{tr(tag, lang)}</span>
                 ))}
               </div>
               <div>
@@ -243,7 +243,7 @@ export default function HomeContent({ content = {}, slides = [], posts = BLOG_PO
 
             {/* Card 5 — 99% satisfaction + mini reviews */}
             <StaggerItem>
-            <div className="rounded-2xl bg-sr-primary p-7 text-white min-h-[200px] flex flex-col">
+            <div className="rounded-[8px] bg-sr-primary p-7 text-white min-h-[200px] flex flex-col">
               <div className="flex items-center gap-1 mb-1">
                 {[1,2,3,4,5].map(i => (
                   <Star key={i} size={13} className="fill-white/70 text-white/70" />
@@ -259,7 +259,7 @@ export default function HomeContent({ content = {}, slides = [], posts = BLOG_PO
 
             {/* Card 6 — Free trial */}
             <StaggerItem>
-            <div className="rounded-2xl bg-transparent border border-sr-border p-7 flex flex-col items-center justify-center text-center min-h-[200px]">
+            <div className="rounded-[8px] bg-transparent border border-sr-border p-7 flex flex-col items-center justify-center text-center min-h-[200px]">
               <span className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-transparent border border-sr-border text-[10px] font-semibold text-sr-text/50 mb-4 tracking-[0.12em]">
                 {c("bento_free_badge", "FREE")}
               </span>
@@ -273,7 +273,7 @@ export default function HomeContent({ content = {}, slides = [], posts = BLOG_PO
 
             {/* Card 7a — Photo left */}
             <StaggerItem>
-            <div className="relative rounded-2xl overflow-hidden min-h-[220px] bg-sr-surface/60">
+            <div className="relative rounded-[8px] overflow-hidden min-h-[220px] bg-sr-surface/60">
               <Image
                 src={c("bento_image_3", "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=800&q=80")}
                 alt="Silver Rain SPA"
@@ -286,7 +286,7 @@ export default function HomeContent({ content = {}, slides = [], posts = BLOG_PO
 
             {/* Card 7b — Photo right */}
             <StaggerItem>
-            <div className="relative rounded-2xl overflow-hidden min-h-[220px] bg-sr-surface/60">
+            <div className="relative rounded-[8px] overflow-hidden min-h-[220px] bg-sr-surface/60">
               <Image
                 src={c("bento_image_4", "https://images.unsplash.com/photo-1552693673-1bf958298935?w=800&q=80")}
                 alt="Silver Rain SPA ritual"
@@ -325,7 +325,7 @@ export default function HomeContent({ content = {}, slides = [], posts = BLOG_PO
               <StaggerItem key={post.slug}>
               <Link
                 href={`/blog/${post.slug}`}
-                className="group flex items-center gap-6 md:gap-10 bg-transparent border border-sr-border hover:border-sr-text/20 hover:-translate-y-0.5 hover:shadow-sm rounded-2xl px-6 md:px-10 py-6 md:py-7 transition-all duration-200"
+                className="group flex items-center gap-6 md:gap-10 bg-transparent border border-sr-border hover:border-sr-text/20 hover:-translate-y-0.5 hover:shadow-sm rounded-[8px] px-6 md:px-10 py-6 md:py-7 transition-all duration-200"
               >
                 {/* Index */}
                 <span className="hidden md:block text-[13px] font-medium text-sr-text w-6 shrink-0 tabular-nums">
@@ -333,7 +333,7 @@ export default function HomeContent({ content = {}, slides = [], posts = BLOG_PO
                 </span>
 
                 {/* Category tag */}
-                <span className="hidden md:inline-flex shrink-0 text-[10.5px] tracking-[0.06em] text-sr-text/50 border border-sr-border rounded-full px-3 py-1">
+                <span className="hidden md:inline-flex shrink-0 text-[10.5px] tracking-[0.06em] text-sr-text/50 border border-sr-border rounded-[8px] px-3 py-1">
                   {tr(post.category, lang)}
                 </span>
 
@@ -350,7 +350,7 @@ export default function HomeContent({ content = {}, slides = [], posts = BLOG_PO
                 {/* Read + time */}
                 <div className="flex items-center gap-4 shrink-0 ml-auto">
                   <span className="hidden md:block text-[12px] text-sr-text">{tr(post.readTime, lang)}</span>
-                  <span className="inline-flex items-center gap-1.5 text-[13px] text-sr-text/40 border border-sr-border rounded-full px-4 py-1.5 group-hover:border-sr-text/40 group-hover:text-sr-text transition-all whitespace-nowrap">
+                  <span className="inline-flex items-center gap-1.5 text-[13px] text-sr-text/40 border border-sr-border rounded-[8px] px-4 py-1.5 group-hover:border-sr-text/40 group-hover:text-sr-text transition-all whitespace-nowrap">
                     {tr(TX.readMore, lang)} <ArrowRight size={13} />
                   </span>
                 </div>
@@ -363,7 +363,7 @@ export default function HomeContent({ content = {}, slides = [], posts = BLOG_PO
           <div className="flex justify-center mt-8">
             <Link
               href="/blog"
-              className="inline-flex items-center gap-2 px-7 h-11 rounded-full border border-sr-border text-[13px] text-sr-text/60 hover:text-sr-text hover:border-sr-text/30 transition-all duration-200"
+              className="inline-flex items-center gap-2 px-7 h-11 rounded-[8px] border border-sr-border text-[13px] text-sr-text/60 hover:text-sr-text hover:border-sr-text/30 transition-all duration-200"
             >
               {tr(TX.allArticles, lang)} <ArrowRight size={14} />
             </Link>
@@ -419,7 +419,7 @@ export default function HomeContent({ content = {}, slides = [], posts = BLOG_PO
               <Link
                 key={geo.href}
                 href={geo.href}
-                className="px-5 py-2 border border-sr-border bg-transparent text-[12.5px] text-sr-text/60 hover:text-sr-text hover:border-sr-text/25 transition-colors rounded-full"
+                className="px-5 py-2 border border-sr-border bg-transparent text-[12.5px] text-sr-text/60 hover:text-sr-text hover:border-sr-text/25 transition-colors rounded-[8px]"
               >
                 {tr(TX[geo.key], lang)}
               </Link>

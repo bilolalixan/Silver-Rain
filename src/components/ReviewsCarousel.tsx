@@ -77,7 +77,7 @@ export default function ReviewsCarousel() {
             {visible.map((review, i) => (
               <div
                 key={`${review.name}-${i}`}
-                className="bg-transparent rounded-2xl p-6 flex flex-col gap-4 border border-sr-border transition-all duration-300"
+                className="bg-transparent rounded-[8px] p-6 flex flex-col gap-4 border border-sr-border transition-all duration-300"
               >
                 <div className="flex gap-0.5">
                   {Array.from({ length: review.rating }).map((_, j) => (
@@ -101,7 +101,7 @@ export default function ReviewsCarousel() {
           </div>
 
           {/* RIGHT — rating card */}
-          <div className="rounded-2xl border border-sr-border bg-transparent min-h-[420px] flex flex-col items-center justify-center gap-6 p-8">
+          <div className="rounded-[8px] border border-sr-border bg-transparent min-h-[420px] flex flex-col items-center justify-center gap-6 p-8">
             {/* Score */}
             <div className="flex flex-col items-center gap-3">
               <span className="text-[80px] font-semibold text-sr-text leading-none tracking-[-0.04em]">4.9</span>

@@ -69,7 +69,7 @@ export default function ServicesCarousel() {
               <button
                 key={tab.key}
                 onClick={() => setActiveCategory(tab.key)}
-                className={`px-4 py-1.5 rounded-full text-[12.5px] border transition-all duration-200 whitespace-nowrap ${
+                className={`px-4 py-1.5 rounded-[8px] text-[12.5px] border transition-all duration-200 whitespace-nowrap ${
                   active
                     ? "bg-sr-text border-sr-text text-[#FAFAFA] dark:text-[#111111]"
                     : "bg-transparent border-sr-border text-sr-text/50 hover:text-sr-text hover:border-sr-text/30"
@@ -147,7 +147,7 @@ export default function ServicesCarousel() {
                               {pkg.name}
                             </p>
                             {pkg.popular && (
-                              <span className="text-[9.5px] font-medium text-sr-primary border border-sr-primary rounded-full px-2 py-0.5 shrink-0">Popular</span>
+                              <span className="text-[9.5px] font-medium text-sr-primary border border-sr-primary rounded-[8px] px-2 py-0.5 shrink-0">Popular</span>
                             )}
                           </div>
                           <div className={`overflow-hidden transition-all duration-300 ${hovered ? "max-h-20 mt-1.5 opacity-100" : "max-h-0 opacity-0"}`}>
@@ -192,7 +192,7 @@ export default function ServicesCarousel() {
                               {pkg.name}
                             </p>
                             {pkg.popular && (
-                              <span className="text-[9.5px] font-medium text-sr-primary border border-sr-primary rounded-full px-2 py-0.5 shrink-0">Popular</span>
+                              <span className="text-[9.5px] font-medium text-sr-primary border border-sr-primary rounded-[8px] px-2 py-0.5 shrink-0">Popular</span>
                             )}
                           </div>
                           <div className={`overflow-hidden transition-all duration-300 ${hovered ? "max-h-20 mt-1.5 opacity-100" : "max-h-0 opacity-0"}`}>
@@ -231,7 +231,7 @@ export default function ServicesCarousel() {
               <div className="flex items-center gap-2">
                 <p className="text-[14px] font-medium text-sr-text">{pkg.name}</p>
                 {pkg.popular && (
-                  <span className="text-[9.5px] font-medium text-sr-primary border border-sr-primary rounded-full px-2 py-0.5 shrink-0">Popular</span>
+                  <span className="text-[9.5px] font-medium text-sr-primary border border-sr-primary rounded-[8px] px-2 py-0.5 shrink-0">Popular</span>
                 )}
               </div>
               <ArrowRight size={14} className="text-sr-text/25 group-hover:text-sr-primary transition-colors" />

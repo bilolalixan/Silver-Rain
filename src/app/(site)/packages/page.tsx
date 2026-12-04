@@ -49,7 +49,7 @@ export default function PackagesPage() {
             <button
               key={branch}
               onClick={() => setActiveBranch(branch)}
-              className={`px-6 py-2.5 rounded-full text-[13px] font-medium tracking-[0.01em] transition-all duration-200 ${
+              className={`px-6 py-2.5 rounded-[8px] text-[13px] font-medium tracking-[0.01em] transition-all duration-200 ${
                 activeBranch === branch
                   ? "bg-sr-primary text-white"
                   : "border border-sr-primary text-sr-text hover:bg-sr-primary/10"
@@ -68,7 +68,7 @@ export default function PackagesPage() {
             {filtered.map((pkg) => (
               <StaggerItem key={pkg.id}>
               <div
-                className={`relative rounded-2xl overflow-hidden flex flex-col transition-all duration-300 ${
+                className={`relative rounded-[8px] overflow-hidden flex flex-col transition-all duration-300 ${
                   pkg.popular
                     ? "bg-sr-primary shadow-[0_16px_48px_rgba(0,0,0,0.22)]"
                     : "bg-sr-surface hover:shadow-[0_8px_32px_rgba(0,0,0,0.10)]"
@@ -118,7 +118,7 @@ export default function PackagesPage() {
 
                   <Link
                     href="/booking"
-                    className={`block w-full text-center py-3.5 text-[13.5px] font-medium rounded-full transition-colors ${
+                    className={`block w-full text-center py-3.5 text-[13.5px] font-medium rounded-[8px] transition-colors ${
                       pkg.popular
                         ? "bg-sr-surface text-sr-text hover:bg-sr-bg"
                         : "bg-sr-primary text-white hover:bg-[#333333]"
@@ -147,7 +147,7 @@ export default function PackagesPage() {
       <section className="py-16 md:py-20 bg-sr-bg">
         <div className="max-w-[1400px] mx-auto px-6 md:px-10">
           <ScaleIn>
-          <div className="bg-sr-primary rounded-[2rem] px-10 md:px-16 py-14 text-center max-w-3xl mx-auto">
+          <div className="bg-sr-primary rounded-[8px] px-10 md:px-16 py-14 text-center max-w-3xl mx-auto">
             <p className="text-[11px] tracking-[0.06em] text-white/35 mb-4">{tr(TX.pkgCtaLabel, lang)}</p>
             <h2 className="text-[28px] md:text-[36px] font-semibold text-white tracking-[-0.02em] leading-[1.1] mb-4">
               {tr(TX.pkgCtaTitle, lang)}
@@ -157,7 +157,7 @@ export default function PackagesPage() {
             </p>
             <Link
               href="/services"
-              className="inline-flex items-center gap-2.5 bg-sr-surface text-sr-text font-medium text-[14px] px-7 h-12 rounded-full hover:bg-sr-bg transition-colors"
+              className="inline-flex items-center gap-2.5 bg-sr-surface text-sr-text font-medium text-[14px] px-7 h-12 rounded-[8px] hover:bg-sr-bg transition-colors"
             >
               {tr(TX.allServices, lang)} <ArrowRight size={14} />
             </Link>

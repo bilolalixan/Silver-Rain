@@ -34,14 +34,14 @@ function CurrencySelect({ value, onChange }: { value: string; onChange: (v: stri
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-1.5 h-11 px-3 rounded-[10px] border border-sr-border bg-transparent text-[13px] text-sr-text whitespace-nowrap hover:border-sr-text/25 transition-colors"
+        className="flex items-center gap-1.5 h-11 px-3 rounded-[8px] border border-sr-border bg-transparent text-[13px] text-sr-text whitespace-nowrap hover:border-sr-text/25 transition-colors"
       >
         <span className="text-[16px] leading-none">{selected.flag}</span>
         <span className="font-medium">{selected.code}</span>
         <ChevronDown size={12} className={`text-sr-text/40 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <div className="absolute top-[calc(100%+6px)] left-0 z-50 bg-sr-bg rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.08)] border border-sr-border py-1.5 min-w-[160px]">
+        <div className="absolute top-[calc(100%+6px)] left-0 z-50 bg-sr-bg rounded-[8px] shadow-[0_8px_32px_rgba(0,0,0,0.08)] border border-sr-border py-1.5 min-w-[160px]">
           {CURRENCIES.map((c) => (
             <button
               key={c.code}
@@ -100,7 +100,7 @@ export default function CurrencyConverter() {
   }
 
   return (
-    <div className="bg-transparent border border-sr-border rounded-2xl p-6 md:p-8">
+    <div className="bg-transparent border border-sr-border rounded-[8px] p-6 md:p-8">
       <p className="text-[11px] tracking-[0.06em] text-sr-text/40 mb-1.5">Конвертер валют</p>
       <h3 className="text-[20px] font-semibold text-sr-text tracking-[-0.01em] mb-6">
         Узнайте стоимость в своей валюте
@@ -115,7 +115,7 @@ export default function CurrencyConverter() {
           <div ref={svcRef} className="relative">
             <button
               onClick={() => { setSvcOpen((v) => !v); setPkgOpen(false); }}
-              className={`flex items-center gap-1.5 text-[12px] px-3.5 py-1.5 rounded-full border transition-all ${
+              className={`flex items-center gap-1.5 text-[12px] px-3.5 py-1.5 rounded-[8px] border transition-all ${
                 activePreset.endsWith("-svc")
                   ? "bg-sr-primary text-white border-sr-primary"
                   : "border-sr-border text-sr-text/60 hover:border-sr-text/25 hover:text-sr-text"
@@ -133,7 +133,7 @@ export default function CurrencyConverter() {
                 return acc;
               }, {});
               return (
-                <div className="absolute top-[calc(100%+6px)] left-0 z-50 bg-sr-bg border border-sr-border rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.08)] py-2 min-w-[280px] max-h-[360px] overflow-y-auto">
+                <div className="absolute top-[calc(100%+6px)] left-0 z-50 bg-sr-bg border border-sr-border rounded-[8px] shadow-[0_8px_32px_rgba(0,0,0,0.08)] py-2 min-w-[280px] max-h-[360px] overflow-y-auto">
                   {Object.entries(grouped).map(([cat, svcs]) => (
                     <div key={cat}>
                       <p className="text-[10px] tracking-[0.06em] text-sr-text/35 px-4 pt-3 pb-1.5">{cat}</p>
@@ -167,7 +167,7 @@ export default function CurrencyConverter() {
           <div ref={pkgRef} className="relative">
             <button
               onClick={() => { setPkgOpen((v) => !v); setSvcOpen(false); }}
-              className={`flex items-center gap-1.5 text-[12px] px-3.5 py-1.5 rounded-full border transition-all ${
+              className={`flex items-center gap-1.5 text-[12px] px-3.5 py-1.5 rounded-[8px] border transition-all ${
                 activePreset.endsWith("-pkg")
                   ? "bg-sr-primary text-white border-sr-primary"
                   : "border-sr-border text-sr-text/60 hover:border-sr-text/25 hover:text-sr-text"
@@ -178,12 +178,12 @@ export default function CurrencyConverter() {
             </button>
 
             {pkgOpen && (
-              <div className="absolute top-[calc(100%+6px)] left-0 z-50 bg-sr-bg border border-sr-border rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.08)] py-2 min-w-[260px]">
+              <div className="absolute top-[calc(100%+6px)] left-0 z-50 bg-sr-bg border border-sr-border rounded-[8px] shadow-[0_8px_32px_rgba(0,0,0,0.08)] py-2 min-w-[260px]">
                 {PACKAGES.map((pkg) => (
                   <div key={pkg.id}>
                     <p className="text-[10px] tracking-[0.06em] text-sr-text/35 px-4 pt-3 pb-1.5">
                       {pkg.name}
-                      {pkg.popular && <span className="ml-1.5 bg-sr-primary text-white text-[9px] px-1.5 py-0.5 rounded-full">Хит</span>}
+                      {pkg.popular && <span className="ml-1.5 bg-sr-primary text-white text-[9px] px-1.5 py-0.5 rounded-[8px]">Хит</span>}
                     </p>
                     {pkg.options.map((opt, i) => (
                       <button
@@ -217,7 +217,7 @@ export default function CurrencyConverter() {
               type="text"
               value={amountRaw}
               onChange={(e) => { setAmountRaw(e.target.value.replace(/[^0-9.]/g, "")); setActivePreset(""); }}
-              className="flex-1 h-11 rounded-[10px] border border-sr-border bg-transparent px-4 text-[14px] text-sr-text outline-none focus:border-sr-text/30 min-w-0 placeholder:text-sr-text/25"
+              className="flex-1 h-11 rounded-[8px] border border-sr-border bg-transparent px-4 text-[14px] text-sr-text outline-none focus:border-sr-text/30 min-w-0 placeholder:text-sr-text/25"
               placeholder="0"
             />
           </div>
@@ -234,7 +234,7 @@ export default function CurrencyConverter() {
           <label className="text-[11px] tracking-[0.05em] text-sr-text/40 mb-1.5 block">Результат</label>
           <div className="flex gap-2">
             <CurrencySelect value={toCode} onChange={setToCode} />
-            <div className="flex-1 h-11 rounded-[10px] border border-sr-border bg-sr-border/30 px-4 flex items-center text-[14px] font-semibold text-sr-text min-w-0">
+            <div className="flex-1 h-11 rounded-[8px] border border-sr-border bg-sr-border/30 px-4 flex items-center text-[14px] font-semibold text-sr-text min-w-0">
               {amount > 0 ? fmt(converted, to.symbol, to.code) : "—"}
             </div>
           </div>
@@ -249,7 +249,7 @@ export default function CurrencyConverter() {
             {CURRENCIES.filter((c) => c.code !== fromCode).map((c) => {
               const val = inUZS * c.rate;
               return (
-                <div key={c.code} className="border border-sr-border rounded-[10px] px-3.5 py-2.5">
+                <div key={c.code} className="border border-sr-border rounded-[8px] px-3.5 py-2.5">
                   <p className="text-[10.5px] text-sr-text/40 mb-0.5">{c.flag} {c.label}</p>
                   <p className="text-[13px] font-semibold text-sr-text">{fmt(val, c.symbol, c.code)}</p>
                 </div>

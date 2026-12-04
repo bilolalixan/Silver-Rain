@@ -81,7 +81,7 @@ export default function ServicesPage() {
             <button
               key={branch}
               onClick={() => { setActiveBranch(branch); setActiveCategory(null); }}
-              className={`px-6 py-2.5 rounded-full text-[13px] font-medium tracking-[0.01em] transition-all duration-200 ${
+              className={`px-6 py-2.5 rounded-[8px] text-[13px] font-medium tracking-[0.01em] transition-all duration-200 ${
                 activeBranch === branch
                   ? "bg-sr-primary text-white"
                   : "border border-sr-primary text-sr-text hover:bg-sr-primary/10"
@@ -99,7 +99,7 @@ export default function ServicesPage() {
           <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide">
             <button
               onClick={() => setActiveCategory(null)}
-              className={`shrink-0 px-5 h-9 rounded-full text-[13px] font-medium transition-all duration-200 ${
+              className={`shrink-0 px-5 h-9 rounded-[8px] text-[13px] font-medium transition-all duration-200 ${
                 activeCategory === null
                   ? "bg-sr-text text-[#EDEDED] dark:text-[#111111] font-medium"
                   : "text-sr-text/55 border border-sr-border hover:text-sr-text hover:border-sr-text/20 font-normal"
@@ -110,7 +110,7 @@ export default function ServicesPage() {
             {activeBranch !== "Silver Rain Ayol" && (
               <button
                 onClick={() => setActiveCategory(activeCategory === "packages" ? null : "packages")}
-                className={`shrink-0 px-5 h-9 rounded-full text-[13px] transition-all duration-200 ${
+                className={`shrink-0 px-5 h-9 rounded-[8px] text-[13px] transition-all duration-200 ${
                   activeCategory === "packages"
                     ? "bg-sr-text text-[#EDEDED] dark:text-[#111111] font-medium"
                     : "text-sr-text/55 border border-sr-border hover:text-sr-text hover:border-sr-text/20 font-normal"
@@ -123,7 +123,7 @@ export default function ServicesPage() {
               <button
                 key={cat.ru}
                 onClick={() => setActiveCategory(activeCategory === cat.ru ? null : cat.ru)}
-                className={`shrink-0 px-5 h-9 rounded-full text-[13px] transition-all duration-200 ${
+                className={`shrink-0 px-5 h-9 rounded-[8px] text-[13px] transition-all duration-200 ${
                   activeCategory === cat.ru
                     ? "bg-sr-text text-[#EDEDED] dark:text-[#111111] font-medium"
                     : "text-sr-text/55 border border-sr-border hover:text-sr-text hover:border-sr-text/20 font-normal"
@@ -165,7 +165,7 @@ export default function ServicesPage() {
                               {pkg.name}
                             </p>
                             {pkg.popular && (
-                              <span className="text-[10px] font-medium text-sr-primary border border-sr-primary rounded-full px-2 py-0.5">Popular</span>
+                              <span className="text-[10px] font-medium text-sr-primary border border-sr-primary rounded-[8px] px-2 py-0.5">Popular</span>
                             )}
                           </div>
                           <div className={`overflow-hidden transition-all duration-300 ${hovered ? "max-h-32 mt-2 opacity-100" : "max-h-0 opacity-0"}`}>

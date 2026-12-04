@@ -26,7 +26,7 @@ function BranchCard({ branch, index }: { branch: BranchData; index: number }) {
   const mapsUrl = `https://yandex.uz/maps/?ll=${branch.lng},${branch.lat}&z=17&pt=${branch.lng},${branch.lat}`;
 
   return (
-    <div className="group bg-transparent border border-sr-border rounded-2xl overflow-hidden hover:border-sr-text/20 transition-all duration-300">
+    <div className="group bg-transparent border border-sr-border rounded-[8px] overflow-hidden hover:border-sr-text/20 transition-all duration-300">
 
       {/* Photo */}
       <div className="relative aspect-[3/2] overflow-hidden bg-[#E6E6E6]">

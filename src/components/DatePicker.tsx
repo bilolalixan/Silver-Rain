@@ -21,7 +21,7 @@ export default function DatePicker({ value, onChange, min }: DatePickerProps) {
     <Popover>
       <PopoverTrigger
         className={cn(
-          "flex h-10 w-full items-center justify-between rounded-[10px] border border-sr-border bg-transparent px-3.5 text-[13.5px] transition-colors hover:border-sr-text/30 focus:outline-none",
+          "flex h-10 w-full items-center justify-between rounded-[8px] border border-sr-border bg-transparent px-3.5 text-[13.5px] transition-colors hover:border-sr-text/30 focus:outline-none",
           !selected && "text-sr-text"
         )}
       >
@@ -29,7 +29,7 @@ export default function DatePicker({ value, onChange, min }: DatePickerProps) {
         <CalendarIcon size={14} className="text-sr-text shrink-0" />
       </PopoverTrigger>
       <PopoverContent
-        className="w-auto p-0 rounded-2xl border border-sr-border shadow-[0_8px_32px_rgba(0,0,0,0.10)] bg-sr-bg"
+        className="w-auto p-0 rounded-[8px] border border-sr-border shadow-[0_8px_32px_rgba(0,0,0,0.10)] bg-sr-bg"
         align="start"
         side="bottom"
         sideOffset={6}

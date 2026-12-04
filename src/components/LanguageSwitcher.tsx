@@ -47,7 +47,7 @@ export default function LanguageSwitcher() {
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-1.5 h-9 px-3 rounded-full text-sr-text hover:text-sr-text hover:bg-sr-primary/5 transition-all duration-200"
+        className="flex items-center gap-1.5 h-9 px-3 rounded-[8px] text-sr-text hover:text-sr-text hover:bg-sr-primary/5 transition-all duration-200"
         aria-label="Выбрать язык"
       >
         <Globe size={15} />
@@ -55,7 +55,7 @@ export default function LanguageSwitcher() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-[calc(100%+8px)] w-[210px] bg-sr-bg rounded-2xl shadow-[0_8px_24px_rgba(0,0,0,0.10)] border border-sr-border overflow-hidden z-50 py-1.5">
+        <div className="absolute right-0 top-[calc(100%+8px)] w-[210px] bg-sr-bg rounded-[8px] shadow-[0_8px_24px_rgba(0,0,0,0.10)] border border-sr-border overflow-hidden z-50 py-1.5">
           {LANGUAGES.map((l) => {
             const active = l.code === lang;
             return (

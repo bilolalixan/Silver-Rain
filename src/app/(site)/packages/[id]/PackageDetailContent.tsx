@@ -71,7 +71,7 @@ export default function PackageDetailContent({ pkg }: { pkg: (typeof PACKAGES)[n
             </p>
             <div className="space-y-3">
               {pkg.options.map((opt, i) => (
-                <div key={i} className="flex items-center justify-between border border-sr-border rounded-2xl px-6 py-5">
+                <div key={i} className="flex items-center justify-between border border-sr-border rounded-[8px] px-6 py-5">
                   <div>
                     <p className="text-[14px] font-medium text-sr-text">{t(opt.label as Record<string, string>, lang)}</p>
                     <p className="text-[12px] text-sr-text/40 mt-0.5">
@@ -85,7 +85,7 @@ export default function PackageDetailContent({ pkg }: { pkg: (typeof PACKAGES)[n
 
             <Link
               href="/booking"
-              className="mt-8 inline-flex items-center gap-2.5 bg-sr-primary text-white font-medium text-[14px] px-8 h-12 rounded-full hover:bg-[#333333] transition-colors w-full justify-center"
+              className="mt-8 inline-flex items-center gap-2.5 bg-sr-primary text-white font-medium text-[14px] px-8 h-12 rounded-[8px] hover:bg-[#333333] transition-colors w-full justify-center"
             >
               {tr(TX.pkgBookThis, lang)}
               <ArrowRight size={14} />
@@ -106,7 +106,7 @@ export default function PackageDetailContent({ pkg }: { pkg: (typeof PACKAGES)[n
               <Link
                 key={p.id}
                 href={`/packages/${p.id}`}
-                className="group flex items-center justify-between border border-sr-border rounded-2xl px-6 py-5 hover:border-sr-text/20 hover:-translate-y-0.5 hover:shadow-sm transition-all duration-200"
+                className="group flex items-center justify-between border border-sr-border rounded-[8px] px-6 py-5 hover:border-sr-text/20 hover:-translate-y-0.5 hover:shadow-sm transition-all duration-200"
               >
                 <div>
                   <p className="text-[15px] font-medium text-sr-text group-hover:text-sr-primary transition-colors">{p.name}</p>

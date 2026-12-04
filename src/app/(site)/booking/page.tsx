@@ -30,21 +30,21 @@ export default function BookingPage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 lg:gap-14">
 
             {/* Form */}
-            <div className="lg:col-span-2 bg-transparent border border-sr-border rounded-2xl p-7 md:p-10">
+            <div className="lg:col-span-2 bg-transparent border border-sr-border rounded-[8px] p-7 md:p-10">
               <BookingForm />
             </div>
 
             {/* Sidebar */}
             <div className="space-y-4">
               {/* Contact ways */}
-              <div className="bg-transparent border border-sr-border rounded-2xl p-6">
+              <div className="bg-transparent border border-sr-border rounded-[8px] p-6">
                 <h3 className="text-[14px] font-semibold text-sr-text mb-5">{tr(TX.bkWays, lang)}</h3>
                 <div className="space-y-3">
                   <a
                     href="tel:+998555180077"
                     className="flex items-center gap-3 group"
                   >
-                    <div className="w-10 h-10 bg-sr-bg rounded-xl flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 bg-sr-bg rounded-[8px] flex items-center justify-center shrink-0">
                       <Phone size={15} className="text-sr-text" />
                     </div>
                     <div>
@@ -58,7 +58,7 @@ export default function BookingPage() {
                     rel="noopener noreferrer"
                     className="flex items-center gap-3 group"
                   >
-                    <div className="w-10 h-10 bg-sr-bg rounded-xl flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 bg-sr-bg rounded-[8px] flex items-center justify-center shrink-0">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347"/></svg>
                     </div>
                     <div>
@@ -72,7 +72,7 @@ export default function BookingPage() {
                     rel="noopener noreferrer"
                     className="flex items-center gap-3 group"
                   >
-                    <div className="w-10 h-10 bg-sr-bg rounded-xl flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 bg-sr-bg rounded-[8px] flex items-center justify-center shrink-0">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="#229ED9"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L7.8 13.9l-2.97-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.832.66z"/></svg>
                     </div>
                     <div>
@@ -84,7 +84,7 @@ export default function BookingPage() {
               </div>
 
               {/* Hours */}
-              <div className="bg-transparent border border-sr-border rounded-2xl p-6">
+              <div className="bg-transparent border border-sr-border rounded-[8px] p-6">
                 <div className="flex items-center gap-2.5 mb-4">
                   <Clock size={14} className="text-sr-text" />
                   <h3 className="text-[14px] font-semibold text-sr-text">{tr(TX.contactHours, lang)}</h3>

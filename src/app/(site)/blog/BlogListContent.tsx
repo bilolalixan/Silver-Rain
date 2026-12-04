@@ -53,7 +53,7 @@ export default function BlogListContent({ posts }: { posts: BlogPostData[] }) {
           <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide">
             <button
               onClick={() => setActive(null)}
-              className={`shrink-0 px-5 h-9 rounded-full text-[13px] transition-all duration-200 ${
+              className={`shrink-0 px-5 h-9 rounded-[8px] text-[13px] transition-all duration-200 ${
                 active === null
                   ? "bg-sr-text text-[#EDEDED] dark:text-[#111111] font-medium"
                   : "text-sr-text/55 border border-sr-border hover:text-sr-text hover:border-sr-text/20 font-normal"
@@ -65,7 +65,7 @@ export default function BlogListContent({ posts }: { posts: BlogPostData[] }) {
               <button
                 key={cat.ru}
                 onClick={() => setActive(active === cat.ru ? null : cat.ru)}
-                className={`shrink-0 px-5 h-9 rounded-full text-[13px] transition-all duration-200 ${
+                className={`shrink-0 px-5 h-9 rounded-[8px] text-[13px] transition-all duration-200 ${
                   active === cat.ru
                     ? "bg-sr-text text-[#EDEDED] dark:text-[#111111] font-medium"
                     : "text-sr-text/55 border border-sr-border hover:text-sr-text hover:border-sr-text/20 font-normal"

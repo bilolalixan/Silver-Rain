@@ -33,13 +33,13 @@ export default function NotFound() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
               href="/"
-              className="inline-flex items-center gap-2.5 bg-sr-primary text-white font-medium text-[14px] px-7 h-12 rounded-full hover:opacity-90 transition-opacity whitespace-nowrap"
+              className="inline-flex items-center gap-2.5 bg-sr-primary text-white font-medium text-[14px] px-7 h-12 rounded-[8px] hover:opacity-90 transition-opacity whitespace-nowrap"
             >
               {tr(TX.notFoundHome, lang)}
             </Link>
             <Link
               href="/services"
-              className="inline-flex items-center gap-2 text-sr-text/70 text-[14px] border border-sr-border px-7 h-12 rounded-full hover:bg-sr-border/30 hover:text-sr-text transition-all whitespace-nowrap"
+              className="inline-flex items-center gap-2 text-sr-text/70 text-[14px] border border-sr-border px-7 h-12 rounded-[8px] hover:bg-sr-border/30 hover:text-sr-text transition-all whitespace-nowrap"
             >
               {tr(TX.allServices, lang)} <ArrowRight size={13} />
             </Link>

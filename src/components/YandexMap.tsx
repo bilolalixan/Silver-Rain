@@ -94,11 +94,11 @@ export default function YandexMap({ lat, lng, branding = true }: Props) {
       <div ref={containerRef} style={{ width: "100%", height: "calc(100% + 44px)" }} />
       {branding && (
         <div
-          className="absolute bottom-3 right-3 flex items-center gap-2.5 rounded-xl shadow-lg"
+          className="absolute bottom-3 right-3 flex items-center gap-2.5 rounded-[8px] shadow-lg"
           style={{ background: "#111111", padding: "8px 12px 8px 10px" }}
         >
           <div
-            className="flex items-center justify-center rounded-lg shrink-0"
+            className="flex items-center justify-center rounded-[8px] shrink-0"
             style={{ width: 28, height: 28, background: "rgba(255,255,255,0.08)" }}
           >
             <img src="/logo.svg" style={{ width: 14, height: 18, filter: "invert(1)" }} alt="" />

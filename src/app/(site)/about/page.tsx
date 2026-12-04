@@ -195,7 +195,7 @@ export default function AboutPage() {
               </p>
               <Link
                 href="/booking"
-                className="inline-flex items-center gap-2.5 bg-white text-sr-text font-medium text-[13.5px] px-7 h-11 rounded-full hover:bg-white/90 transition-colors"
+                className="inline-flex items-center gap-2.5 bg-white text-sr-text font-medium text-[13.5px] px-7 h-11 rounded-[8px] hover:bg-white/90 transition-colors"
               >
                 {hero.btn} <ArrowRight size={14} />
               </Link>
@@ -317,7 +317,7 @@ export default function AboutPage() {
                 <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
                   <button
                     onClick={() => { setActiveBranch(null); setLightbox(null); }}
-                    className={`px-5 h-9 rounded-full text-[13px] transition-all duration-200 ${
+                    className={`px-5 h-9 rounded-[8px] text-[13px] transition-all duration-200 ${
                       activeBranch === null
                         ? "bg-sr-text text-[#FAFAFA] font-medium"
                         : "text-sr-text/55 border border-sr-border hover:text-sr-text hover:border-sr-text/20"
@@ -329,7 +329,7 @@ export default function AboutPage() {
                     <button
                       key={b}
                       onClick={() => { setActiveBranch(b); setLightbox(null); }}
-                      className={`shrink-0 whitespace-nowrap px-5 h-9 rounded-full text-[13px] transition-all duration-200 ${
+                      className={`shrink-0 whitespace-nowrap px-5 h-9 rounded-[8px] text-[13px] transition-all duration-200 ${
                         activeBranch === b
                           ? "bg-sr-text text-[#FAFAFA] font-medium"
                           : "text-sr-text/55 border border-sr-border hover:text-sr-text hover:border-sr-text/20"
@@ -348,7 +348,7 @@ export default function AboutPage() {
                 <button
                   key={`${photo.branch}-${i}`}
                   onClick={() => openLightbox(i)}
-                  className={`group relative overflow-hidden rounded-2xl bg-[#E6E6E6] ${SPANS[i] ?? "col-span-1 row-span-1"} cursor-zoom-in`}
+                  className={`group relative overflow-hidden rounded-[8px] bg-[#E6E6E6] ${SPANS[i] ?? "col-span-1 row-span-1"} cursor-zoom-in`}
                 >
                   <Image
                     src={photo.src}
@@ -359,7 +359,7 @@ export default function AboutPage() {
                   />
                   <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300" />
                   <div className="absolute bottom-3 left-3 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                    <span className="inline-flex items-center gap-1.5 bg-black/50 text-white text-[11px] px-3 py-1.5 rounded-full backdrop-blur-sm">
+                    <span className="inline-flex items-center gap-1.5 bg-black/50 text-white text-[11px] px-3 py-1.5 rounded-[8px] backdrop-blur-sm">
                       <ZoomIn size={11} />
                       {photo.alt}
                     </span>
@@ -427,7 +427,7 @@ export default function AboutPage() {
                 <button
                   key={i}
                   onClick={(e) => { e.stopPropagation(); setLightbox(i); }}
-                  className={`relative w-12 h-12 rounded-lg overflow-hidden transition-all duration-200 ${i === lightbox ? "ring-2 ring-white opacity-100" : "opacity-40 hover:opacity-70"}`}
+                  className={`relative w-12 h-12 rounded-[8px] overflow-hidden transition-all duration-200 ${i === lightbox ? "ring-2 ring-white opacity-100" : "opacity-40 hover:opacity-70"}`}
                 >
                   <Image src={photo.src} alt={photo.alt} fill className="object-cover" sizes="48px" />
                 </button>
@@ -442,7 +442,7 @@ export default function AboutPage() {
         {/* CTA */}
         <section className="py-16 md:py-20 bg-sr-bg">
           <div className="max-w-[1400px] mx-auto px-6 md:px-10">
-            <div className="bg-sr-primary rounded-[2rem] px-10 md:px-16 py-14 text-center">
+            <div className="bg-sr-primary rounded-[8px] px-10 md:px-16 py-14 text-center">
               <p className="text-[11px] tracking-[0.06em] text-white/35 mb-4">{tr(TX.free, lang)}</p>
               <h2 className="text-[28px] md:text-[40px] font-semibold text-white tracking-[-0.02em] leading-[1.1] mb-4">
                 {tr(TX.aboutReadyTitle, lang)}
@@ -452,7 +452,7 @@ export default function AboutPage() {
               </p>
               <Link
                 href="/booking"
-                className="inline-flex items-center gap-2.5 bg-sr-surface text-sr-text font-medium text-[14px] px-7 h-12 rounded-full hover:bg-sr-bg transition-colors"
+                className="inline-flex items-center gap-2.5 bg-sr-surface text-sr-text font-medium text-[14px] px-7 h-12 rounded-[8px] hover:bg-sr-bg transition-colors"
               >
                 {tr(TX.bookNow, lang)} <ArrowRight size={13} />
               </Link>

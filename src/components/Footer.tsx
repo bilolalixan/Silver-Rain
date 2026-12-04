@@ -24,7 +24,7 @@ export default function Footer() {
 
       {/* ── CTA CARD ─────────────────────────────────────────── */}
       <div className="max-w-[1400px] mx-auto px-6 md:px-10 pt-12">
-        <div className="bg-sr-primary rounded-[2rem] px-10 md:px-16 py-14 md:py-16 flex flex-col md:flex-row items-center justify-between gap-8">
+        <div className="bg-sr-primary rounded-[8px] px-10 md:px-16 py-14 md:py-16 flex flex-col md:flex-row items-center justify-between gap-8">
           <div className="max-w-lg">
             <p className="text-[11px] tracking-[0.06em] text-white/40 mb-4">Silver Rain Health Center</p>
             <h2 className="text-[36px] md:text-[48px] font-semibold text-white leading-[1.08] tracking-[-0.02em]">
@@ -37,7 +37,7 @@ export default function Footer() {
           <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0">
             <Link
               href="/booking"
-              className="inline-flex items-center gap-2.5 bg-sr-surface text-sr-text font-medium text-[14px] px-7 h-12 rounded-full hover:bg-sr-bg transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-2.5 bg-sr-surface text-sr-text font-medium text-[14px] px-7 h-12 rounded-[8px] hover:bg-sr-bg transition-colors whitespace-nowrap"
             >
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="opacity-60">
                 <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
@@ -46,7 +46,7 @@ export default function Footer() {
             </Link>
             <Link
               href="/services"
-              className="inline-flex items-center gap-2 text-white/60 text-[14px] border border-white/20 px-7 h-12 rounded-full hover:bg-white/10 hover:text-white transition-all whitespace-nowrap"
+              className="inline-flex items-center gap-2 text-white/60 text-[14px] border border-white/20 px-7 h-12 rounded-[8px] hover:bg-white/10 hover:text-white transition-all whitespace-nowrap"
             >
               {tr(TX.footerOurSvc, lang)} <ArrowRight size={13} />
             </Link>
@@ -68,11 +68,11 @@ export default function Footer() {
               {tr(TX.footerTagline, lang)}
             </p>
             <div className="flex flex-wrap gap-3 mb-7">
-              <span className="inline-flex items-center gap-1.5 text-[11.5px] text-sr-text border border-sr-primary rounded-full px-3 py-1">
+              <span className="inline-flex items-center gap-1.5 text-[11.5px] text-sr-text border border-sr-primary rounded-[8px] px-3 py-1">
                 <Award size={11} />
                 {tr(TX.footerLicensed, lang)}
               </span>
-              <span className="inline-flex items-center gap-1.5 text-[11.5px] text-sr-text border border-sr-primary rounded-full px-3 py-1">
+              <span className="inline-flex items-center gap-1.5 text-[11.5px] text-sr-text border border-sr-primary rounded-[8px] px-3 py-1">
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
                 {tr(TX.footerSince, lang)}
               </span>

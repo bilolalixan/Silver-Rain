@@ -74,7 +74,7 @@ export default function ServiceDetailContent({ service, related, blogPosts }: Pr
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {service.areas.map((area, idx) => (
-                    <span key={idx} className="px-4 py-2 border border-sr-border text-[13px] text-sr-text rounded-full">
+                    <span key={idx} className="px-4 py-2 border border-sr-border text-[13px] text-sr-text rounded-[8px]">
                       {tr(area, lang)}
                     </span>
                   ))}
@@ -90,7 +90,7 @@ export default function ServiceDetailContent({ service, related, blogPosts }: Pr
             </p>
 
             {/* Price card */}
-            <div className="border border-sr-border rounded-2xl px-6 py-5 mb-3 flex items-center justify-between">
+            <div className="border border-sr-border rounded-[8px] px-6 py-5 mb-3 flex items-center justify-between">
               <div className="flex items-center gap-2 text-[13px] text-sr-text/60">
                 <Clock size={13} />
                 {tr(service.duration, lang)}
@@ -102,7 +102,7 @@ export default function ServiceDetailContent({ service, related, blogPosts }: Pr
 
             <Link
               href="/booking"
-              className="block w-full text-center px-6 py-3.5 bg-sr-primary text-white text-[14px] font-medium rounded-full hover:bg-[#333333] transition-colors mb-3"
+              className="block w-full text-center px-6 py-3.5 bg-sr-primary text-white text-[14px] font-medium rounded-[8px] hover:bg-[#333333] transition-colors mb-3"
             >
               {tr(TX.sdBook, lang)}
             </Link>
@@ -110,7 +110,7 @@ export default function ServiceDetailContent({ service, related, blogPosts }: Pr
               href="https://wa.me/998555180077"
               target="_blank"
               rel="noopener noreferrer"
-              className="block w-full text-center px-6 py-3.5 border border-sr-border text-sr-text text-[13.5px] hover:border-sr-text/30 transition-all rounded-full"
+              className="block w-full text-center px-6 py-3.5 border border-sr-border text-sr-text text-[13.5px] hover:border-sr-text/30 transition-all rounded-[8px]"
             >
               {tr(TX.sdWhatsapp, lang)}
             </a>
@@ -152,7 +152,7 @@ export default function ServiceDetailContent({ service, related, blogPosts }: Pr
               <Link
                 key={s.slug}
                 href={`/services/${s.slug}`}
-                className="group flex items-center justify-between border border-sr-border rounded-2xl px-6 py-5 hover:border-sr-text/20 hover:-translate-y-0.5 hover:shadow-sm transition-all duration-200"
+                className="group flex items-center justify-between border border-sr-border rounded-[8px] px-6 py-5 hover:border-sr-text/20 hover:-translate-y-0.5 hover:shadow-sm transition-all duration-200"
               >
                 <div>
                   <p className="text-[15px] font-medium text-sr-text group-hover:text-sr-primary transition-colors">{tr(s.title, lang)}</p>
