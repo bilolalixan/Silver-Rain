@@ -14,9 +14,9 @@ import { FadeUp, StaggerContainer, itemVariants } from "@/components/motion";
 const MLink = motion.create(Link);
 import BranchTabs from "@/components/BranchTabs";
 
-const TABS = ["1", "2", "3", "amount"] as const;
+const TABS = ["ny", "1", "2", "3", "amount"] as const;
 type Tab = (typeof TABS)[number];
-const TAB_LABEL = { "1": TX.giftFor1, "2": TX.giftFor2, "3": TX.giftFor3, amount: TX.giftForAmount };
+const TAB_LABEL = { ny: TX.bkNewYearCat, "1": TX.giftFor1, "2": TX.giftFor2, "3": TX.giftFor3, amount: TX.giftForAmount };
 const AMOUNTS = [500_000, 1_000_000, 1_500_000, 2_000_000, 3_000_000];
 const MAX_CARDS = 8;
 // Most guests choose the Bali massage at Silver Rain, so it always leads.
@@ -78,7 +78,11 @@ export default function GiftCertificates() {
   const { lang } = useLang();
   const services = useServices();
   const packages = usePackages();
-  const [tab, setTab] = useState<Tab>("2");
+  // New Year packages get their own first tab while they are switched on in the admin panel.
+  const hasSeason = packages.some((p) => p.seasonal);
+  const tabs: readonly Tab[] = hasSeason ? TABS : TABS.filter((t) => t !== "ny");
+  const [picked, setTab] = useState<Tab | null>(null);
+  const tab: Tab = picked && tabs.includes(picked) ? picked : hasSeason ? "ny" : "2";
 
   const offers = useMemo(() => {
     const list: Offer[] = [];
@@ -118,7 +122,10 @@ export default function GiftCertificates() {
     });
   }, [packages, services, lang]);
 
-  const shown = tab === "amount" ? [] : pick(offers.filter((o) => (tab === "3" ? o.guests >= 3 : o.guests === Number(tab))));
+  const shown =
+    tab === "amount" ? []
+      : tab === "ny" ? offers.filter((o) => o.seasonal)
+        : pick(offers.filter((o) => (tab === "3" ? o.guests >= 3 : o.guests === Number(tab))));
 
   const card = "group flex flex-col rounded-[8px] bg-sr-surface p-6 transition-[box-shadow,transform] duration-500 ease-out hover:-translate-y-1.5 hover:shadow-[0_18px_40px_rgba(0,0,0,0.12)]";
   const give = (
@@ -158,7 +165,7 @@ export default function GiftCertificates() {
         {/* Who is it for */}
         <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-8">
           <p className="text-[13px] text-sr-text/60">{tr(TX.giftForLabel, lang)}</p>
-          <BranchTabs fill className="!mx-0" items={TABS} active={tab} onChange={setTab} label={(t) => tr(TAB_LABEL[t], lang)} />
+          <BranchTabs fill className="!mx-0" items={tabs} active={tab} onChange={setTab} label={(t) => tr(TAB_LABEL[t], lang)} />
         </div>
 
         <StaggerContainer key={tab} stagger={0.07} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

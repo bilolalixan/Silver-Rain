@@ -63,7 +63,7 @@ const REC: Record<Recipient, { guests: number[]; ids: string[] }> = {
   },
   two: {
     guests: [2],
-    ids: ["ritual-he-and-she", "royal-couple", "bali-traditional", "pure-relaxation", "calm-hour",
+    ids: ["ritual-he-and-she", "ritual-asian-journey", "ritual-amazonian-discovery", "ritual-provence", "royal-couple", "bali-traditional", "pure-relaxation", "calm-hour",
       "mama-and-me", "ayol-mama-and-me", "ayol-care"],
   },
   wife: {
@@ -93,6 +93,8 @@ function recommend(options: Option[], r: Recipient): Option[] {
   const { guests, ids } = REC[r];
   const season = options.filter((o) => o.seasonal && o.guests.some((g) => guests.includes(g)));
   const picked = ids.map((id) => options.find((o) => o.id === id && !o.seasonal)).filter((o): o is Option => !!o);
+  // Anything sold for exactly this group size joins after the hand-picked ones.
+  if (r === "two") picked.push(...options.filter((o) => !o.seasonal && o.guests.includes(2)));
   // An Ayol programme exists both as a package and as a service: keep one row.
   const seen = new Set<string>();
   return [...season, ...picked].filter((o) => !seen.has(o.value.toLowerCase()) && !!seen.add(o.value.toLowerCase()));
@@ -180,7 +182,7 @@ export default function BookingForm() {
     }
     const list = [...seen.entries()].map(([id, label]) => ({ id, label }));
     if (options.some((o) => o.cat === PKG)) list.unshift({ id: PKG, label: tr(TX.bkPackagesCat, lang) });
-    return [all, ...ny, ...list];
+    return [...ny, all, ...list];
   }, [SERVICES, branch, lang, options, requestType, hasSeason]);
 
   // A tab that no longer exists (other branch or request type) falls back to the first one.
