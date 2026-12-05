@@ -2,7 +2,7 @@
 
 import { FadeUp, StaggerContainer, StaggerItem, ScaleIn } from "@/components/motion";
 import Link from "next/link";
-import { Check, ArrowRight } from "lucide-react";
+import { Check, ArrowRight, Sparkles, Gift } from "lucide-react";
 import { usePackages } from "@/lib/CatalogContext";
 import { formatPrice } from "@/lib/utils";
 import { useLang } from "@/lib/LanguageContext";
@@ -52,6 +52,11 @@ export default function PackagesPage() {
                   <div className="md:col-span-4">
                     <div className="flex items-center gap-3 mb-5">
                       <span className="text-[12px] text-sr-text/40 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                      {pkg.seasonal && (
+                        <span className="inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-[8px] bg-sr-text text-sr-bg">
+                          <Sparkles size={11} strokeWidth={1.75} /> {tr(TX.bkNewYearCat, lang)}
+                        </span>
+                      )}
                       {pkg.popular && (
                         <span className="text-[11px] px-2.5 py-1 rounded-[8px] bg-sr-primary text-white">
                           {tr(TX.pkgPopular, lang)}
@@ -62,6 +67,14 @@ export default function PackagesPage() {
                     <h2 className="text-[32px] md:text-[40px] font-semibold text-sr-text tracking-[-0.02em] leading-[1.05]">
                       {pkg.name}
                     </h2>
+                    {tr(pkg.description, lang) && (
+                      <p className="mt-3 text-[14px] text-sr-text/60 leading-[1.6] max-w-[300px]">{tr(pkg.description, lang)}</p>
+                    )}
+                    {pkg.seasonal && tr(pkg.extra, lang) && (
+                      <p className="mt-3 inline-flex items-center gap-2 text-[13px] text-sr-text/75">
+                        <Gift size={14} strokeWidth={1.75} /> {tr(pkg.extra, lang)}
+                      </p>
+                    )}
                     <Link
                       href={`/packages/${packageSlug(pkg.id)}`}
                       className="mt-5 inline-flex items-center gap-2 text-[13px] text-sr-text/60 hover:text-sr-text transition-colors"

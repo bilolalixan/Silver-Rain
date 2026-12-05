@@ -30,7 +30,7 @@ const isFeatured = (o: Offer) => o.key.startsWith(`s-${FEATURED}`);
 /** Pick up to MAX_CARDS offers: featured first, Silver Rain and Bali over Ayol. */
 function pick(offers: Offer[]): Offer[] {
   const order = [...offers].sort((a, b) =>
-    Number(isFeatured(b)) - Number(isFeatured(a)) || rankOf(a) - rankOf(b) || a.price - b.price);
+    Number(!!b.seasonal) - Number(!!a.seasonal) || Number(isFeatured(b)) - Number(isFeatured(a)) || rankOf(a) - rankOf(b) || a.price - b.price);
   const used = [0, 0, 0];
   const chosen = new Set<Offer>();
   // One card per package or service: its cheapest option for this group size.
@@ -61,6 +61,7 @@ type Offer = {
   option: TR;
   price: number;
   guests: number;
+  seasonal?: boolean;
 };
 
 /** Guest count from a Russian price label: "2 чел (VIP zone)", "3 часа (3 гостя)", "1 человек". */
@@ -84,7 +85,7 @@ export default function GiftCertificates() {
     for (const p of packages) {
       p.options.forEach((o, i) => {
         const g = guestsOf(o.label.ru);
-        if (g) list.push({ key: `p-${p.id}-${i}`, item: p.name, name: p.name, branch: p.branch, kicker: p.subtitle, option: o.label, price: o.price, guests: g });
+        if (g) list.push({ key: `p-${p.id}-${i}`, item: p.name, name: p.name, branch: p.branch, kicker: p.subtitle, option: o.label, price: o.price, guests: g, seasonal: p.seasonal });
       });
     }
     for (const s of services) {

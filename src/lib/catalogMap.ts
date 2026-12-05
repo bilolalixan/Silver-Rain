@@ -37,6 +37,9 @@ export type PackageItem = {
   duration: TR;
   extra: TR;
   options: { label: TR; price: number; extra: number }[];
+  /** Seasonal offer (New Year packages): shown under its own tab, switched off from the admin panel. */
+  seasonal: boolean;
+  description: TR;
 };
 
 export type ReviewItem = {
@@ -74,7 +77,8 @@ const list = (v: unknown): Loose[] => (Array.isArray(v) ? (v as Loose[]) : []);
 
 // ── Static data, typed ──────────────────────────────────────────────
 export const STATIC_SERVICES = SERVICES as unknown as ServiceItem[];
-export const STATIC_PACKAGES = PACKAGES as unknown as PackageItem[];
+export const STATIC_PACKAGES: PackageItem[] = (PACKAGES as unknown as Omit<PackageItem, "seasonal" | "description">[])
+  .map((p) => ({ ...p, seasonal: false, description: tri("") }));
 export const STATIC_REVIEWS: ReviewItem[] = REVIEWS.map((r) => ({
   name: r.name,
   city: r.city,
@@ -108,6 +112,8 @@ export type PackageRow = {
   duration: string | null; duration_uz: string | null; duration_en: string | null;
   extra_ru: string | null; extra_uz: string | null; extra_en: string | null;
   services: unknown; options: unknown;
+  seasonal?: boolean | null;
+  description_ru?: string | null; description_uz?: string | null; description_en?: string | null;
 };
 
 export type ReviewRow = {
@@ -163,6 +169,8 @@ export function mapPackage(row: PackageRow): PackageItem {
     options: options.length
       ? options.map((o) => ({ label: asTR(o.label), price: Number(o.price) || 0, extra: Number(o.extra) || 0 }))
       : code?.options ?? [{ label: duration, price: row.price ?? 0, extra: 0 }],
+    seasonal: !!row.seasonal,
+    description: tri(row.description_ru, row.description_uz, row.description_en),
   };
 }
 

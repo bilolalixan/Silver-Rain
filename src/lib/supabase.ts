@@ -90,5 +90,6 @@ export type Package = {
   extra_en: string;
   order_index: number;
   active: boolean;
+  seasonal: boolean;
   created_at: string;
 };
