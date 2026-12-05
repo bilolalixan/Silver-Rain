@@ -38,13 +38,24 @@ const EMPTY: Partial<Package> = {
   description_ru: "", description_en: "", description_uz: "",
   price: 0, duration: "", duration_uz: "", duration_en: "", image: "", badge: "", active: true,
   subtitle: "", branch: "Silver Rain", popular: false, services: [], options: [],
-  extra_ru: "", extra_uz: "", extra_en: "", order_index: 0,
+  extra_ru: "", extra_uz: "", extra_en: "", order_index: 0, seasonal: false,
 };
+
+const SEASONAL = "seasonal";
 
 export default function PackagesPage() {
   const crud = useCrud<Package>("packages", { column: "order_index" });
   const [branch, setBranch] = useState("all");
-  const visible = crud.items.filter((p) => branch === "all" || p.branch === branch);
+  const visible = crud.items.filter((p) =>
+    branch === "all" || (branch === SEASONAL ? p.seasonal : p.branch === branch));
+  const seasonal = crud.items.filter((p) => p.seasonal);
+  const seasonOn = seasonal.some((p) => p.active);
+
+  /** Show or hide every New Year package at once. */
+  async function setSeason(on: boolean) {
+    for (const p of seasonal) if (p.active !== on) await crud.patch(p.id, { active: on });
+    toast(on ? "Yangi yil paketlari saytda ko'rinadi" : "Yangi yil paketlari saytdan yashirildi");
+  }
   const { toast } = useFeedback();
   const [editing, setEditing] = useState<{ value: Partial<Package>; isNew: boolean } | null>(null);
   const set = (patch: Partial<Package>) => setEditing((e) => (e ? { ...e, value: { ...e.value, ...patch } } : e));
@@ -67,8 +78,31 @@ export default function PackagesPage() {
 
       <div className="mb-5">
         <Segmented value={branch} onChange={setBranch}
-          options={[{ value: "all", label: "Hammasi" }, ...BRANCHES.map((b) => ({ value: b, label: b }))]} />
+          options={[
+            { value: "all", label: "Hammasi" },
+            ...BRANCHES.map((b) => ({ value: b, label: b })),
+            ...(seasonal.length ? [{ value: SEASONAL, label: "Yangi yil" }] : []),
+          ]} />
       </div>
+
+      {seasonal.length > 0 && (
+        <Panel className="mb-5">
+          <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-sm font-semibold text-neutral-900">Yangi yil paketlari</p>
+              <p className="text-sm text-neutral-500">
+                {seasonOn
+                  ? "Saytda ko'rinadi: bron sahifasida «Новогодние» bo'limi va sertifikat tavsiyalarida."
+                  : "Saytdan yashirilgan. Bayram mavsumida qayta yoqing."}
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              <Toggle checked={seasonOn} onChange={setSeason} label="Yangi yil paketlari" />
+              <span className="text-sm text-neutral-700">{seasonOn ? "Yoqilgan" : "O'chirilgan"}</span>
+            </div>
+          </div>
+        </Panel>
+      )}
 
       {crud.loading ? <CardGridSkeleton /> : crud.items.length === 0 ? (
         <Panel>
@@ -85,7 +119,7 @@ export default function PackagesPage() {
               image={p.image}
               title={p.name_ru || p.id}
               subtitle={[p.branch, p.subtitle].filter(Boolean).join(" · ")}
-              badge={p.popular ? <Pill tone="dark">Mashhur</Pill> : null}
+              badge={p.seasonal ? <Pill tone="dark">Yangi yil</Pill> : p.popular ? <Pill tone="dark">Mashhur</Pill> : null}
               meta={<>
                 <span className="font-semibold text-neutral-900">{formatPrice(p.price)}</span>
                 {p.duration && <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" />{p.duration}</span>}
@@ -136,6 +170,13 @@ export default function PackagesPage() {
               <Toggle checked={!!editing.value.popular} onChange={(v) => set({ popular: v })} label="Mashhur paket" />
               <span className="text-sm text-neutral-700">Mashhur paket — saytda ajratib ko&apos;rsatiladi</span>
             </div>
+            <div className="flex items-center gap-3">
+              <Toggle checked={!!editing.value.seasonal} onChange={(v) => set({ seasonal: v })} label="Yangi yil paketi" />
+              <span className="text-sm text-neutral-700">Yangi yil paketi — bron sahifasida «Новогодние» bo&apos;limida chiqadi</span>
+            </div>
+            <LangField label="Kimlar uchun" placeholder="Для пары, мамы с дочкой или двух подруг."
+              values={{ ru: editing.value.description_ru, uz: editing.value.description_uz, en: editing.value.description_en }}
+              onChange={(l, v) => set({ [`description_${l}`]: v } as Partial<Package>)} />
           </FormSection>
 
           <FormSection title="Paketga nimalar kiradi">

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { Check, Phone, Clock, MapPin, CalendarDays, Gift, ArrowRight } from "lucide-react";
+import { Check, Phone, Clock, MapPin, CalendarDays, Gift, ArrowRight, Sparkles } from "lucide-react";
 import { useServices, usePackages } from "@/lib/CatalogContext";
 import { useBranches } from "@/lib/useBranches";
 import DatePicker from "@/components/DatePicker";
@@ -22,7 +22,81 @@ const iso = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 /** One catalogue row in the item list: a package or a single service. */
-type Option = { value: string; label: string; meta: string; price: number; cat: string };
+type Option = {
+  id: string;          // package id or service slug
+  value: string;
+  label: string;
+  meta: string;
+  price: number;
+  cat: string;
+  guests: number[];    // group sizes it is sold for
+  seasonal: boolean;
+};
+
+const PKG = "__packages";
+const NY = "__newyear";
+
+/** Guest count from a Russian price label: "2 чел (VIP zone)", "150 минут (2 гостя)", "1 человек". */
+const guestsOf = (label: string) => {
+  const m = label.match(/(\d+)\s*(?:чел|гост)/i);
+  return m ? Number(m[1]) : null;
+};
+
+/**
+ * Gift ideas by who the certificate is for. Seasonal packages join every tab
+ * whose group size they fit; the rest are hand-picked packages and services
+ * in the order they are recommended. A tab only appears when the chosen
+ * branch has something for it.
+ */
+const RECIPIENTS = ["one", "two", "wife", "husband", "inlaws", "boss"] as const;
+type Recipient = (typeof RECIPIENTS)[number];
+const REC_LABEL = {
+  one: TX.bkForOne, two: TX.bkForTwo, wife: TX.bkForWife,
+  husband: TX.bkForHusband, inlaws: TX.bkForInlaws, boss: TX.bkForBoss,
+};
+const REC: Record<Recipient, { guests: number[]; ids: string[] }> = {
+  one: {
+    guests: [1],
+    ids: ["bali-massage", "hot-stone-massage", "aromatherapy-massage", "ritual-bali", "ritual-asian-journey", "coffee-peeling",
+      "calm-hour", "bali-traditional", "pure-relaxation",
+      "ayol-care", "ayol-sense-one", "ayol-bali-massage", "ayol-lavender-touch", "ayol-24k-gold-facial"],
+  },
+  two: {
+    guests: [2],
+    ids: ["ritual-he-and-she", "royal-couple", "bali-traditional", "pure-relaxation", "calm-hour",
+      "mama-and-me", "ayol-mama-and-me", "ayol-care"],
+  },
+  wife: {
+    guests: [1, 2],
+    ids: ["ritual-pomegranate", "ritual-sacura", "ritual-swiss-chocolate", "ritual-provence", "aromatherapy-massage", "honey-peeling",
+      "pure-relaxation", "bali-traditional",
+      "ayol-queens-gold-ritual", "ayol-24k-gold-facial", "ayol-lavender-touch", "ayol-algae-sculpt", "ayol-rituals-of-bali", "ayol-care"],
+  },
+  husband: {
+    guests: [1],
+    ids: ["hot-stone-massage", "bali-massage", "thai-massage", "shiatsu-massage", "authentic-massage", "classic-massage",
+      "ritual-amazonian-discovery", "calm-hour", "bali-traditional"],
+  },
+  inlaws: {
+    guests: [2, 3],
+    ids: ["prestige", "imperial", "signature", "royal-couple", "pure-relaxation", "bali-traditional",
+      "ayol-gold-vip", "ayol-platinum-vip", "mama-and-me"],
+  },
+  boss: {
+    guests: [1],
+    ids: ["imperial", "prestige", "signature", "hot-stone-massage", "ritual-bali", "ritual-asian-journey", "pure-relaxation",
+      "ayol-platinum-vip", "ayol-gold-vip", "ayol-queens-gold-ritual"],
+  },
+};
+
+function recommend(options: Option[], r: Recipient): Option[] {
+  const { guests, ids } = REC[r];
+  const season = options.filter((o) => o.seasonal && o.guests.some((g) => guests.includes(g)));
+  const picked = ids.map((id) => options.find((o) => o.id === id && !o.seasonal)).filter((o): o is Option => !!o);
+  // An Ayol programme exists both as a package and as a service: keep one row.
+  const seen = new Set<string>();
+  return [...season, ...picked].filter((o) => !seen.has(o.value.toLowerCase()) && !!seen.add(o.value.toLowerCase()));
+}
 
 const inputCls =
   "w-full h-14 rounded-[8px] bg-sr-text/[0.05] px-5 text-[16px] text-sr-text placeholder:text-sr-text/35 outline-none border border-transparent focus:border-sr-text/25 focus:bg-transparent transition-colors";
@@ -49,7 +123,7 @@ export default function BookingForm() {
 
   const [requestType, setRequestType] = useState<RequestType>("booking");
   const [branch, setBranch] = useState<Branch>("Silver Rain");
-  const [cat, setCat] = useState<string>("all");
+  const [cat, setCat] = useState<string>("");
   const [form, setForm] = useState({ name: "", phone: "", service: "", date: "", time: "", message: "" });
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
 
@@ -64,24 +138,41 @@ export default function BookingForm() {
     setRequestType("gift");
     if (b && (BRANCHES as readonly string[]).includes(b)) setBranch(b as Branch);
     setForm((f) => ({ ...f, service: q.get("item") ?? "", message: q.get("note") ?? "" }));
+    if (q.get("item")) setCat("all");
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
   /* ── Catalogue for the chosen branch ── */
-  const PKG = "__packages";
   const options = useMemo<Option[]>(() => {
-    const pk: Option[] = PACKAGES.filter((p) => p.branch === branch).map((p) => ({
-      value: p.name, label: p.name, meta: tr(p.duration, lang), price: p.price, cat: PKG,
-    }));
+    const pk: Option[] = PACKAGES.filter((p) => p.branch === branch).map((p) => {
+      const g = p.options.map((o) => guestsOf(o.label.ru)).filter((n): n is number => !!n);
+      return {
+        id: p.id, value: p.name, label: p.name, meta: tr(p.duration, lang), price: p.price,
+        cat: p.seasonal ? NY : PKG, guests: g.length ? g : [1], seasonal: p.seasonal,
+      };
+    });
     const sv: Option[] = SERVICES
       .filter((s) => (branch === "Silver Rain Ayol" ? s.branch === branch : !s.branch || s.branch === branch))
-      .map((s) => ({
-        value: s.title.ru, label: tr(s.title, lang), meta: tr(s.duration, lang), price: s.price, cat: s.category.ru,
-      }));
-    return [...pk, ...sv];
+      .map((s) => {
+        const g = s.pricing.map((o) => guestsOf(o.label.ru)).filter((n): n is number => !!n);
+        return {
+          id: s.slug, value: s.title.ru, label: tr(s.title, lang), meta: tr(s.duration, lang), price: s.price,
+          cat: s.category.ru, guests: g.length ? g : [1], seasonal: false,
+        };
+      });
+    // Seasonal offers lead the list while they are switched on.
+    return [...pk.filter((o) => o.seasonal), ...pk.filter((o) => !o.seasonal), ...sv];
   }, [SERVICES, PACKAGES, branch, lang]);
 
+  const hasSeason = options.some((o) => o.seasonal);
   const cats = useMemo(() => {
+    const ny = hasSeason ? [{ id: NY, label: tr(TX.bkNewYearCat, lang) }] : [];
+    const all = { id: "all", label: tr(TX.bkAllCats, lang) };
+    // A gift: who is it for? Booking: what kind of treatment?
+    if (requestType === "gift") {
+      const recs = RECIPIENTS.filter((r) => recommend(options, r).length).map((r) => ({ id: r, label: tr(REC_LABEL[r], lang) }));
+      return [...ny, ...recs, all];
+    }
     const seen = new Map<string, string>();
     for (const s of SERVICES) {
       if (!(branch === "Silver Rain Ayol" ? s.branch === branch : !s.branch || s.branch === branch)) continue;
@@ -89,10 +180,16 @@ export default function BookingForm() {
     }
     const list = [...seen.entries()].map(([id, label]) => ({ id, label }));
     if (options.some((o) => o.cat === PKG)) list.unshift({ id: PKG, label: tr(TX.bkPackagesCat, lang) });
-    return [{ id: "all", label: tr(TX.bkAllCats, lang) }, ...list];
-  }, [SERVICES, branch, lang, options]);
+    return [all, ...ny, ...list];
+  }, [SERVICES, branch, lang, options, requestType, hasSeason]);
 
-  const visible = cat === "all" ? options : options.filter((o) => o.cat === cat);
+  // A tab that no longer exists (other branch or request type) falls back to the first one.
+  const activeCat = cats.some((c) => c.id === cat) ? cat : cats[0].id;
+  const isRec = (RECIPIENTS as readonly string[]).includes(activeCat);
+  const visible =
+    activeCat === "all" ? options
+      : isRec ? recommend(options, activeCat as Recipient)
+        : options.filter((o) => o.cat === activeCat);
   const chosen = options.find((o) => o.value === form.service);
 
   /* ── Dates: the next two weeks as quick picks ── */
@@ -122,11 +219,12 @@ export default function BookingForm() {
 
   const changeBranch = (b: Branch) => {
     setBranch(b);
-    setCat("all");
+    setCat("");
     setForm((f) => ({ ...f, service: "" }));
   };
   const changeType = (t: RequestType) => {
     setRequestType(t);
+    setCat("");
     setForm((f) => ({ ...f, service: "", date: "", time: "" }));
   };
   const pickDate = (d: string) =>
@@ -283,14 +381,17 @@ export default function BookingForm() {
                 key={c.id}
                 type="button"
                 onClick={() => setCat(c.id)}
-                className={`shrink-0 h-10 px-4 rounded-[8px] text-[13.5px] whitespace-nowrap transition-colors ${
-                  cat === c.id ? "bg-sr-text text-sr-bg" : "bg-sr-text/[0.06] text-sr-text/65 hover:text-sr-text"
+                aria-pressed={activeCat === c.id}
+                className={`shrink-0 h-10 px-4 rounded-[8px] text-[13.5px] whitespace-nowrap transition-colors inline-flex items-center gap-1.5 ${
+                  activeCat === c.id ? "bg-sr-text text-sr-bg" : "bg-sr-text/[0.06] text-sr-text/65 hover:text-sr-text"
                 }`}
               >
+                {c.id === NY && <Sparkles size={13} strokeWidth={1.75} />}
                 {c.label}
               </button>
             ))}
           </div>
+          {isRec && <p className="text-[12.5px] text-sr-text/50 mb-3">{tr(TX.bkGiftRecHint, lang)}</p>}
           <ul className="max-h-[440px] overflow-y-auto border-y border-sr-border divide-y divide-sr-border [scrollbar-width:thin]">
             {visible.map((o) => {
               const on = form.service === o.value;
@@ -314,6 +415,11 @@ export default function BookingForm() {
                     <span className="flex-1 min-w-0">
                       <span className="block text-[15px] md:text-[16px] text-sr-text font-medium leading-snug">{o.label}</span>
                       {o.meta && <span className="block text-[12.5px] text-sr-text/45 mt-0.5">{o.meta}</span>}
+                      {o.seasonal && (
+                        <span className="mt-1.5 inline-flex items-center gap-1.5 text-[12px] text-sr-text/70">
+                          <Gift size={12} strokeWidth={1.75} /> {tr(TX.bkNewYearGift, lang)}
+                        </span>
+                      )}
                     </span>
                     <span className="shrink-0 text-[14px] md:text-[15px] text-sr-text font-medium tabular-nums whitespace-nowrap">
                       {price(o.price)} <span className="text-sr-text/45 font-normal">сум</span>
