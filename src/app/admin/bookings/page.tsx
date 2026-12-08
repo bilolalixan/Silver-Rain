@@ -269,7 +269,7 @@ export default function BookingsPage() {
         <SearchBox value={query} onChange={setQuery} placeholder="Ism, telefon yoki xizmat bo'yicha" className="md:w-80" />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_400px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_400px]">
         <Panel className="overflow-hidden">
           {loading ? (
             <div className="space-y-2 p-3">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-16" />)}</div>

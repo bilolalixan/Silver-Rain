@@ -100,7 +100,7 @@ export default async function AdminDashboard() {
         ))}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <Panel>
           <PanelHeader
             icon={<Inbox className="h-4 w-4" />}
@@ -155,7 +155,7 @@ export default async function AdminDashboard() {
 
       <Panel>
         <PanelHeader title="Saytni tahrirlash" subtitle="Bo'limni tanlang — o'zgarishlar saytda taxminan 30 soniyada ko'rinadi" />
-        <div className="grid gap-2 px-3 pb-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2 px-3 pb-3 sm:grid-cols-2 lg:grid-cols-3">
           {sections.map((s) => (
             <Link key={s.href} href={s.href} className="group flex items-center gap-3 rounded-[8px] bg-neutral-50 p-3.5 transition-colors hover:bg-neutral-100">
               <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-white text-neutral-700"><s.icon className="h-[18px] w-[18px]" /></span>

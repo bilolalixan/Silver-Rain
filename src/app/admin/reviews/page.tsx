@@ -128,7 +128,7 @@ export default function ReviewsPage() {
             <Stars value={editing.rating ?? 5} onChange={(v) => set({ rating: v })} />
           </FormSection>
           <FormSection title="Mijoz">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Ism"><TextInput value={editing.name ?? ""} placeholder="Малика Р." onChange={(e) => set({ name: e.target.value })} /></Field>
               <Field label="Shahar"><TextInput value={editing.city ?? ""} placeholder="Ташкент" onChange={(e) => set({ city: e.target.value })} /></Field>
               <Field label="Qaysi xizmat haqida"><TextInput value={editing.service ?? ""} onChange={(e) => set({ service: e.target.value })} /></Field>

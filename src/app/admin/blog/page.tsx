@@ -94,7 +94,7 @@ export default function BlogPage() {
           </FormSection>
 
           <FormSection title="Ma'lumotlar">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Sana"><TextInput type="date" value={editing.date ?? ""} onChange={(e) => set({ date: e.target.value })} /></Field>
               <Field label="O'qish vaqti"><TextInput value={editing.read_time ?? ""} placeholder="5 min" onChange={(e) => set({ read_time: e.target.value })} /></Field>
               <Field label="Kategoriya"><TextInput value={editing.category_ru ?? ""} placeholder="Спа" onChange={(e) => set({ category_ru: e.target.value })} /></Field>

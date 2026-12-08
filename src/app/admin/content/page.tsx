@@ -203,7 +203,7 @@ export default function ContentPage() {
       {loading ? (
         <div className="space-y-4">{Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-64 rounded-[8px]" />)}</div>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
           <nav className="hidden lg:block">
             <div className="sticky top-8 space-y-0.5">
               <p className="px-3 pb-2 text-[11px] font-semibold text-neutral-400">Bo&apos;limlar</p>

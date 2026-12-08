@@ -148,7 +148,7 @@ export default function PackagesPage() {
       >
         {editing && <>
           <FormSection title="Asosiy">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Paket nomi" hint="Barcha tillarda bir xil ko'rinadi">
                 <TextInput value={editing.value.name_ru ?? ""} placeholder="Gold Package"
                   onChange={(e) => set({ name_ru: e.target.value, name_uz: e.target.value, name_en: e.target.value })} />

@@ -75,7 +75,7 @@ export function PriceOptionsEditor({ items, onChange, withExtra }: {
               onRemove={() => onChange(items.filter((_, k) => k !== i))} />
           </div>
           <LangField label="Nomi" placeholder="60 минут" values={item.label} onChange={(l, v) => update(i, { label: setLang(item.label, l, v) })} />
-          <div className={withExtra ? "grid gap-3 sm:grid-cols-2" : ""}>
+          <div className={withExtra ? "grid grid-cols-1 gap-3 sm:grid-cols-2" : ""}>
             <label className="block space-y-1.5">
               <span className="block text-[13px] font-medium text-neutral-800">Narx (so&apos;m)</span>
               <TextInput type="number" inputMode="numeric" value={item.price ?? 0} onChange={(e) => update(i, { price: Number(e.target.value) })} />
