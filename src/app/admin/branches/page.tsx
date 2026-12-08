@@ -106,14 +106,14 @@ export default function BranchesPage() {
       >
         {editing && <>
           <FormSection title="Asosiy">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Nomi"><TextInput value={editing.name ?? ""} placeholder="Silver Rain" onChange={(e) => set({ name: e.target.value })} /></Field>
               <Field label="Slug" hint="Lotin harflarida, masalan: silver-rain"><TextInput value={editing.slug ?? ""} onChange={(e) => set({ slug: e.target.value })} /></Field>
             </div>
           </FormSection>
 
           <FormSection title="Aloqa">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Telefon"><TextInput value={editing.phone ?? ""} placeholder="+998 71 200-11-22" onChange={(e) => set({ phone: e.target.value })} /></Field>
               <Field label="Telegram havolasi"><TextInput value={editing.telegram ?? ""} placeholder="https://t.me/..." onChange={(e) => set({ telegram: e.target.value })} /></Field>
             </div>
@@ -129,7 +129,7 @@ export default function BranchesPage() {
           </FormSection>
 
           <FormSection title="Xaritadagi joylashuv" description="Google Maps'da joyni o'ng tugma bilan bosing — koordinatalar chiqadi">
-            <div className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
               <Field label="Kenglik (lat)"><TextInput type="number" step="any" value={editing.lat ?? 0} onChange={(e) => set({ lat: Number(e.target.value) })} /></Field>
               <Field label="Uzunlik (lng)"><TextInput type="number" step="any" value={editing.lng ?? 0} onChange={(e) => set({ lng: Number(e.target.value) })} /></Field>
               <a

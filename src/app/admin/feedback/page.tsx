@@ -31,11 +31,11 @@ export default function FeedbackPage() {
       />
 
       {loading ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-44 rounded-[8px]" />)}</div>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-44 rounded-[8px]" />)}</div>
       ) : visible.length === 0 ? (
         <Panel><EmptyState icon={<MessageSquareText className="h-6 w-6" />} title="Fikrlar topilmadi" text={query ? "Qidiruv so'zini o'zgartirib ko'ring." : "Mijozlar fikr qoldirganda shu yerda paydo bo'ladi."} /></Panel>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {visible.map((f) => (
             <Panel key={f.id} className="flex flex-col p-5">
               <div className="flex items-center gap-3">

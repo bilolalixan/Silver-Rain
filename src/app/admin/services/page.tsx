@@ -172,7 +172,7 @@ export default function ServicesPage() {
           </FormSection>
 
           <FormSection title="Narx va davomiylik">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Narx (so'm)">
                 <TextInput type="number" inputMode="numeric" value={editing.price ?? 0} onChange={(e) => set({ price: Number(e.target.value) })} />
               </Field>
@@ -184,7 +184,7 @@ export default function ServicesPage() {
                 <TextInput value={editing.slug ?? ""} onChange={(e) => set({ slug: e.target.value })} />
               </Field>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Kategoriya (UZ)"><TextInput value={editing.category_uz ?? ""} onChange={(e) => set({ category_uz: e.target.value })} /></Field>
               <Field label="Kategoriya (EN)"><TextInput value={editing.category_en ?? ""} onChange={(e) => set({ category_en: e.target.value })} /></Field>
             </div>

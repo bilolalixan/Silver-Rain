@@ -90,7 +90,7 @@ export default function TeamPage() {
         {editing && <>
           <FormSection title="Ma'lumot">
             <Field label="Ism familiya"><TextInput value={editing.name ?? ""} onChange={(e) => set({ name: e.target.value })} /></Field>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Lavozim (RU)"><TextInput value={editing.role_ru ?? ""} placeholder="Массажист" onChange={(e) => set({ role_ru: e.target.value })} /></Field>
               <Field label="Tajriba (RU)"><TextInput value={editing.experience_ru ?? ""} placeholder="8 лет опыта" onChange={(e) => set({ experience_ru: e.target.value })} /></Field>
             </div>
