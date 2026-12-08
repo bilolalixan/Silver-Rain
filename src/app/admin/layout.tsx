@@ -82,17 +82,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const sidebar = (
     <div className="flex h-full flex-col">
       <Link href="/admin" className="flex items-center gap-3 px-3 pt-1 pb-6">
-        <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#430000] text-[15px] font-semibold text-white">SR</span>
-        <span className="leading-tight">
-          <span className="block text-[15px] font-semibold text-neutral-900">Silver Rain</span>
-          <span className="block text-xs text-neutral-400">Boshqaruv paneli</span>
+        <span className="flex flex-col gap-1.5">
+          <img src="/logo-dark.svg" alt="Silver Rain" style={{ height: 28, width: "auto" }} />
+          <span className="text-xs text-neutral-400">Boshqaruv paneli</span>
         </span>
       </Link>
 
       <nav className="flex-1 space-y-6 overflow-y-auto pr-1">
         {NAV.map((group) => (
           <div key={group.title}>
-            <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-400">{group.title}</p>
+            <p className="px-3 pb-2 text-[11px] font-semibold text-neutral-400">{group.title}</p>
             <div className="space-y-0.5">
               {group.items.map((item) => {
                 const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
@@ -102,14 +101,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     key={item.href}
                     href={item.href}
                     className={cn(
-                      "group flex h-10 items-center gap-3 rounded-2xl px-3 text-sm font-medium transition-colors",
-                      active ? "bg-neutral-900 text-white shadow-[0_6px_16px_-8px_rgba(0,0,0,0.5)]" : "text-neutral-600 hover:bg-black/[0.04] hover:text-neutral-900",
+                      "group flex h-10 items-center gap-3 rounded-[8px] px-3 text-sm font-medium transition-colors",
+                      active ? "bg-neutral-900 text-white" : "text-neutral-600 hover:bg-black/[0.04] hover:text-neutral-900",
                     )}
                   >
                     <item.icon className={cn("h-[18px] w-[18px]", active ? "text-white" : "text-neutral-400 group-hover:text-neutral-700")} />
                     <span className="flex-1">{item.label}</span>
                     {badge !== null && (
-                      <span className={cn("min-w-5 rounded-full px-1.5 text-center text-[11px] font-semibold leading-5", active ? "bg-white text-neutral-900" : "bg-[#430000] text-white")}>
+                      <span className={cn("min-w-5 rounded-[8px] px-1.5 text-center text-[11px] font-semibold leading-5", active ? "bg-white text-neutral-900" : "bg-[#111111] text-white")}>
                         {badge}
                       </span>
                     )}
@@ -121,19 +120,19 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         ))}
       </nav>
 
-      <div className="space-y-0.5 border-t border-black/[0.05] pt-3">
+      <div className="space-y-0.5 border-t border-[#E4E4E4] pt-3">
         <a
           href="/"
           target="_blank"
           rel="noreferrer"
-          className="flex h-10 items-center gap-3 rounded-2xl px-3 text-sm font-medium text-neutral-600 hover:bg-black/[0.04] hover:text-neutral-900"
+          className="flex h-10 items-center gap-3 rounded-[8px] px-3 text-sm font-medium text-neutral-600 hover:bg-black/[0.04] hover:text-neutral-900"
         >
           <ExternalLink className="h-[18px] w-[18px] text-neutral-400" /> Saytni ochish
         </a>
         <button
           type="button"
           onClick={logout}
-          className="flex h-10 w-full items-center gap-3 rounded-2xl px-3 text-sm font-medium text-neutral-600 hover:bg-red-50 hover:text-red-600"
+          className="flex h-10 w-full items-center gap-3 rounded-[8px] px-3 text-sm font-medium text-neutral-600 hover:bg-red-50 hover:text-red-600"
         >
           <LogOut className="h-[18px] w-[18px]" /> Chiqish
         </button>
@@ -143,38 +142,37 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <FeedbackProvider>
-      <div className="min-h-screen bg-[#F1F1EE] bg-[radial-gradient(1200px_600px_at_100%_-10%,#E9EEF3_0%,transparent_60%),radial-gradient(900px_500px_at_-10%_110%,#F3ECE6_0%,transparent_55%)] text-neutral-900 antialiased">
+      <div className="min-h-screen bg-[#F4F4F4] text-[#111111] antialiased">
         {/* Desktop sidebar */}
-        <aside className="fixed inset-y-3 left-3 z-30 hidden w-[248px] rounded-[28px] border border-black/[0.04] bg-white/80 p-4 shadow-[0_8px_30px_-12px_rgba(0,0,0,0.12)] backdrop-blur-xl lg:block">
+        <aside className="fixed inset-y-0 left-0 z-30 hidden w-[256px] border-r border-[#E4E4E4] bg-white px-4 py-6 lg:block">
           {sidebar}
         </aside>
 
         {/* Mobile top bar */}
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-black/[0.04] bg-white/80 px-4 py-3 backdrop-blur-xl lg:hidden">
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#E4E4E4] bg-white px-4 py-3 lg:hidden">
           <Link href="/admin" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#430000] text-sm font-semibold text-white">SR</span>
-            <span className="text-[15px] font-semibold">Silver Rain</span>
+            <img src="/logo-dark.svg" alt="Silver Rain" style={{ height: 26, width: "auto" }} />
           </Link>
           <button
             type="button"
             aria-label="Menyu"
             onClick={() => setMobileOpen(true)}
-            className="relative flex h-10 w-10 items-center justify-center rounded-full border border-black/[0.08] bg-white"
+            className="relative flex h-10 w-10 items-center justify-center rounded-full border border-[#E4E4E4] bg-white"
           >
             <Menu className="h-5 w-5" />
-            {!!newBookings && <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-[#430000] ring-2 ring-white" />}
+            {!!newBookings && <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-[#111111] ring-2 ring-white" />}
           </button>
         </header>
 
         {mobileOpen && (
           <div className="fixed inset-0 z-50 lg:hidden">
             <div className="absolute inset-0 bg-neutral-900/25 backdrop-blur-[2px]" onClick={() => setMobileOpen(false)} />
-            <div className="absolute inset-y-2 left-2 w-[280px] rounded-[28px] bg-white p-4 shadow-2xl animate-in slide-in-from-left-8 duration-200">
+            <div className="absolute inset-y-2 left-2 w-[280px] rounded-[8px] bg-white p-4 shadow-2xl animate-in slide-in-from-left-8 duration-200">
               <button
                 type="button"
                 aria-label="Yopish"
                 onClick={() => setMobileOpen(false)}
-                className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-black/[0.08]"
+                className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-[#E4E4E4]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -183,7 +181,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
         )}
 
-        <main className="px-4 py-6 sm:px-6 lg:ml-[264px] lg:px-8 lg:py-8">
+        <main className="px-4 py-6 sm:px-6 lg:ml-[256px] lg:px-8 lg:py-8">
           <div className="mx-auto max-w-[1280px]">{children}</div>
         </main>
       </div>

@@ -83,8 +83,8 @@ export default async function AdminDashboard() {
             key={s.label}
             href={s.href}
             className={
-              "group rounded-[24px] p-5 transition-transform hover:-translate-y-0.5 " +
-              (s.dark ? "bg-neutral-900 text-white shadow-[0_12px_30px_-12px_rgba(0,0,0,0.5)]" : "bg-white border border-black/[0.04] shadow-[0_1px_2px_rgba(0,0,0,0.04)]")
+              "group rounded-[8px] p-5 transition-transform hover:-translate-y-0.5 " +
+              (s.dark ? "bg-neutral-900 text-white" : "bg-white border border-[#E4E4E4]")
             }
           >
             <div className="flex items-center justify-between">
@@ -106,14 +106,14 @@ export default async function AdminDashboard() {
             icon={<Inbox className="h-4 w-4" />}
             title="Javob kutayotgan bronlar"
             subtitle="Eng yangisi tepada"
-            action={<Link href="/admin/bookings" className="flex h-8 items-center gap-1 rounded-full border border-black/[0.08] px-3 text-[13px] font-medium hover:bg-neutral-50">Hammasi <ArrowUpRight className="h-3.5 w-3.5" /></Link>}
+            action={<Link href="/admin/bookings" className="flex h-8 items-center gap-1 rounded-[8px] border border-[#E4E4E4] px-3 text-[13px] font-medium hover:bg-neutral-50">Hammasi <ArrowUpRight className="h-3.5 w-3.5" /></Link>}
           />
           <div className="px-3 pb-3">
             {pending.length === 0 ? (
-              <div className="rounded-2xl bg-neutral-50 px-4 py-10 text-center text-sm text-neutral-500">Yangi bronlar yo&apos;q 🎉</div>
+              <div className="rounded-[8px] bg-neutral-50 px-4 py-10 text-center text-sm text-neutral-500">Yangi bronlar yo&apos;q 🎉</div>
             ) : (
               pending.map((b) => (
-                <Link key={b.id} href={`/admin/bookings?id=${b.id}`} className="flex items-center gap-3 rounded-2xl px-2 py-2.5 hover:bg-neutral-50">
+                <Link key={b.id} href={`/admin/bookings?id=${b.id}`} className="flex items-center gap-3 rounded-[8px] px-2 py-2.5 hover:bg-neutral-50">
                   <Avatar name={b.name} size={40} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold">{b.name}</p>
@@ -133,14 +133,14 @@ export default async function AdminDashboard() {
           <PanelHeader
             icon={<MessageSquareText className="h-4 w-4" />}
             title="So'nggi fikrlar"
-            action={<Link href="/admin/feedback" className="flex h-8 items-center gap-1 rounded-full border border-black/[0.08] px-3 text-[13px] font-medium hover:bg-neutral-50">Hammasi <ArrowUpRight className="h-3.5 w-3.5" /></Link>}
+            action={<Link href="/admin/feedback" className="flex h-8 items-center gap-1 rounded-[8px] border border-[#E4E4E4] px-3 text-[13px] font-medium hover:bg-neutral-50">Hammasi <ArrowUpRight className="h-3.5 w-3.5" /></Link>}
           />
           <div className="space-y-2 px-4 pb-4">
             {feedback.length === 0 ? (
-              <div className="rounded-2xl bg-neutral-50 px-4 py-10 text-center text-sm text-neutral-500">Hozircha fikrlar yo&apos;q</div>
+              <div className="rounded-[8px] bg-neutral-50 px-4 py-10 text-center text-sm text-neutral-500">Hozircha fikrlar yo&apos;q</div>
             ) : (
               feedback.map((f) => (
-                <div key={f.id} className="rounded-2xl bg-neutral-50 p-3.5">
+                <div key={f.id} className="rounded-[8px] bg-neutral-50 p-3.5">
                   <div className="flex items-center justify-between gap-2">
                     <p className="truncate text-sm font-semibold">{f.name}</p>
                     <span className="shrink-0 text-[11px] text-neutral-400">{timeAgo(f.created_at)}</span>
@@ -157,20 +157,20 @@ export default async function AdminDashboard() {
         <PanelHeader title="Saytni tahrirlash" subtitle="Bo'limni tanlang — o'zgarishlar saytda taxminan 30 soniyada ko'rinadi" />
         <div className="grid gap-2 px-3 pb-3 sm:grid-cols-2 lg:grid-cols-3">
           {sections.map((s) => (
-            <Link key={s.href} href={s.href} className="group flex items-center gap-3 rounded-2xl bg-neutral-50 p-3.5 transition-colors hover:bg-neutral-100">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-neutral-700 shadow-sm"><s.icon className="h-[18px] w-[18px]" /></span>
+            <Link key={s.href} href={s.href} className="group flex items-center gap-3 rounded-[8px] bg-neutral-50 p-3.5 transition-colors hover:bg-neutral-100">
+              <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-white text-neutral-700"><s.icon className="h-[18px] w-[18px]" /></span>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold">{s.label}</p>
                 <p className="truncate text-xs text-neutral-500">{s.desc}</p>
               </div>
-              {s.n !== null && <span className="rounded-full bg-white px-2 text-xs font-semibold text-neutral-600">{s.n ?? 0}</span>}
+              {s.n !== null && <span className="rounded-[8px] bg-white px-2 text-xs font-semibold text-neutral-600">{s.n ?? 0}</span>}
               <ArrowUpRight className="h-4 w-4 text-neutral-300 group-hover:text-neutral-700" />
             </Link>
           ))}
         </div>
       </Panel>
 
-      <details className="group rounded-[24px] border border-dashed border-red-200 bg-white/60 p-5">
+      <details className="group rounded-[8px] border border-dashed border-red-200 bg-white/60 p-5">
         <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-medium text-neutral-500">
           <ShieldAlert className="h-4 w-4 text-red-500" /> Texnik amallar (faqat zarur bo&apos;lsa)
         </summary>

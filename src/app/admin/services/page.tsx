@@ -162,7 +162,7 @@ export default function ServicesPage() {
             />
             <Field label="Filial">
               <select
-                className="h-11 w-full rounded-xl border border-black/[0.08] bg-white px-3 text-sm"
+                className="h-11 w-full rounded-[8px] border border-[#E4E4E4] bg-white px-3 text-sm"
                 value={editing.branch ?? ""}
                 onChange={(e) => set({ branch: e.target.value })}
               >

@@ -136,7 +136,7 @@ export default function BranchesPage() {
                 href={`https://www.google.com/maps?q=${editing.lat},${editing.lng}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex h-11 items-center gap-2 rounded-full border border-black/[0.08] px-4 text-sm font-medium hover:bg-neutral-50"
+                className="inline-flex h-11 items-center gap-2 rounded-[8px] border border-[#E4E4E4] px-4 text-sm font-medium hover:bg-neutral-50"
               >
                 <ExternalLink className="h-4 w-4" /> Xaritada tekshirish
               </a>
@@ -148,12 +148,12 @@ export default function BranchesPage() {
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {photos.map((url, i) => (
                   <div key={`${url}-${i}`} className="group relative">
-                    <Thumb src={url} className="aspect-[4/3] w-full rounded-2xl" />
-                    {i === 0 && <span className="absolute left-2 top-2 rounded-full bg-neutral-900 px-2 py-0.5 text-[11px] font-medium text-white">Asosiy</span>}
+                    <Thumb src={url} className="aspect-[4/3] w-full rounded-[8px]" />
+                    {i === 0 && <span className="absolute left-2 top-2 rounded-[8px] bg-neutral-900 px-2 py-0.5 text-[11px] font-medium text-white">Asosiy</span>}
                     <div className="absolute right-2 top-2 flex gap-1">
                       {i > 0 && (
                         <button type="button" onClick={() => set({ photos: [url, ...photos.filter((_, j) => j !== i)] })}
-                          className="rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-medium shadow-sm">Asosiy qilish</button>
+                          className="rounded-[8px] bg-white/90 px-2 py-0.5 text-[11px] font-medium">Asosiy qilish</button>
                       )}
                       <IconButton label="Olib tashlash" className="h-7 w-7" onClick={() => set({ photos: photos.filter((_, j) => j !== i) })}>
                         <Trash2 className="h-3.5 w-3.5" />

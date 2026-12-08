@@ -71,7 +71,7 @@ export default function AdminSeedButton() {
                 <span>O'rniga <strong className="text-foreground">data.ts faylidagi boshlang'ich ma'lumotlar</strong> yuklanadi (loyiha ishga tushirilgandagi dastlabki holat)</span>
               </li>
             </ul>
-            <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-amber-800">
+            <div className="bg-amber-50 border border-amber-200 rounded-[8px] p-3 text-amber-800">
               Bu funksiya <strong>faqat yangi bo'limlarni birinchi marta</strong> DB ga yuklash uchun kerak. Agar siz shuni qilmoqchi bo'lsangiz — avval admin paneldan muhim ma'lumotlarni nusxa oling.
             </div>
           </div>

@@ -51,13 +51,13 @@ export default function HeroPage() {
             <ItemCard
               key={s.id}
               media={
-                <button type="button" onClick={() => setEditing(s)} className="relative block aspect-[16/10] overflow-hidden rounded-[18px] bg-neutral-200 text-left">
+                <button type="button" onClick={() => setEditing(s)} className="relative block aspect-[16/10] overflow-hidden rounded-[8px] bg-neutral-200 text-left">
                   {s.image && <img src={s.image} alt="" className="absolute inset-0 h-full w-full object-cover" />}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
                   <span className="absolute left-3 top-3"><Pill tone="dark">{i + 1}-slayd</Pill></span>
                   {!s.active && <span className="absolute right-3 top-3"><Pill className="bg-white text-neutral-800">Yashirin</Pill></span>}
                   <div className="absolute inset-x-4 bottom-4 text-white">
-                    {s.label_ru && <p className="text-[10px] uppercase tracking-[0.15em] text-white/70">{s.label_ru}</p>}
+                    {s.label_ru && <p className="text-[10px] text-white/70">{s.label_ru}</p>}
                     <p className="mt-1 line-clamp-2 whitespace-pre-line text-lg font-semibold leading-tight">{s.title_ru || "Sarlavhasiz"}</p>
                   </div>
                 </button>
