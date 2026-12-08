@@ -27,9 +27,9 @@ export function ItemCard({
   children?: ReactNode;
 }) {
   return (
-    <Panel className={cn("group flex flex-col overflow-hidden p-2 transition-shadow hover:shadow-[0_16px_40px_-20px_rgba(0,0,0,0.25)]", active === false && "opacity-70")}>
+    <Panel className={cn("group flex flex-col overflow-hidden p-2 transition-shadow", active === false && "opacity-70")}>
       {media ?? (image !== undefined && (
-        <button type="button" onClick={onEdit} className="relative block overflow-hidden rounded-[18px]" aria-label="Tahrirlash">
+        <button type="button" onClick={onEdit} className="relative block overflow-hidden rounded-[8px]" aria-label="Tahrirlash">
           <Thumb src={image} className={cn("w-full transition-transform duration-300 group-hover:scale-[1.02]", imageClass)} />
           {active === false && (
             <span className="absolute left-2.5 top-2.5"><Pill tone="dark">Yashirin</Pill></span>

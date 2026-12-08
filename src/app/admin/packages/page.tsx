@@ -157,7 +157,7 @@ export default function PackagesPage() {
                 <TextInput value={editing.value.subtitle ?? ""} onChange={(e) => set({ subtitle: e.target.value })} />
               </Field>
               <Field label="Filial">
-                <select className="h-11 w-full rounded-xl border border-black/[0.08] bg-white px-3 text-sm"
+                <select className="h-11 w-full rounded-[8px] border border-[#E4E4E4] bg-white px-3 text-sm"
                   value={editing.value.branch ?? "Silver Rain"} onChange={(e) => set({ branch: e.target.value })}>
                   {BRANCHES.map((b) => <option key={b} value={b}>{b}</option>)}
                 </select>

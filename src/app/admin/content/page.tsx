@@ -201,12 +201,12 @@ export default function ContentPage() {
       />
 
       {loading ? (
-        <div className="space-y-4">{Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-64 rounded-[24px]" />)}</div>
+        <div className="space-y-4">{Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-64 rounded-[8px]" />)}</div>
       ) : (
         <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
           <nav className="hidden lg:block">
             <div className="sticky top-8 space-y-0.5">
-              <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-400">Bo&apos;limlar</p>
+              <p className="px-3 pb-2 text-[11px] font-semibold text-neutral-400">Bo&apos;limlar</p>
               {FIELDS.map((s) => {
                 const dirty = s.items.some((i) => dirtyKeys.includes(i.key));
                 return (
@@ -215,8 +215,8 @@ export default function ContentPage() {
                     type="button"
                     onClick={() => scrollTo(s.section)}
                     className={cn(
-                      "flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-[13px] transition-colors",
-                      activeSection === slug(s.section) ? "bg-white font-medium text-neutral-900 shadow-sm" : "text-neutral-500 hover:text-neutral-900",
+                      "flex w-full items-center gap-2 rounded-[8px] px-3 py-2 text-left text-[13px] transition-colors",
+                      activeSection === slug(s.section) ? "bg-white font-medium text-neutral-900" : "text-neutral-500 hover:text-neutral-900",
                     )}
                   >
                     <span className="flex-1">{s.section}</span>
@@ -273,9 +273,9 @@ export default function ContentPage() {
         "fixed inset-x-0 bottom-5 z-40 flex justify-center px-4 transition-all duration-300 lg:pl-[264px]",
         dirtyKeys.length ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0",
       )}>
-        <div className="flex items-center gap-3 rounded-full bg-neutral-900 py-2 pl-5 pr-2 text-white shadow-2xl">
+        <div className="flex items-center gap-3 rounded-[8px] bg-neutral-900 py-2 pl-5 pr-2 text-white shadow-2xl">
           <span className="text-sm">{dirtyKeys.length} ta saqlanmagan o&apos;zgarish</span>
-          <button type="button" onClick={() => setData(saved)} className="h-9 rounded-full px-3 text-sm text-white/70 hover:text-white">Bekor</button>
+          <button type="button" onClick={() => setData(saved)} className="h-9 rounded-[8px] px-3 text-sm text-white/70 hover:text-white">Bekor</button>
           <Button loading={saving} onClick={saveAll} icon={<Save className="h-4 w-4" />} className="bg-white text-neutral-900 hover:bg-neutral-100">
             Saqlash
           </Button>

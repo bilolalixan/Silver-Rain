@@ -42,7 +42,7 @@ export function TrListEditor({ label, items, onChange, addLabel = "Qator qo'shis
   return (
     <div className="space-y-3">
       {items.map((item, i) => (
-        <div key={i} className="rounded-2xl border border-black/[0.06] p-3">
+        <div key={i} className="rounded-[8px] border border-[#E4E4E4] p-3">
           <div className="mb-2 flex items-center justify-between">
             <span className="text-xs font-medium text-neutral-500">{label} {i + 1}</span>
             <RowTools index={i} count={items.length}
@@ -67,7 +67,7 @@ export function PriceOptionsEditor({ items, onChange, withExtra }: {
   return (
     <div className="space-y-3">
       {items.map((item, i) => (
-        <div key={i} className="space-y-3 rounded-2xl border border-black/[0.06] p-3">
+        <div key={i} className="space-y-3 rounded-[8px] border border-[#E4E4E4] p-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-neutral-500">Variant {i + 1}</span>
             <RowTools index={i} count={items.length}

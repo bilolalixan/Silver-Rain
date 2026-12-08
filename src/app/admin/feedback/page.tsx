@@ -31,7 +31,7 @@ export default function FeedbackPage() {
       />
 
       {loading ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-44 rounded-[24px]" />)}</div>
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-44 rounded-[8px]" />)}</div>
       ) : visible.length === 0 ? (
         <Panel><EmptyState icon={<MessageSquareText className="h-6 w-6" />} title="Fikrlar topilmadi" text={query ? "Qidiruv so'zini o'zgartirib ko'ring." : "Mijozlar fikr qoldirganda shu yerda paydo bo'ladi."} /></Panel>
       ) : (
@@ -44,11 +44,11 @@ export default function FeedbackPage() {
                   <p className="truncate text-sm font-semibold">{f.name}</p>
                   <p className="text-xs text-neutral-400" title={formatDate(f.created_at, true)}>{timeAgo(f.created_at)}</p>
                 </div>
-                <a href={`tel:${f.phone}`} title={`Qo'ng'iroq: ${f.phone}`} className="flex h-9 w-9 items-center justify-center rounded-full border border-black/[0.08] text-neutral-600 hover:bg-neutral-50">
+                <a href={`tel:${f.phone}`} title={`Qo'ng'iroq: ${f.phone}`} className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E4E4E4] text-neutral-600 hover:bg-neutral-50">
                   <Phone className="h-4 w-4" />
                 </a>
               </div>
-              <p className="mt-4 flex-1 whitespace-pre-wrap rounded-2xl bg-neutral-50 p-4 text-sm leading-relaxed text-neutral-700">
+              <p className="mt-4 flex-1 whitespace-pre-wrap rounded-[8px] bg-neutral-50 p-4 text-sm leading-relaxed text-neutral-700">
                 {f.message || "Matn yozilmagan"}
               </p>
               <p className="mt-3 text-xs text-neutral-400">{f.phone}</p>

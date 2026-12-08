@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  CalendarCheck, Check, Clock, MapPin, MessageCircle, Phone, RefreshCw, RotateCcw, Send, Sparkles, X,
+  CalendarCheck, Check, Clock, Download, MapPin, MessageCircle, Phone, RefreshCw, RotateCcw, Send, Sparkles, X,
 } from "lucide-react";
 import type { Booking } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
@@ -11,6 +11,29 @@ import {
   StatusPill, formatDate, matches, timeAgo, useFeedback,
 } from "../_ui/kit";
 import { useCrud } from "../_ui/useCrud";
+import { Breakdown, MonthlyChart, StatTiles, dayKey, isGift, lastMonths, monthKey, monthLabel } from "./stats";
+
+const BRANCHES = ["Silver Rain", "Silver Rain Bali", "Silver Rain Ayol"];
+type Kind = "all" | "booking" | "gift";
+
+const selectCls = "h-10 rounded-[8px] border border-[#E4E4E4] bg-white px-3 pr-8 text-sm text-neutral-900 outline-none focus:border-neutral-400";
+
+/** Download the rows on screen as a CSV file that opens in Excel. */
+function exportCsv(rows: Booking[]) {
+  const head = ["Sana", "Ism", "Telefon", "Xizmat", "Filial", "Kelish sanasi", "Vaqt", "Holat", "Izoh"];
+  const status = { new: "Yangi", confirmed: "Tasdiqlangan", cancelled: "Bekor qilingan" } as Record<string, string>;
+  const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const lines = rows.map((b) => [
+    new Date(b.created_at).toLocaleString("ru-RU", { timeZone: "Asia/Tashkent" }), b.name, b.phone, b.service, b.branch,
+    b.date, b.time, status[b.status] ?? b.status, b.message,
+  ].map(esc).join(";"));
+  const blob = new Blob(["\ufeff" + [head.map(esc).join(";"), ...lines].join("\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `bronlar-${dayKey(Date.now())}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
 
 type Filter = "all" | Booking["status"];
 
@@ -34,15 +57,15 @@ function BookingDetail({ b, onStatus, busy }: { b: Booking; onStatus: (s: Bookin
         <a href={`tel:${b.phone}`} className="mt-1 text-sm text-neutral-500 hover:text-neutral-900">{b.phone}</a>
 
         <div className="mt-5 flex flex-wrap justify-center gap-2">
-          <a href={`tel:${b.phone}`} className="inline-flex h-10 items-center gap-2 rounded-full bg-neutral-900 px-5 text-sm font-medium text-white hover:bg-neutral-800">
+          <a href={`tel:${b.phone}`} className="inline-flex h-10 items-center gap-2 rounded-[8px] bg-neutral-900 px-5 text-sm font-medium text-white hover:bg-neutral-800">
             <Phone className="h-4 w-4" /> Qo&apos;ng&apos;iroq
           </a>
           {digits.length >= 9 && (
             <>
-              <a href={`https://t.me/+${digits}`} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-full border border-black/[0.08] bg-white px-4 text-sm font-medium hover:bg-neutral-50">
+              <a href={`https://t.me/+${digits}`} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-[8px] border border-[#E4E4E4] bg-white px-4 text-sm font-medium hover:bg-neutral-50">
                 <Send className="h-4 w-4" /> Telegram
               </a>
-              <a href={`https://wa.me/${digits}`} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-full border border-black/[0.08] bg-white px-4 text-sm font-medium hover:bg-neutral-50">
+              <a href={`https://wa.me/${digits}`} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-[8px] border border-[#E4E4E4] bg-white px-4 text-sm font-medium hover:bg-neutral-50">
                 <MessageCircle className="h-4 w-4" /> WhatsApp
               </a>
             </>
@@ -50,8 +73,8 @@ function BookingDetail({ b, onStatus, busy }: { b: Booking; onStatus: (s: Bookin
         </div>
       </div>
 
-      <div className="mx-6 mb-4 rounded-2xl border border-black/[0.06] p-1.5">
-        <p className="px-2 pb-1.5 pt-1 text-[11px] font-medium uppercase tracking-wide text-neutral-400">Bron holati</p>
+      <div className="mx-6 mb-4 rounded-[8px] border border-[#E4E4E4] p-1.5">
+        <p className="px-2 pb-1.5 pt-1 text-[11px] font-medium text-neutral-400">Bron holati</p>
         <div className="grid grid-cols-3 gap-1">
           {([
             { s: "new", label: "Yangi", icon: RotateCcw, on: "bg-neutral-900 text-white" },
@@ -65,7 +88,7 @@ function BookingDetail({ b, onStatus, busy }: { b: Booking; onStatus: (s: Bookin
               onClick={() => b.status !== o.s && onStatus(o.s)}
               aria-pressed={b.status === o.s}
               className={cn(
-                "flex h-10 items-center justify-center gap-1.5 rounded-xl text-[13px] font-medium transition-colors disabled:opacity-60",
+                "flex h-10 items-center justify-center gap-1.5 rounded-[8px] text-[13px] font-medium transition-colors disabled:opacity-60",
                 b.status === o.s ? o.on : "text-neutral-600 hover:bg-neutral-100",
               )}
             >
@@ -78,15 +101,15 @@ function BookingDetail({ b, onStatus, busy }: { b: Booking; onStatus: (s: Bookin
 
       <div className="mx-6 grid grid-cols-2 gap-2">
         {facts.map((f) => (
-          <div key={f.label} className="rounded-2xl bg-neutral-50 p-3.5">
-            <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-neutral-400"><f.icon className="h-3.5 w-3.5" />{f.label}</p>
+          <div key={f.label} className="rounded-[8px] bg-neutral-50 p-3.5">
+            <p className="flex items-center gap-1.5 text-[11px] font-medium text-neutral-400"><f.icon className="h-3.5 w-3.5" />{f.label}</p>
             <p className="mt-1 text-sm font-medium text-neutral-900">{f.value || "—"}</p>
           </div>
         ))}
       </div>
 
-      <div className="mx-6 mt-2 rounded-2xl bg-neutral-50 p-4">
-        <p className="text-[11px] font-medium uppercase tracking-wide text-neutral-400">Mijoz izohi</p>
+      <div className="mx-6 mt-2 rounded-[8px] bg-neutral-50 p-4">
+        <p className="text-[11px] font-medium text-neutral-400">Mijoz izohi</p>
         <p className="mt-1 whitespace-pre-wrap text-sm text-neutral-700">{b.message || "Izoh qoldirilmagan"}</p>
       </div>
 
@@ -102,6 +125,11 @@ export default function BookingsPage() {
   const { toast } = useFeedback();
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
+  const [period, setPeriod] = useState("all"); // all | today | 7 | 30 | YYYY-MM
+  const [branch, setBranch] = useState("all");
+  const [kind, setKind] = useState<Kind>("all");
+  // "Today" for the period filters; refreshed whenever the list is reloaded.
+  const [now, setNow] = useState(() => Date.now());
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -120,15 +148,43 @@ export default function BookingsPage() {
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
-  const counts = useMemo(() => ({
-    all: items.length,
-    new: items.filter((b) => b.status === "new").length,
-    confirmed: items.filter((b) => b.status === "confirmed").length,
-    cancelled: items.filter((b) => b.status === "cancelled").length,
-  }), [items]);
+  // Every filter except status: the status tabs then count within it.
+  const scoped = useMemo(() => {
+    const today = dayKey(now);
+    const since = (d: number) => now - d * 86400_000;
+    return items.filter((b) => {
+      if (period === "today" && dayKey(b.created_at) !== today) return false;
+      if ((period === "7" || period === "30") && new Date(b.created_at).getTime() < since(Number(period))) return false;
+      if (/^\d{4}-\d{2}$/.test(period) && monthKey(b.created_at) !== period) return false;
+      if (branch !== "all" && b.branch !== branch) return false;
+      if (kind !== "all" && isGift(b) !== (kind === "gift")) return false;
+      return matches(query, b.name, b.phone, b.service, b.branch, b.message);
+    });
+  }, [items, period, branch, kind, query, now]);
 
-  const visible = items.filter((b) =>
-    (filter === "all" || b.status === filter) && matches(query, b.name, b.phone, b.service, b.branch, b.message));
+  const counts = useMemo(() => ({
+    all: scoped.length,
+    new: scoped.filter((b) => b.status === "new").length,
+    confirmed: scoped.filter((b) => b.status === "confirmed").length,
+    cancelled: scoped.filter((b) => b.status === "cancelled").length,
+  }), [scoped]);
+
+  const visible = scoped.filter((b) => filter === "all" || b.status === filter);
+
+  const byBranch = BRANCHES.map((k) => ({ key: k, count: scoped.filter((b) => b.branch === k).length }));
+  const byService = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const b of scoped) {
+      const k = (b.service || "Ko'rsatilmagan").replace(/^🎁\s*/, "");
+      m.set(k, (m.get(k) ?? 0) + 1);
+    }
+    return [...m.entries()].map(([key, count]) => ({ key, count })).sort((a, b) => b.count - a.count).slice(0, 6);
+  }, [scoped]);
+
+  const filtered = period !== "all" || branch !== "all" || kind !== "all" || filter !== "all" || !!query;
+  const clear = () => { setPeriod("all"); setBranch("all"); setKind("all"); setFilter("all"); setQuery(""); };
+  const months = lastMonths(12, now).reverse();
+  const chartMonth = /^\d{4}-\d{2}$/.test(period) ? period : null;
 
   const selected = items.find((b) => b.id === selectedId) ?? (loading ? null : visible[0]) ?? null;
 
@@ -149,13 +205,55 @@ export default function BookingsPage() {
     <div>
       <PageHeader
         title="Bronlar"
-        subtitle="Saytdan kelgan barcha yozilishlar. Mijozni tanlang — o'ngda to'liq ma'lumot va tugmalar chiqadi."
-        actions={
-          <Button variant="secondary" icon={<RefreshCw className="h-4 w-4" />} onClick={async () => { await reload(); toast("Yangilandi"); }}>
+        subtitle="Saytdan kelgan barcha yozilishlar va sertifikat so'rovlari. Mijozni tanlang — o'ngda to'liq ma'lumot va tugmalar chiqadi."
+        actions={<>
+          <Button variant="secondary" icon={<Download className="h-4 w-4" />} disabled={!visible.length} onClick={() => exportCsv(visible)}>
+            Excel&apos;ga yuklash
+          </Button>
+          <Button variant="secondary" icon={<RefreshCw className="h-4 w-4" />} onClick={async () => { await reload(); setNow(Date.now()); toast("Yangilandi"); }}>
             Yangilash
           </Button>
-        }
+        </>}
       />
+
+      {!loading && (
+        <div className="mb-6 space-y-4">
+          <StatTiles items={scoped} all={items} now={now} />
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)_minmax(0,1fr)]">
+            <MonthlyChart all={items} now={now} month={chartMonth} onMonth={(m) => setPeriod(m ?? "all")} />
+            <Breakdown title="Filiallar bo'yicha" subtitle="Bosing — shu filial filtrlanadi" rows={byBranch}
+              active={branch} onPick={(k) => setBranch(branch === k ? "all" : k)} />
+            <Breakdown title="Ko'p so'ralgan" subtitle="Tanlangan davrdagi top xizmatlar" rows={byService} />
+          </div>
+        </div>
+      )}
+
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <select aria-label="Davr" value={period} onChange={(e) => setPeriod(e.target.value)} className={selectCls}>
+          <option value="all">Butun davr</option>
+          <option value="today">Bugun</option>
+          <option value="7">Oxirgi 7 kun</option>
+          <option value="30">Oxirgi 30 kun</option>
+          <optgroup label="Oy bo'yicha">
+            {months.map((m) => <option key={m} value={m}>{monthLabel(m)}</option>)}
+          </optgroup>
+        </select>
+        <select aria-label="Filial" value={branch} onChange={(e) => setBranch(e.target.value)} className={selectCls}>
+          <option value="all">Barcha filiallar</option>
+          {BRANCHES.map((b) => <option key={b} value={b}>{b}</option>)}
+        </select>
+        <select aria-label="Turi" value={kind} onChange={(e) => setKind(e.target.value as Kind)} className={selectCls}>
+          <option value="all">Bron va sertifikat</option>
+          <option value="booking">Faqat bronlar</option>
+          <option value="gift">Faqat sertifikatlar</option>
+        </select>
+        {filtered && (
+          <button type="button" onClick={clear} className="inline-flex h-10 items-center gap-1.5 rounded-[8px] px-3 text-sm text-neutral-500 hover:bg-black/[0.04] hover:text-neutral-900">
+            <X className="h-4 w-4" /> Filtrni tozalash
+          </button>
+        )}
+        <span className="ml-auto text-sm text-neutral-500 tabular-nums">{visible.length} ta topildi</span>
+      </div>
 
       <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <Segmented<Filter>
@@ -178,7 +276,7 @@ export default function BookingsPage() {
           ) : visible.length === 0 ? (
             <EmptyState icon={<CalendarCheck className="h-6 w-6" />} title="Bronlar topilmadi" text={query ? "Qidiruv so'zini o'zgartirib ko'ring." : "Bu bo'limda hozircha bron yo'q."} />
           ) : (
-            <ul className="divide-y divide-black/[0.04]">
+            <ul className="divide-y divide-[#E4E4E4]">
               {visible.map((b) => {
                 const active = selected?.id === b.id;
                 return (
@@ -193,7 +291,7 @@ export default function BookingsPage() {
                     >
                       <div className="relative">
                         <Avatar name={b.name} size={42} />
-                        {b.status === "new" && <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-[#430000] ring-2 ring-white" />}
+                        {b.status === "new" && <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-[#111111] ring-2 ring-white" />}
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
