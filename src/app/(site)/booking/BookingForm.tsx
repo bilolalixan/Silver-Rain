@@ -7,6 +7,7 @@ import { useBranches } from "@/lib/useBranches";
 import DatePicker from "@/components/DatePicker";
 import { useLang } from "@/lib/LanguageContext";
 import { TX, tr } from "@/lib/translations";
+import { trackLead } from "@/lib/track";
 
 const BOOKING_CONVERSION_LABEL = "AW-723116953/rfGXCKqXndIcEJnH59gC";
 
@@ -246,6 +247,13 @@ export default function BookingForm() {
         body: JSON.stringify(payload),
       });
       if (res.ok) {
+        const gift = requestType === "gift";
+        trackLead({
+          contentName: chosen?.value || form.service || (gift ? "Подарочный сертификат" : "Онлайн-запись"),
+          category: gift ? "gift_certificate" : "procedure",
+          branch,
+          value: chosen?.price,
+        });
         setStatus("success");
         setForm({ name: "", phone: "", service: "", date: "", time: "", message: "" });
         window.gtag?.("event", "conversion", { send_to: BOOKING_CONVERSION_LABEL });
