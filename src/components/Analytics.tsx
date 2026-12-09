@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Script from "next/script";
+import ContactTracker from "./ContactTracker";
 
 declare global {
   interface Window {
@@ -42,10 +43,11 @@ export default function Analytics() {
   // gate whether/when this script tag itself mounts.
   const scriptSrcId = GOOGLE_ADS_ID || GA_ID_DEFAULT;
 
-  if (!scriptSrcId && !META_PIXEL_ID) return null;
+  if (!scriptSrcId && !META_PIXEL_ID && !YANDEX_METRIKA_ID) return null;
 
   return (
     <>
+      <ContactTracker />
       {scriptSrcId && (
         <>
           <Script
