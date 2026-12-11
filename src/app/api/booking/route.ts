@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
-import { cleanField, sendTelegram, tgEscape } from "@/lib/telegram";
+import { cleanField, sendBookingMessage, sendTelegram, tgEscape } from "@/lib/telegram";
 
 export async function POST(req: NextRequest) {
   let body: Record<string, unknown>;
@@ -24,14 +24,18 @@ export async function POST(req: NextRequest) {
 
   // 1) Save to the database.
   let saved = false;
+  let bookingId: string | null = null;
   try {
-    const { error } = await getSupabaseAdmin().from("bookings").insert({
+    const { data, error } = await getSupabaseAdmin().from("bookings").insert({
       name, phone,
       service: service || null, date: date || null, time: time || null,
       message: message || null, branch: branch || null, status: "new",
-    });
+    }).select("id").single();
     if (error) console.error("Booking insert failed:", error.message);
-    else saved = true;
+    else {
+      saved = true;
+      bookingId = (data as { id?: string } | null)?.id ?? null;
+    }
   } catch (err) {
     console.error("Booking insert failed:", err);
   }
@@ -53,7 +57,19 @@ export async function POST(req: NextRequest) {
   ]
     .filter(Boolean)
     .join("\n");
-  const notified = await sendTelegram(text);
+  // With a saved booking the message carries the Забронировано / Отменено /
+  // Комментарий buttons; without one it goes out plain, as before.
+  let notified: boolean;
+  if (bookingId) {
+    const messageId = await sendBookingMessage(text, bookingId);
+    notified = messageId !== null;
+    if (messageId !== null) {
+      const { error } = await getSupabaseAdmin().from("bookings").update({ tg_message_id: messageId }).eq("id", bookingId);
+      if (error) console.error("Saving Telegram message id failed:", error.message);
+    }
+  } else {
+    notified = await sendTelegram(text);
+  }
 
   // The booking counts as received if it reached either the database or staff.
   if (!saved && !notified) {

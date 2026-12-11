@@ -16,6 +16,21 @@ export type Booking = {
   branch: string | null;
   status: "new" | "confirmed" | "cancelled";
   created_at: string;
+  status_by?: string | null;
+  status_at?: string | null;
+  tg_message_id?: number | null;
+};
+
+/** A status change or a comment on a booking (from Telegram or the admin panel). */
+export type BookingEvent = {
+  id: string;
+  booking_id: string;
+  kind: "status" | "comment";
+  status: Booking["status"] | null;
+  body: string | null;
+  author: string | null;
+  source: "telegram" | "admin";
+  created_at: string;
 };
 
 export type Service = {
