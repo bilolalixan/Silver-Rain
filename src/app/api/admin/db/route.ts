@@ -7,7 +7,7 @@ import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 // checking the admin session. Only listed tables and methods are allowed.
 
 const TABLES = new Set([
-  "blog_posts", "bookings", "branches", "feedback", "gallery_photos",
+  "blog_posts", "booking_events", "bookings", "branches", "feedback", "gallery_photos",
   "hero_slides", "packages", "reviews", "services", "site_content", "team_members",
 ]);
 const ACTIONS = new Set(["select", "insert", "update", "delete", "upsert"]);

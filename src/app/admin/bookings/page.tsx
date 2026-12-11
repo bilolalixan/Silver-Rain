@@ -11,6 +11,8 @@ import {
   StatusPill, formatDate, matches, timeAgo, useFeedback,
 } from "../_ui/kit";
 import { useCrud } from "../_ui/useCrud";
+import { BookingActivity, TelegramConnect } from "./activity";
+import { adminDb } from "@/lib/adminDb";
 import { Breakdown, MonthlyChart, StatTiles, dayKey, isGift, lastMonths, monthKey, monthLabel } from "./stats";
 
 const BRANCHES = ["Silver Rain", "Silver Rain Bali", "Silver Rain Ayol"];
@@ -97,6 +99,12 @@ function BookingDetail({ b, onStatus, busy }: { b: Booking; onStatus: (s: Bookin
             </button>
           ))}
         </div>
+        {b.status !== "new" && b.status_by && (
+          <p className="px-2 pb-1 pt-2 text-[12px] text-neutral-500">
+            {b.status === "confirmed" ? "Bron qildi" : "Bekor qildi"}: <b className="font-medium text-neutral-800">{b.status_by}</b>
+            {b.status_at ? ` · ${formatDate(b.status_at, true)}` : ""}
+          </p>
+        )}
       </div>
 
       <div className="mx-6 grid grid-cols-2 gap-2">
@@ -112,6 +120,8 @@ function BookingDetail({ b, onStatus, busy }: { b: Booking; onStatus: (s: Bookin
         <p className="text-[11px] font-medium text-neutral-400">Mijoz izohi</p>
         <p className="mt-1 whitespace-pre-wrap text-sm text-neutral-700">{b.message || "Izoh qoldirilmagan"}</p>
       </div>
+
+      <BookingActivity b={b} />
 
       <p className="mx-6 mt-3 text-xs text-neutral-400">Saytdan yuborilgan: {formatDate(b.created_at, true)}</p>
 
@@ -191,7 +201,8 @@ export default function BookingsPage() {
   async function setStatus(b: Booking, status: Booking["status"]) {
     setBusy(true);
     const label = status === "confirmed" ? "Bron tasdiqlandi" : status === "cancelled" ? "Bron bekor qilindi" : "Bron yangiga qaytarildi";
-    await patch(b.id, { status }, label);
+    await patch(b.id, { status, status_by: "Admin panel", status_at: new Date().toISOString() }, label);
+    await adminDb.from("booking_events").insert({ booking_id: b.id, kind: "status", status, author: "Admin panel", source: "admin" });
     setBusy(false);
     window.dispatchEvent(new Event("admin:bookings-changed"));
   }
@@ -215,6 +226,8 @@ export default function BookingsPage() {
           </Button>
         </>}
       />
+
+      <TelegramConnect />
 
       {!loading && (
         <div className="mb-6 space-y-4">
