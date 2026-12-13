@@ -170,7 +170,7 @@ begin
 end $$;
 
 -- ── One day, per branch: what the owner reads every night ──────────────────
-create or replace function public.os_day_report(p_day date default (now() at time zone 'Asia/Tashkent')::date)
+create or replace function public.os_day_report_all(p_day date default (now() at time zone 'Asia/Tashkent')::date)
 returns table (
   branch_id uuid, branch_name text,
   revenue bigint, refunds bigint, cash bigint, card bigint, online bigint, other bigint,
@@ -199,10 +199,30 @@ returns table (
   from public.branches b
   cross join d
   left join public.payments p on p.branch_id = b.id and p.created_at >= d.t0 and p.created_at < d.t1
-  where (auth.uid() is null or (public.os_can('reports', 'read') and b.id in (select public.os_branch_ids()))
-         or (public.os_can('dashboard', 'read') and b.id in (select public.os_branch_ids())))
   group by b.id, b.name, b.order_index
   order by b.order_index;
+$$;
+
+-- What a signed-in user may see of it: their branches only; money columns
+-- only for roles that handle money (operators see bookings and leads).
+create or replace function public.os_day_report(p_day date default (now() at time zone 'Asia/Tashkent')::date)
+returns table (
+  branch_id uuid, branch_name text,
+  revenue bigint, refunds bigint, cash bigint, card bigint, online bigint, other bigint,
+  expenses bigint, bookings_total int, bookings_done int, no_shows int, cancelled int,
+  leads_new int, leads_unanswered int, shift_difference bigint
+) language sql stable security definer set search_path = '' as $$
+  with m as (select public.os_can('cash', 'read') or public.os_can('finance', 'read') or public.os_can('reports', 'read') as money)
+  select r.branch_id, r.branch_name,
+    case when m.money then r.revenue end, case when m.money then r.refunds end,
+    case when m.money then r.cash end, case when m.money then r.card end,
+    case when m.money then r.online end, case when m.money then r.other end,
+    case when m.money then r.expenses end,
+    r.bookings_total, r.bookings_done, r.no_shows, r.cancelled, r.leads_new, r.leads_unanswered,
+    case when m.money then r.shift_difference end
+  from public.os_day_report_all(p_day) r, m
+  where (public.os_can('dashboard', 'read') or public.os_can('reports', 'read'))
+    and r.branch_id in (select public.os_branch_ids());
 $$;
 
 -- ── Row Level Security ─────────────────────────────────────────────────────
@@ -238,6 +258,8 @@ revoke execute on function public.os_add_expense(uuid, uuid, bigint, public.os_p
 grant execute on function public.os_add_expense(uuid, uuid, bigint, public.os_pay_method, text, date) to authenticated, service_role;
 revoke execute on function public.os_day_report(date) from public, anon;
 grant execute on function public.os_day_report(date) to authenticated, service_role;
+revoke execute on function public.os_day_report_all(date) from public, anon, authenticated;
+grant execute on function public.os_day_report_all(date) to service_role;
 revoke execute on function public.os_shift_expected_cash(uuid) from public, anon;
 grant execute on function public.os_shift_expected_cash(uuid) to authenticated, service_role;
 revoke execute on function public.os_payments_to_booking() from public, anon;

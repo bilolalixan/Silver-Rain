@@ -34,7 +34,43 @@ ularni o'zi qo'llamasligi uchun `supabase/migrations/` dan tashqarida.
 
 Saytdagilar yetadi: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
 `SUPABASE_SERVICE_ROLE_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
-Keyingi qadamlarda qo'shiladiganlar shu yerda yoziladi.
+OS uchun qo'shimcha (Vercel → Settings → Environment Variables):
+
+| O'zgaruvchi | Nima uchun |
+| --- | --- |
+| `CRON_SECRET` | Vercel Cron so'rovlarini tekshirish (kechki hisobot, javobsiz lid ogohlantirishi). Bo'lmasa ikkalasi ham o'chiq. |
+| `OS_REPORT_CHAT_ID` | Egaga kechki hisobot boradigan Telegram chat (har kuni 23:30). |
+| `OS_ALERT_CHAT_ID` | 15 daqiqa javobsiz qolgan lidlar haqida xabar boradigan chat. Bo'lmasa `TELEGRAM_CHAT_ID` ishlatiladi. |
+| `OS_LEADS_WEBHOOK_SECRET` | `/api/os/leads` ga lid yuboradigan ilovalar (ChatPlace, bot) uchun maxfiy kalit. Bo'lmasa bu manzil o'chiq. |
+
+## Vercel Cron (`vercel.json`)
+
+- `/api/os/cron/leads` — har 5 daqiqada, bitta kichik SQL chaqiruvi.
+- `/api/os/cron/nightly` — har kuni 18:30 UTC (Toshkentda 23:30).
+
+Cron faqat production'da ishlaydi, ya'ni bu branch main'ga qo'shilgandan keyin.
+
+## Lid webhook'i
+
+```
+POST https://silverrain.asia/api/os/leads
+Authorization: Bearer <OS_LEADS_WEBHOOK_SECRET>
+Content-Type: application/json
+
+{"source": "instagram", "name": "Dilnoza", "phone": "+998901234567",
+ "message": "VIP zona narxi?", "channel_ref": "ig-chat-123", "branch": "silver-rain-bali"}
+```
+
+## Sahifalar
+
+| Manzil | Kim uchun | Nima |
+| --- | --- | --- |
+| /app | hamma | Bugungi tushum, bronlar, javobsiz lidlar, filiallar jadvali |
+| /app/bronlar | admin, operator, menejer | Kun kalendari (xona ustunlari), yangi bron, holatlar |
+| /app/lidlar | admin, operator, menejer | Hamma lidlar, javobsizlar, qo'ng'iroqni yozish |
+| /app/kassa | admin, menejer, buxgalter | Smena, to'lov, xarajat, smenani yopish |
+| /app/xodimlar | ega, HR | Login, rol va filial berish |
+| /app/sozlamalar | ega, menejer | Filial xonalari |
 
 ## Rollar
 
