@@ -13,6 +13,8 @@ const BOOKING_CONVERSION_LABEL = "AW-723116953/rfGXCKqXndIcEJnH59gC";
 
 const BRANCHES = ["Silver Rain", "Silver Rain Bali", "Silver Rain Ayol"] as const;
 type Branch = (typeof BRANCHES)[number];
+/** Seasonal (New Year) packages can be bought at either of these branches. */
+const SEASONAL_BRANCHES: readonly string[] = ["Silver Rain", "Silver Rain Bali"];
 type RequestType = "booking" | "gift";
 
 const TIME_SLOTS = ["11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00"];
@@ -147,7 +149,7 @@ export default function BookingForm() {
 
   /* ── Catalogue for the chosen branch ── */
   const options = useMemo<Option[]>(() => {
-    const pk: Option[] = PACKAGES.filter((p) => p.branch === branch).map((p) => {
+    const pk: Option[] = PACKAGES.filter((p) => p.branch === branch || (p.seasonal && SEASONAL_BRANCHES.includes(branch))).map((p) => {
       const g = p.options.map((o) => guestsOf(o.label.ru)).filter((n): n is number => !!n);
       return {
         id: p.id, value: p.name, label: p.name, meta: tr(p.duration, lang), price: p.price,
