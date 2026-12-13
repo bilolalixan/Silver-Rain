@@ -8,14 +8,17 @@ Reja: Claude Doc "Silver Rain OS — reja".
 
 ## Holat
 
-Bu branch (`claude/silver-rain-os`) main'ga qo'shilmagan. Bazaga migratsiyalar
-hali qo'llanmagan — ular `supabase/os-migrations/` papkasida, hech bir vosita
-ularni o'zi qo'llamasligi uchun `supabase/migrations/` dan tashqarida.
+Bu branch (`claude/silver-rain-os`) main'ga qo'shilmagan. Migratsiyalar
+`supabase/os-migrations/` papkasida (hech bir vosita ularni o'zi qo'llamasligi
+uchun `supabase/migrations/` dan tashqarida).
+
+14-dekabr: 00–05 migratsiyalar egasi roziligi bilan jonli Supabase'ga qo'llandi
+(os_00 … os_05 nomlari bilan). Undan oldingi bronlar nusxasi `os_backup`
+sxemasida turibdi (API orqali ko'rinmaydi).
 
 ## Ishga tushirish tartibi (egasi roziligidan keyin)
 
-1. Supabase SQL Editor'da `supabase/os-migrations/` fayllarini tartib bilan
-   (01, 02, ...) ishga tushiring. Hammasi qayta ishga tushirilsa ham xavfsiz.
+1. ~~Migratsiyalarni qo'llash~~ — 14-dekabrda qilingan.
 2. Supabase → Authentication → Sign In / Providers: **Allow new users to sign up**
    ni o'chiring. Xodimlar faqat OS ichidagi "Xodimlar" sahifasidan qo'shiladi.
 3. Birinchi egani yarating: Authentication → Users → Add user (email + parol),
