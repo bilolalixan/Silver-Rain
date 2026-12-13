@@ -1,0 +1,7 @@
+// Menu of Silver Rain OS. A section the role may not read is not shown at all.
+export type NavItem = { href: string; label: string; module: string };
+
+export const NAV: NavItem[] = [
+  { href: "/app", label: "Bosh sahifa", module: "dashboard" },
+  { href: "/app/xodimlar", label: "Xodimlar", module: "staff" },
+];
