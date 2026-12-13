@@ -220,3 +220,19 @@ create policy "os read" on public.audit_log for select to authenticated
 -- Staff and roles are written only by the server (service role) after it has
 -- checked os_can('staff', ...) for the signed-in user.
 revoke insert, update, delete on public.staff, public.staff_roles, public.role_permissions, public.audit_log from authenticated;
+
+-- Functions: only signed-in staff (their own checks apply) and the server.
+revoke execute on function public.os_is_staff() from public, anon;
+grant execute on function public.os_is_staff() to authenticated, service_role;
+revoke execute on function public.os_has_role(public.os_role) from public, anon;
+grant execute on function public.os_has_role(public.os_role) to authenticated, service_role;
+revoke execute on function public.os_branch_ids() from public, anon;
+grant execute on function public.os_branch_ids() to authenticated, service_role;
+revoke execute on function public.os_can(text, text) from public, anon;
+grant execute on function public.os_can(text, text) to authenticated, service_role;
+revoke execute on function public.os_can_branch(text, text, uuid) from public, anon;
+grant execute on function public.os_can_branch(text, text, uuid) to authenticated, service_role;
+revoke execute on function public.os_me() from public, anon;
+grant execute on function public.os_me() to authenticated, service_role;
+revoke execute on function public.os_audit() from public, anon;
+grant execute on function public.os_audit() to authenticated, service_role;

@@ -297,4 +297,14 @@ drop policy if exists "os read" on public.booking_events;
 create policy "os read" on public.booking_events for select to authenticated
   using (exists (select 1 from public.bookings b where b.id = booking_id));  -- bookings' own policy applies
 
-revoke execute on function public.os_create_booking, public.os_set_booking_state, public.os_upsert_client from anon;
+-- Functions: only signed-in staff (their own checks apply) and the server.
+revoke execute on function public.os_upsert_client(text, text, text) from public, anon;
+grant execute on function public.os_upsert_client(text, text, text) to authenticated, service_role;
+revoke execute on function public.os_create_booking(uuid, text, text, timestamptz, int, uuid, uuid[], text, uuid, text, int, bigint, text, text, int, uuid) from public, anon;
+grant execute on function public.os_create_booking(uuid, text, text, timestamptz, int, uuid, uuid[], text, uuid, text, int, bigint, text, text, int, uuid) to authenticated, service_role;
+revoke execute on function public.os_set_booking_state(uuid, public.os_booking_state, text) from public, anon;
+grant execute on function public.os_set_booking_state(uuid, public.os_booking_state, text) to authenticated, service_role;
+revoke execute on function public.os_bookings_sync() from public, anon;
+grant execute on function public.os_bookings_sync() to authenticated, service_role;
+revoke execute on function public.os_bookings_release() from public, anon;
+grant execute on function public.os_bookings_release() to authenticated, service_role;
