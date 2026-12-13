@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { cn } from "@/lib/utils";
 import { signIn } from "./actions";
 import { Field, inputCls, SubmitButton } from "../_ui/kit";
+import { Icon } from "../_ui/icons";
+import { osFont } from "../_ui/font";
 
 export const metadata: Metadata = { title: "Kirish — Silver Rain OS", robots: { index: false, follow: false } };
 
@@ -12,13 +15,20 @@ const ERRORS: Record<string, string> = {
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
   const { e } = await searchParams;
   return (
-    <main className="os-theme flex min-h-screen w-full items-center justify-center bg-sr-bg px-4">
-      <form action={signIn} className="w-full max-w-sm rounded-2xl border border-sr-border bg-white p-8">
-        <div className="mb-6">
-          <div className="text-xs uppercase tracking-[0.2em] text-sr-muted">Silver Rain</div>
-          <h1 className="mt-1 text-2xl font-light tracking-tight">OS ga kirish</h1>
+    <main className={cn(osFont.className, "os-theme flex min-h-screen w-full items-center justify-center bg-[#ECEDF1] px-4 antialiased")}>
+      <form action={signIn} className="w-full max-w-[400px] rounded-2xl border border-[#E3E5E9] bg-white p-8">
+        <div className="mb-7 flex items-center gap-3">
+          <span className="grid size-11 place-items-center rounded-xl bg-[#111318] text-white"><Icon name="flower" className="size-6" /></span>
+          <div>
+            <div className="text-[17px] font-semibold text-[#0F1115]">Silver Rain OS</div>
+            <div className="text-[14px] text-[#8A8F98]">Xodimlar uchun kirish</div>
+          </div>
         </div>
-        {e && ERRORS[e] && <p className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{ERRORS[e]}</p>}
+        {e && ERRORS[e] && (
+          <p className="mb-4 flex items-center gap-2 rounded-xl border border-[#F6CDD3] bg-[#FDECEF] px-3 py-2 text-[14px] text-[#C2333A]">
+            <Icon name="alert" className="size-4" /> {ERRORS[e]}
+          </p>
+        )}
         <div className="flex flex-col gap-4">
           <Field label="Email">
             <input name="email" type="email" autoComplete="username" required className={inputCls} />
@@ -28,7 +38,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </Field>
           <SubmitButton className="mt-2 w-full">Kirish</SubmitButton>
         </div>
-        <p className="mt-6 text-xs text-sr-muted">Login va parolni filial menejeri yoki ega beradi.</p>
+        <p className="mt-6 text-[13px] text-[#8A8F98]">Login va parolni filial menejeri yoki ega beradi.</p>
       </form>
     </main>
   );

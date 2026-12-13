@@ -62,5 +62,6 @@ export async function setBookingState(formData: FormData) {
     p_note: String(formData.get("note") ?? "") || null,
   });
   revalidatePath("/app/bronlar");
-  back(day, error ? osError(error) : "Holat yangilandi.");
+  const v = String(formData.get("v") ?? "");
+  back(day, error ? osError(error) : "Holat yangilandi.", ["list", "kanban", "calendar"].includes(v) ? { v } : undefined);
 }

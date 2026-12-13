@@ -1,6 +1,11 @@
 import { notFound } from "next/navigation";
 import { can, currentBranchId, getMe, hasRole, osDb } from "@/lib/os/session";
-import { Badge, Card, Empty, Field, hhmm, inputCls, Notice, PageHeader, som, Stat, SubmitButton, todayTashkent } from "../../_ui/kit";
+import { Badge, Card, DataTable, Empty, Field, hhmm, inputCls, Notice, PageHeader, som, Stat, StatusGroup, SubmitButton, Td, todayTashkent } from "../../_ui/kit";
+import { Icon, type IconName } from "../../_ui/icons";
+
+function SideTitle({ icon, children }: { icon: IconName; children: React.ReactNode }) {
+  return <h2 className="mb-4 flex items-center gap-2 text-[16px] font-semibold"><Icon name={icon} className="size-[18px] text-[#2E7CF6]" />{children}</h2>;
+}
 import { addExpense, closeShift, openShift, takePayment } from "./actions";
 
 export const metadata = { title: "Kassa" };
@@ -23,8 +28,8 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
   if (!branchId) {
     return (
       <>
-        <PageHeader title="Kassa" />
-        <Notice>Kassa har filialda alohida. Yuqoridan filialni tanlang.</Notice>
+        <PageHeader title="Kassa" icon="wallet" tone="green" />
+        <Empty>Kassa har filialda alohida. Chap menyudagi &quot;Filiallar&quot;dan bitta filialni tanlang.</Empty>
       </>
     );
   }
@@ -55,60 +60,53 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <PageHeader title="Kassa" sub={`${me!.branches.find((b) => b.id === branchId)?.name} · bugun`} />
-      {sp.m && <Notice tone={sp.ok ? "green" : "gray"}>{sp.m}</Notice>}
+      <PageHeader title="Kassa" icon="wallet" tone="green"
+        sub={`${me!.branches.find((b) => b.id === branchId)?.name} · bugun · ${shift ? `smena ${hhmm(shift.opened_at)} da ochilgan` : "smena yopiq"}`} />
+      {sp.m && <Notice tone={sp.ok ? "green" : "red"}>{sp.m}</Notice>}
 
-      <div className="mb-6 grid gap-3 sm:grid-cols-3">
-        <Stat label="Bugungi tushum" value={som(revenue)} />
-        <Stat label="Kassada bo'lishi kerak" value={expected === null ? "—" : som(expected)} hint={shift ? `Smena ${hhmm(shift.opened_at)} da ochilgan` : "Smena yopiq"} />
-        <Stat label="Bugungi xarajat" value={som(expenses.reduce((s, e) => s + e.amount, 0))} />
+      <div className="mb-8 grid gap-3 sm:grid-cols-3">
+        <Stat label="Bugungi tushum" icon="coins" tone="green" value={som(revenue)} />
+        <Stat label="Kassada bo'lishi kerak" icon="cash" tone="blue" value={expected === null ? "—" : som(expected)} hint={shift ? `Smena ${hhmm(shift.opened_at)} da ochilgan` : "Smena yopiq"} />
+        <Stat label="Bugungi xarajat" icon="receipt" tone="amber" value={som(expenses.reduce((s, e) => s + e.amount, 0))} />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
-        <div className="flex flex-col gap-6">
-          <section>
-            <h2 className="mb-2 text-sm uppercase tracking-wide text-sr-muted">Bugungi to&apos;lovlar · {payments.length}</h2>
-            {payments.length === 0 && <Empty>Hali to&apos;lov yo&apos;q.</Empty>}
-            <div className="flex flex-col gap-2">
+      <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
+        <div className="min-w-0">
+          <StatusGroup title="Bugungi to'lovlar" icon="card" tone="green" count={payments.length} empty="Hali to'lov yo'q.">
+            <DataTable columns={[
+              { label: "Vaqt", icon: "clock" }, { label: "Mijoz", icon: "user" }, { label: "Turi", icon: "card" },
+              { label: "Izoh", icon: "file" }, { label: "Summa", icon: "coins" },
+            ]}>
               {payments.map((p) => (
-                <Card key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="tabular-nums text-sr-muted">{hhmm(p.created_at)}</span>
-                      <span>{p.bookings?.name ?? "Bronsiz to'lov"}</span>
-                      <Badge>{METHOD[p.method] ?? p.method}</Badge>
-                      {p.is_refund && <Badge tone="red">qaytarildi</Badge>}
-                    </div>
-                    {(p.bookings?.service || p.note) && <div className="text-xs text-sr-muted">{[p.bookings?.service, p.note].filter(Boolean).join(" · ")}</div>}
-                  </div>
-                  <span className={`tabular-nums ${p.is_refund ? "text-red-700" : ""}`}>{p.is_refund ? "−" : ""}{som(p.amount)}</span>
-                </Card>
+                <tr key={p.id} className="hover:bg-[#FAFAFB]">
+                  <Td muted className="tabular-nums">{hhmm(p.created_at)}</Td>
+                  <Td className="font-medium">{p.bookings?.name ?? "Bronsiz to'lov"}</Td>
+                  <Td><Badge tone="gray">{METHOD[p.method] ?? p.method}</Badge>{p.is_refund && <> <Badge tone="pink">qaytarildi</Badge></>}</Td>
+                  <Td muted>{[p.bookings?.service, p.note].filter(Boolean).join(" · ") || "—"}</Td>
+                  <Td className={p.is_refund ? "tabular-nums text-[#E5484D]" : "tabular-nums"}>{p.is_refund ? "−" : ""}{som(p.amount)}</Td>
+                </tr>
               ))}
-            </div>
-          </section>
+            </DataTable>
+          </StatusGroup>
 
-          <section>
-            <h2 className="mb-2 text-sm uppercase tracking-wide text-sr-muted">Bugungi xarajatlar · {expenses.length}</h2>
-            {expenses.length === 0 && <Empty>Xarajat yo&apos;q.</Empty>}
-            <div className="flex flex-col gap-2">
+          <StatusGroup title="Bugungi xarajatlar" icon="receipt" tone="amber" count={expenses.length} empty="Xarajat yo'q.">
+            <DataTable columns={[{ label: "Turi", icon: "tag" }, { label: "Qayerdan", icon: "card" }, { label: "Izoh", icon: "file" }, { label: "Summa", icon: "coins" }]}>
               {expenses.map((e) => (
-                <Card key={e.id} className="flex items-center justify-between py-3">
-                  <div className="flex items-center gap-2">
-                    <span>{e.expense_categories?.name ?? "Xarajat"}</span>
-                    <Badge>{METHOD[e.method] ?? e.method}</Badge>
-                    {e.note && <span className="text-xs text-sr-muted">{e.note}</span>}
-                  </div>
-                  <span className="tabular-nums">{som(e.amount)}</span>
-                </Card>
+                <tr key={e.id} className="hover:bg-[#FAFAFB]">
+                  <Td className="font-medium">{e.expense_categories?.name ?? "Xarajat"}</Td>
+                  <Td><Badge tone="gray">{METHOD[e.method] ?? e.method}</Badge></Td>
+                  <Td muted>{e.note || "—"}</Td>
+                  <Td className="tabular-nums">{som(e.amount)}</Td>
+                </tr>
               ))}
-            </div>
-          </section>
+            </DataTable>
+          </StatusGroup>
         </div>
 
         <div className="flex flex-col gap-4">
           {!shift && can(me, "cash", "create") && (
-            <Card>
-              <h2 className="mb-3 text-base font-medium">Smenani ochish</h2>
+            <Card className="p-5">
+              <SideTitle icon="door">Smenani ochish</SideTitle>
               <form action={openShift} className="flex flex-col gap-3">
                 <input type="hidden" name="branch" value={branchId} />
                 <Field label="Kassadagi naqd pul (so'm)"><input name="opening" inputMode="numeric" required placeholder="0" className={inputCls} /></Field>
@@ -118,8 +116,8 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
           )}
 
           {can(me, "cash", "create") && (
-            <Card>
-              <h2 className="mb-3 text-base font-medium">To&apos;lov qabul qilish</h2>
+            <Card className="p-5">
+              <SideTitle icon="cash">To&apos;lov qabul qilish</SideTitle>
               <form action={takePayment} className="flex flex-col gap-3">
                 <input type="hidden" name="branch" value={branchId} />
                 <Field label="Bron">
@@ -140,7 +138,7 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
                 </Field>
                 <Field label="Izoh"><input name="note" className={inputCls} /></Field>
                 {isManager && (
-                  <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="refund" value="1" /> Bu pulni qaytarish (sabab izohda)</label>
+                  <label className="flex items-center gap-2 text-[14px] text-[#5B616B]"><input type="checkbox" name="refund" value="1" className="accent-[#E5484D]" /> Bu pulni qaytarish (sabab izohda)</label>
                 )}
                 <SubmitButton>Yozish</SubmitButton>
               </form>
@@ -148,8 +146,8 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
           )}
 
           {can(me, "finance", "create") && (
-            <Card>
-              <h2 className="mb-3 text-base font-medium">Xarajat</h2>
+            <Card className="p-5">
+              <SideTitle icon="receipt">Xarajat</SideTitle>
               <form action={addExpense} className="flex flex-col gap-3">
                 <input type="hidden" name="branch" value={branchId} />
                 <Field label="Turi">
@@ -172,9 +170,9 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
           )}
 
           {shift && can(me, "cash", "update") && (
-            <Card>
-              <h2 className="mb-1 text-base font-medium">Smenani yopish</h2>
-              <p className="mb-3 text-xs text-sr-muted">Kassadagi naqdni sanab yozing. Tizim kutgan summa: {som(expected)}.</p>
+            <Card className="p-5">
+              <SideTitle icon="doorClosed">Smenani yopish</SideTitle>
+              <p className="-mt-2 mb-3 text-[13px] text-[#8A8F98]">Kassadagi naqdni sanab yozing. Tizim kutgan summa: {som(expected)}.</p>
               <form action={closeShift} className="flex flex-col gap-3">
                 <input type="hidden" name="shift" value={shift.id} />
                 <Field label="Sanalgan naqd (so'm)"><input name="counted" inputMode="numeric" required className={inputCls} /></Field>

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { can, getMe, hasRole, osDb } from "@/lib/os/session";
-import { Badge, Card, Empty, Field, inputCls, Notice, PageHeader, SubmitButton } from "../../_ui/kit";
+import { Badge, btnCls, Card, DataTable, Empty, Field, initials, inputCls, Notice, PageHeader, SubmitButton, Td } from "../../_ui/kit";
+import { Icon } from "../../_ui/icons";
 import { addStaff, setActive } from "./actions";
 
 export const metadata = { title: "Xodimlar" };
@@ -25,39 +26,51 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <PageHeader title="Xodimlar" sub="Har xodimning o'z logini, roli va filiali" />
-      {m && <Notice>{m}</Notice>}
+      <PageHeader title="Xodimlar" icon="users" tone="violet" sub={`Har xodimning o'z logini, roli va filiali · ${rows.filter((r) => r.active).length} faol`} />
+      {m && <Notice tone={m.toLowerCase().includes("qo'shildi") || m.includes("Saqlandi") ? "green" : "gray"}>{m}</Notice>}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
-        <div className="flex flex-col gap-2">
-          {rows.length === 0 && <Empty>Hali xodim yo&apos;q. O&apos;ngdagi forma bilan qo&apos;shing.</Empty>}
-          {rows.map((r) => (
-            <Card key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className={r.active ? "" : "text-sr-muted line-through"}>{r.full_name}</span>
-                  {!r.active && <Badge tone="red">o&apos;chirilgan</Badge>}
-                </div>
-                <div className="mt-1 flex flex-wrap gap-1">
-                  {r.staff_roles.map((x, i) => (
-                    <Badge key={i}>{ROLE_LABEL[x.role] ?? x.role} · {branchName(x.branch_id)}</Badge>
-                  ))}
-                </div>
-              </div>
-              {can(me, "staff", "update") && r.id !== me!.id && (
-                <form action={setActive}>
-                  <input type="hidden" name="id" value={r.id} />
-                  <input type="hidden" name="active" value={r.active ? "0" : "1"} />
-                  <SubmitButton variant={r.active ? "danger" : "ghost"}>{r.active ? "O'chirish" : "Yoqish"}</SubmitButton>
-                </form>
-              )}
-            </Card>
-          ))}
+      <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
+        <div className="min-w-0">
+          {rows.length === 0 ? <Empty>Hali xodim yo&apos;q. O&apos;ngdagi forma bilan qo&apos;shing.</Empty> : (
+            <DataTable columns={[
+              { label: "Xodim", icon: "user" }, { label: "Rol va filial", icon: "tag" }, { label: "Telefon", icon: "phone" }, { label: "Holat", icon: "dot" },
+              ...(can(me, "staff", "update") ? [{ label: "", className: "w-[1%]" }] : []),
+            ]}>
+              {rows.map((r) => (
+                <tr key={r.id} className="hover:bg-[#FAFAFB]">
+                  <Td>
+                    <div className="flex items-center gap-3">
+                      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#E4DDFE] text-[12px] font-semibold text-[#6D4AE8]">{initials(r.full_name)}</span>
+                      <span className={r.active ? "font-medium" : "font-medium text-[#8A8F98] line-through"}>{r.full_name}</span>
+                    </div>
+                  </Td>
+                  <Td wrap>
+                    <div className="flex flex-wrap gap-1">
+                      {r.staff_roles.map((x, i) => <Badge key={i} tone="gray">{ROLE_LABEL[x.role] ?? x.role} · {branchName(x.branch_id)}</Badge>)}
+                    </div>
+                  </Td>
+                  <Td muted className="tabular-nums">{r.phone || "—"}</Td>
+                  <Td>{r.active ? <Badge tone="green">Faol</Badge> : <Badge tone="pink">O&apos;chirilgan</Badge>}</Td>
+                  {can(me, "staff", "update") && (
+                    <Td wrap>
+                      {r.id !== me!.id && (
+                        <form action={setActive}>
+                          <input type="hidden" name="id" value={r.id} />
+                          <input type="hidden" name="active" value={r.active ? "0" : "1"} />
+                          <button className={r.active ? `${btnCls.small} text-[#C2333A]` : btnCls.small}>{r.active ? "O'chirish" : "Yoqish"}</button>
+                        </form>
+                      )}
+                    </Td>
+                  )}
+                </tr>
+              ))}
+            </DataTable>
+          )}
         </div>
 
         {can(me, "staff", "create") && (
-          <Card>
-            <h2 className="mb-4 text-base font-medium">Yangi xodim</h2>
+          <Card className="h-fit">
+            <h2 className="mb-4 flex items-center gap-2 text-[16px] font-semibold"><Icon name="plus" className="size-[18px] text-[#2E7CF6]" />Yangi xodim</h2>
             <form action={addStaff} className="flex flex-col gap-3">
               <Field label="Ism familiya"><input name="full_name" required className={inputCls} /></Field>
               <Field label="Telefon"><input name="phone" className={inputCls} placeholder="+998" /></Field>

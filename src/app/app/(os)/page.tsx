@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { can, currentBranchId, getMe, osDb } from "@/lib/os/session";
 import { totals, type DayRow } from "@/lib/os/report";
-import { Card, PageHeader, som, Stat, todayTashkent } from "../_ui/kit";
+import { Card, DataTable, PageHeader, som, Stat, Td, todayTashkent } from "../_ui/kit";
 
 export default async function Dashboard() {
   const me = await getMe();
@@ -13,8 +13,8 @@ export default async function Dashboard() {
   if (!can(me, "dashboard")) {
     return (
       <>
-        <PageHeader title={title} />
-        <Card><p className="text-sm text-sr-muted">Chapdagi menyudan o&apos;z bo&apos;limingizni tanlang.</p></Card>
+        <PageHeader title={title} icon="home" tone="gray" />
+        <Card><p className="text-[15px] text-[#5B616B]">Chapdagi menyudan o&apos;z bo&apos;limingizni tanlang.</p></Card>
       </>
     );
   }
@@ -37,47 +37,45 @@ export default async function Dashboard() {
   const t = totals(rows);
   const seesMoney = can(me, "cash", "read") || can(me, "finance", "read");
 
+  const dayText = new Intl.DateTimeFormat("uz-UZ", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Tashkent" }).format(new Date());
+
   return (
     <>
-      <PageHeader title={title} sub="Bugungi holat" />
-      <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {seesMoney && <Stat label="Bugungi tushum" value={som(t.revenue)} hint={`Xarajat ${som(t.expenses)}`} />}
-        <Stat label="Bugungi bronlar" value={t.bookings} hint={`Yakunlandi ${t.done} · kelmadi ${t.noShows}`} />
+      <PageHeader title={title} icon="home" tone="gray" sub={`Bugungi holat · ${dayText}`} />
+      <div className="mb-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {seesMoney && <Stat label="Bugungi tushum" icon="coins" tone="green" value={som(t.revenue)} hint={`Xarajat ${som(t.expenses)}`} />}
+        <Link href="/app/bronlar">
+          <Stat label="Bugungi bronlar" icon="calendar" tone="blue" value={t.bookings} hint={`Yakunlandi ${t.done} · kelmadi ${t.noShows}`} />
+        </Link>
         <Link href="/app/lidlar?t=unanswered">
-          <Stat label="Javobsiz lidlar" value={unanswered ?? 0} tone={(unanswered ?? 0) > 0 ? "warn" : "ok"} hint="Hammasiga javob berilishi kerak" />
+          <Stat label="Javobsiz lidlar" icon="inbox" tone="pink" value={unanswered ?? 0} warn={(unanswered ?? 0) > 0} hint="Har biriga 15 daqiqada javob" />
         </Link>
         <Link href="/app/bronlar">
-          <Stat label="Tasdiqlanmagan so'rovlar" value={requests ?? 0} tone={(requests ?? 0) > 0 ? "warn" : undefined} />
+          <Stat label="Tasdiqlanmagan so'rovlar" icon="alert" tone="amber" value={requests ?? 0} warn={(requests ?? 0) > 0} hint="Saytdan kelgan bronlar" />
         </Link>
       </div>
 
       {rows.length > 1 && (
-        <Card className="overflow-x-auto p-0">
-          <table className="w-full min-w-[640px] text-sm">
-            <thead className="text-left text-xs uppercase tracking-wide text-sr-muted">
-              <tr className="border-b border-sr-border">
-                <th className="p-3 font-normal">Filial</th>
-                {seesMoney && <th className="p-3 font-normal">Tushum</th>}
-                <th className="p-3 font-normal">Bron</th>
-                <th className="p-3 font-normal">Lid</th>
-                <th className="p-3 font-normal">Javobsiz</th>
-                {seesMoney && <th className="p-3 font-normal">Kassa farqi</th>}
+        <>
+          <h2 className="mb-3 flex items-center gap-2 text-[17px] font-semibold"><span className="text-[#8A8F98]">Filiallar bo&apos;yicha</span></h2>
+          <DataTable columns={[
+            { label: "Filial", icon: "building" },
+            ...(seesMoney ? [{ label: "Tushum", icon: "coins" as const }] : []),
+            { label: "Bron", icon: "calendar" }, { label: "Lid", icon: "inbox" }, { label: "Javobsiz", icon: "alert" },
+            ...(seesMoney ? [{ label: "Kassa farqi", icon: "cash" as const }] : []),
+          ]}>
+            {rows.map((r) => (
+              <tr key={r.branch_id} className="hover:bg-[#FAFAFB]">
+                <Td className="font-medium">{r.branch_name}</Td>
+                {seesMoney && <Td className="tabular-nums">{som(Number(r.revenue) - Number(r.refunds))}</Td>}
+                <Td className="tabular-nums">{r.bookings_total}</Td>
+                <Td className="tabular-nums">{r.leads_new}</Td>
+                <Td className={r.leads_unanswered ? "tabular-nums text-[#E5484D]" : "tabular-nums"}>{r.leads_unanswered}</Td>
+                {seesMoney && <Td className={r.shift_difference ? "tabular-nums text-[#E5484D]" : "tabular-nums"}>{r.shift_difference ? som(r.shift_difference) : "—"}</Td>}
               </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.branch_id} className="border-b border-sr-border last:border-0">
-                  <td className="p-3">{r.branch_name}</td>
-                  {seesMoney && <td className="p-3 tabular-nums">{som(Number(r.revenue) - Number(r.refunds))}</td>}
-                  <td className="p-3 tabular-nums">{r.bookings_total}</td>
-                  <td className="p-3 tabular-nums">{r.leads_new}</td>
-                  <td className={`p-3 tabular-nums ${r.leads_unanswered ? "text-red-700" : ""}`}>{r.leads_unanswered}</td>
-                  {seesMoney && <td className={`p-3 tabular-nums ${r.shift_difference ? "text-red-700" : ""}`}>{r.shift_difference ? som(r.shift_difference) : "—"}</td>}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Card>
+            ))}
+          </DataTable>
+        </>
       )}
     </>
   );

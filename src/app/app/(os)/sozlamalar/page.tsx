@@ -1,6 +1,9 @@
 import { notFound } from "next/navigation";
 import { can, getMe, osDb } from "@/lib/os/session";
-import { Badge, Card, Empty, Field, inputCls, Notice, PageHeader, SubmitButton } from "../../_ui/kit";
+import { Badge, btnCls, Card, DataTable, Field, inputCls, Notice, PageHeader, StatusGroup, SubmitButton, Td, type Tone } from "../../_ui/kit";
+import { Icon } from "../../_ui/icons";
+
+const BRANCH_TONES: Tone[] = ["blue", "pink", "green", "amber", "violet"];
 import { addRoom, toggleRoom } from "./actions";
 
 export const metadata = { title: "Sozlamalar" };
@@ -20,25 +23,43 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <PageHeader title="Sozlamalar" sub="Filiallar xonalari: bron kalendarining ustunlari" />
+      <PageHeader title="Sozlamalar" icon="settings" tone="gray" sub="Filiallar xonalari: bron kalendarining ustunlari" />
       {m && <Notice>{m}</Notice>}
-      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-        <div className="flex flex-col gap-6">
-          {me!.branches.map((b) => {
+      <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
+        <div className="min-w-0">
+          {me!.branches.map((b, i) => {
             const list = rooms.filter((r) => r.branch_id === b.id);
             return (
-              <div key={b.id}>
-                <h2 className="mb-2 text-sm uppercase tracking-wide text-sr-muted">{b.name} · {list.length}</h2>
-                {list.length === 0 && <Empty>Xona qo&apos;shilmagan.</Empty>}
-                <div className="flex flex-col gap-2">
+              <StatusGroup key={b.id} title={b.name} icon="building" tone={BRANCH_TONES[i % BRANCH_TONES.length]} count={list.length}
+                empty="Xona qo'shilmagan.">
+                <DataTable columns={[
+                  { label: "Xona", icon: "door" }, { label: "Turi", icon: "tag" }, { label: "Sig'imi", icon: "users" },
+                  { label: "Tartib", icon: "hash" }, { label: "Holat", icon: "dot" },
+                  ...(canEdit ? [{ label: "", className: "w-[1%]" }] : []),
+                ]}>
                   {list.map((r) => (
-                    <Card key={r.id} className="flex items-center justify-between py-3">
-                      <div className="flex items-center gap-2">
-                        <span className={r.active ? "" : "text-sr-muted line-through"}>{r.name}</span>
-                        <Badge>{KIND[r.kind] ?? r.kind}</Badge>
-                        <span className="text-xs text-sr-muted">{r.capacity} kishi</span>
-                      </div>
+                    <tr key={r.id} className="hover:bg-[#FAFAFB]">
+                      <Td className={r.active ? "font-medium" : "font-medium text-[#8A8F98] line-through"}>{r.name}</Td>
+                      <Td><Badge tone="gray">{KIND[r.kind] ?? r.kind}</Badge></Td>
+                      <Td muted>{r.capacity} kishi</Td>
+                      <Td muted className="tabular-nums">{r.order_index}</Td>
+                      <Td>{r.active ? <Badge tone="green">Ochiq</Badge> : <Badge tone="gray">Yopiq</Badge>}</Td>
                       {canEdit && (
+                        <Td wrap>
+                          <form action={toggleRoom}>
+                            <input type="hidden" name="id" value={r.id} /><input type="hidden" name="active" value={r.active ? "0" : "1"} />
+                            <button className={btnCls.small}>{r.active ? "Yopish" : "Ochish"}</button>
+                          </form>
+                        </Td>
+                      )}
+                    </tr>
+                  ))}
+                </DataTable>
+              </StatusGroup>
+            );
+          })}
+        </div>
+        {canEdit && (
                         <form action={toggleRoom}>
                           <input type="hidden" name="id" value={r.id} /><input type="hidden" name="active" value={r.active ? "0" : "1"} />
                           <SubmitButton variant="ghost" className="h-8 text-xs">{r.active ? "Yopish" : "Ochish"}</SubmitButton>
@@ -53,7 +74,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         </div>
         {canEdit && (
           <Card className="h-fit">
-            <h2 className="mb-4 text-base font-medium">Yangi xona</h2>
+            <h2 className="mb-4 flex items-center gap-2 text-[16px] font-semibold"><Icon name="plus" className="size-[18px] text-[#2E7CF6]" />Yangi xona</h2>
             <form action={addRoom} className="flex flex-col gap-3">
               <Field label="Filial">
                 <select name="branch" className={inputCls}>{me!.branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select>
