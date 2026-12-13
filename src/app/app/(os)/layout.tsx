@@ -23,7 +23,7 @@ export default async function OsLayout({ children }: { children: React.ReactNode
 
   if (!me) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-sr-bg px-4">
+      <main className="os-theme flex min-h-screen w-full items-center justify-center bg-sr-bg px-4">
         <div className="max-w-sm rounded-2xl border border-sr-border bg-white p-8 text-center">
           <h1 className="text-xl font-light">Bu hisobga OS ruxsati berilmagan</h1>
           <p className="mt-2 text-sm text-sr-muted">Ega yoki menejerdan sizni xodimlar ro&apos;yxatiga qo&apos;shishini so&apos;rang.</p>
@@ -44,7 +44,7 @@ export default async function OsLayout({ children }: { children: React.ReactNode
   );
 
   return (
-    <div className="flex min-h-screen bg-sr-bg text-sr-text">
+    <div className="os-theme flex min-h-screen w-full bg-sr-bg text-sr-text">
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-sr-border bg-white p-4 md:flex">
         <div className="mb-6 px-3">
           <div className="text-[10px] uppercase tracking-[0.25em] text-sr-muted">Silver Rain</div>

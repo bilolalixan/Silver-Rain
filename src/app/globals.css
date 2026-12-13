@@ -76,6 +76,10 @@
   --color-sr-border:            var(--border);
   --color-sr-text:               var(--foreground);
   --color-sr-primary:           var(--primary);
+  /* Used by Silver Rain OS (/app) only */
+  --color-sr-muted:             var(--sr-muted);
+  --color-sr-text-2:            var(--sr-text-2);
+  --color-sr-hover:             var(--sr-hover);
 
   --radius-sm:  0.375rem;
   --radius-md:  0.5rem;
@@ -188,6 +192,40 @@ img { display: block; }
   --sr-surface:           #161616;
   --sr-border:            #262626;
   --sr-text:              #F2F2F2;
+}
+
+/* ── Silver Rain OS (/app): always the light palette ─────── */
+/* The site follows the visitor's dark mode; the staff app keeps one readable
+   theme. Declared after .dark so it wins inside .os-theme. */
+.os-theme,
+.dark .os-theme {
+  color-scheme: light;
+  --background:           #F4F4F4;
+  --foreground:           #111111;
+  --card:                 #FFFFFF;
+  --card-foreground:      #111111;
+  --popover:              #FFFFFF;
+  --popover-foreground:   #111111;
+  --primary:              #111111;
+  --primary-foreground:   #FFFFFF;
+  --secondary:            #EDEDED;
+  --secondary-foreground: #111111;
+  --muted:                #EDEDED;
+  --muted-foreground:     #878787;
+  --accent:               #EDEDED;
+  --accent-foreground:    #111111;
+  --border:               #E4E4E4;
+  --input:                #E4E4E4;
+  --ring:                 #111111;
+  --sr-bg:                #F4F4F4;
+  --sr-surface:           #FFFFFF;
+  --sr-border:            #E4E4E4;
+  --sr-text:              #111111;
+  --sr-text-2:            #444444;
+  --sr-muted:             #6F6F6F;
+  --sr-hover:             #EDEDED;
+  color: #111111;
+  background-color: #F4F4F4;
 }
 
 /* sr-bg/sr-surface/sr-border/sr-text/sr-primary utilities (base, opacity

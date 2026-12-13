@@ -12,7 +12,7 @@ const ERRORS: Record<string, string> = {
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
   const { e } = await searchParams;
   return (
-    <main className="flex min-h-screen items-center justify-center bg-sr-bg px-4">
+    <main className="os-theme flex min-h-screen w-full items-center justify-center bg-sr-bg px-4">
       <form action={signIn} className="w-full max-w-sm rounded-2xl border border-sr-border bg-white p-8">
         <div className="mb-6">
           <div className="text-xs uppercase tracking-[0.2em] text-sr-muted">Silver Rain</div>
