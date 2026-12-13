@@ -60,19 +60,6 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           })}
         </div>
         {canEdit && (
-                        <form action={toggleRoom}>
-                          <input type="hidden" name="id" value={r.id} /><input type="hidden" name="active" value={r.active ? "0" : "1"} />
-                          <SubmitButton variant="ghost" className="h-8 text-xs">{r.active ? "Yopish" : "Ochish"}</SubmitButton>
-                        </form>
-                      )}
-                    </Card>
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-        {canEdit && (
           <Card className="h-fit">
             <h2 className="mb-4 flex items-center gap-2 text-[16px] font-semibold"><Icon name="plus" className="size-[18px] text-[#2E7CF6]" />Yangi xona</h2>
             <form action={addRoom} className="flex flex-col gap-3">
