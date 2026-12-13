@@ -4,7 +4,8 @@
 -- site uses. Kept outside supabase/migrations on purpose, so no tool applies it
 -- by itself. Apply by hand, in order (01, 02, ...), after the owner's yes.
 
-create extension if not exists btree_gist;
+create schema if not exists extensions;
+create extension if not exists btree_gist with schema extensions;
 
 -- ── Roles ──────────────────────────────────────────────────────────────────
 do $$ begin
