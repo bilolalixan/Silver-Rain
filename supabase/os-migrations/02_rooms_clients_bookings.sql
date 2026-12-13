@@ -308,3 +308,15 @@ revoke execute on function public.os_bookings_sync() from public, anon;
 grant execute on function public.os_bookings_sync() to authenticated, service_role;
 revoke execute on function public.os_bookings_release() from public, anon;
 grant execute on function public.os_bookings_release() to authenticated, service_role;
+
+-- Specialists of a branch, for the booking form (names only, no contacts).
+create or replace function public.os_specialists(p_branch_id uuid)
+returns table (id uuid, full_name text) language sql stable security definer set search_path = '' as $$
+  select distinct s.id, s.full_name from public.staff s
+  join public.staff_roles r on r.staff_id = s.id
+  where s.active and r.role = 'specialist' and (r.branch_id = p_branch_id or r.branch_id is null)
+    and public.os_can_branch('bookings', 'read', p_branch_id)
+  order by s.full_name;
+$$;
+revoke execute on function public.os_specialists(uuid) from public, anon;
+grant execute on function public.os_specialists(uuid) to authenticated, service_role;

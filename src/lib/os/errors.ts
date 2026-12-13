@@ -1,0 +1,27 @@
+// Database error codes raised by the OS functions → words for staff.
+const MESSAGES: Record<string, string> = {
+  forbidden: "Bu amal uchun ruxsatingiz yo'q.",
+  slot_taken: "Bu vaqtda xona yoki mutaxassis band. Boshqa vaqt yoki xonani tanlang.",
+  bad_phone: "Telefon raqami noto'g'ri.",
+  bad_duration: "Davomiylikni kiriting.",
+  reason_required: "Sababini yozing.",
+  note_required: "Kassada farq bor: izohga sababini yozing.",
+  not_found: "Yozuv topilmadi.",
+  no_open_shift: "Avval kassa smenasini oching.",
+  shift_already_open: "Bu filialda smena allaqachon ochiq.",
+  shift_not_open: "Smena ochiq emas.",
+  refund_needs_manager: "Pulni qaytarishni faqat menejer yoki ega qila oladi.",
+  bad_amount: "Summani to'g'ri kiriting.",
+  booking_not_in_branch: "Bron bu filialga tegishli emas.",
+};
+
+export function osError(err: { message?: string } | null | undefined): string {
+  const msg = err?.message ?? "";
+  for (const [code, text] of Object.entries(MESSAGES)) if (msg.includes(code)) return text;
+  return "Saqlanmadi. Qayta urinib ko'ring.";
+}
+
+/** "1 250 000" or "1250000" → 1250000 */
+export function parseSom(v: FormDataEntryValue | null): number {
+  return Number(String(v ?? "").replace(/[^\d]/g, "")) || 0;
+}

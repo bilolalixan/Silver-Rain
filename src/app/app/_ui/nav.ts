@@ -3,5 +3,6 @@ export type NavItem = { href: string; label: string; module: string };
 
 export const NAV: NavItem[] = [
   { href: "/app", label: "Bosh sahifa", module: "dashboard" },
+  { href: "/app/lidlar", label: "Lidlar", module: "leads" },
   { href: "/app/xodimlar", label: "Xodimlar", module: "staff" },
 ];
