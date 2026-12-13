@@ -135,6 +135,21 @@ begin
   values (p_id, 'status', p_status, nullif(trim(p_note), ''), auth.uid());
 end $$;
 
+-- A lead that turned into a booking in the OS.
+create or replace function public.os_link_lead_booking(p_lead_id uuid, p_booking_id uuid)
+returns void language plpgsql security definer set search_path = '' as $$
+declare v_branch uuid;
+begin
+  select branch_id into v_branch from public.bookings where id = p_booking_id;
+  if not public.os_can_branch('leads', 'update', v_branch) then raise exception 'forbidden' using errcode = '42501'; end if;
+  update public.leads
+     set booking_id = p_booking_id, status = 'booked', branch_id = coalesce(branch_id, v_branch),
+         first_response_at = coalesce(first_response_at, now()), assigned_to = coalesce(assigned_to, auth.uid())
+   where id = p_lead_id and booking_id is null;
+  insert into public.lead_events (lead_id, kind, status, body, created_by)
+  values (p_lead_id, 'status', 'booked', 'Bron yaratildi', auth.uid());
+end $$;
+
 -- Leads still unanswered after p_minutes that have not been alerted yet.
 -- Marks them alerted and returns them, so each one is sent only once.
 create or replace function public.os_take_overdue_leads(p_minutes int default 15)
@@ -172,3 +187,5 @@ revoke execute on function public.os_lead_follow_booking() from public, anon;
 grant execute on function public.os_lead_follow_booking() to authenticated, service_role;
 revoke execute on function public.os_take_overdue_leads(int) from public, anon, authenticated;
 grant execute on function public.os_take_overdue_leads(int) to service_role;
+revoke execute on function public.os_link_lead_booking(uuid, uuid) from public, anon;
+grant execute on function public.os_link_lead_booking(uuid, uuid) to authenticated, service_role;
