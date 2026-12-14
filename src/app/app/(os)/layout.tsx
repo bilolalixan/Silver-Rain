@@ -177,8 +177,10 @@ export default async function OsLayout({ children }: { children: React.ReactNode
   }
 
   const branchId = await currentBranchId(me);
-  const main = NAV_MAIN.filter((n) => can(me, n.module, "read"));
-  const admin = NAV_ADMIN.filter((n) => can(me, n.module, "read"));
+  // Products and warehouse get their permissions with database update 06; the owner sees them before that.
+  const sees = (m: string) => can(me, m, "read") || (hasRole(me, "owner") && (m === "products" || m === "warehouse"));
+  const main = NAV_MAIN.filter((n) => sees(n.module));
+  const admin = NAV_ADMIN.filter((n) => sees(n.module));
 
   // Notifications: site booking requests and leads nobody has answered yet.
   const db = (await osDb())!;

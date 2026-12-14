@@ -50,7 +50,7 @@ export function CalendarGrid({ columns, blocks, createBase, today, nowMin, colWi
 
   return (
     <div ref={scroller} className="relative h-[calc(100vh-150px)] min-h-[420px] overflow-auto rounded-lg border border-[#ECEEF1] select-none">
-      <div className="flex min-w-max">
+      <div className="flex w-full min-w-max">
         {/* hours */}
         <div className="sticky left-0 z-20 w-12 shrink-0 border-r border-[#ECEEF1] bg-white">
           <div className="sticky top-0 z-10 h-12 border-b border-[#ECEEF1] bg-white" />
@@ -66,7 +66,7 @@ export function CalendarGrid({ columns, blocks, createBase, today, nowMin, colWi
         {columns.map((col) => {
           const items = blocks.filter((b) => b.col === col.key);
           return (
-            <div key={col.key} style={{ width: colWidth }} className="shrink-0 border-r border-[#F1F2F4] last:border-r-0">
+            <div key={col.key} style={{ minWidth: colWidth }} className="flex-1 border-r border-[#F1F2F4] last:border-r-0">
               <div className="sticky top-0 z-10 flex h-12 flex-col justify-center border-b border-[#ECEEF1] bg-white px-2">
                 <div className="flex items-center gap-1.5 truncate text-[12px] font-medium text-[#0F1115]">
                   {col.dot && <span className={cn("size-2 shrink-0 rounded-full", col.dot)} />}{col.label}

@@ -29,7 +29,7 @@ export function TopNav({ current }: { current?: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const LABELS: Record<string, string> = {
-    "/app": "Bosh sahifa", "/app/bronlar": "Bronlar", "/app/lidlar": "Lidlar", "/app/mijozlar": "Mijozlar", "/app/kassa": "Kassa",
+    "/app": "Bosh sahifa", "/app/bronlar": "Bronlar", "/app/lidlar": "Lidlar", "/app/mijozlar": "Mijozlar", "/app/kassa": "Kassa", "/app/mahsulotlar": "Mahsulotlar", "/app/ombor": "Ombor",
     "/app/xodimlar": "Xodimlar", "/app/sozlamalar": "Sozlamalar",
   };
   const key = Object.keys(LABELS).filter((k) => (k === "/app" ? pathname === "/app" : pathname.startsWith(k))).sort((a, b) => b.length - a.length)[0];

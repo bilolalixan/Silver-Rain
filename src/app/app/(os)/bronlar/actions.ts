@@ -34,10 +34,22 @@ export async function createBooking(formData: FormData) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !/^\d{1,2}:\d{2}$/.test(time)) back(day, "Sana va vaqtni kiriting.", keep);
   if (!branchId) back(day, "Filialni tanlang.", keep);
 
+  // Products picked on the form (packages, bar, cosmetics), each with a quantity.
+  const picks = [1, 2, 3, 4].map((n) => ({ id: String(formData.get(`prod${n}`) ?? ""), qty: Number(formData.get(`qty${n}`) ?? 1) || 1 })).filter((x) => x.id);
+  type Prod = { id: string; name: string; price: number; duration_min: number | null };
+  let prods: Prod[] = [];
+  if (picks.length) {
+    const { data: pr } = await db.from("products").select("id, name, price, duration_min").in("id", picks.map((x) => x.id));
+    prods = (pr ?? []) as Prod[];
+  }
+  let minutes = Number(formData.get("minutes") ?? 0);
+  if (!minutes) minutes = prods.find((x) => x.id === picks[0]?.id)?.duration_min ?? 90;
+  const label = picks.map((x) => prods.find((p) => p.id === x.id)?.name).filter(Boolean).join(", ");
+
   // No sum typed: take the price of the chosen service or package (times guests for a service).
-  let total = parseSom(formData.get("total"));
+  let total = picks.length ? 0 : parseSom(formData.get("total"));
   const guests = Number(formData.get("guests") ?? 1) || 1;
-  if (!total && svcId) {
+  if (!picks.length && !total && svcId) {
     const { data: row } = await db.from(kind === "p" ? "packages" : "services").select("price").eq("id", svcId).maybeSingle();
     const price = Number((row as { price: number | null } | null)?.price ?? 0);
     total = kind === "p" ? price : price * guests;
@@ -50,10 +62,10 @@ export async function createBooking(formData: FormData) {
     p_phone: String(formData.get("phone") ?? ""),
     p_name: String(formData.get("name") ?? ""),
     p_starts_at: startsAt,
-    p_minutes: Number(formData.get("minutes") ?? 60),
+    p_minutes: minutes,
     p_room_id: String(formData.get("room") ?? "") || null,
     p_staff_ids: staffIds,
-    p_service: String(formData.get("service_label") ?? "") || null,
+    p_service: String(formData.get("service_label") ?? "") || label || null,
     p_service_id: kind === "s" ? svcId : null,
     p_package_id: kind === "p" ? svcId : null,
     p_guests: guests,
@@ -64,6 +76,11 @@ export async function createBooking(formData: FormData) {
   if (error || !id) back(day, osError(error), keep);
 
   if (leadId) await db.rpc("os_link_lead_booking", { p_lead_id: leadId, p_booking_id: id });
+  for (const x of picks) {
+    await db.rpc("os_add_booking_item", {
+      p_booking_id: id, p_kind: null, p_title: "", p_qty: x.qty, p_price: 0, p_service_id: null, p_package_id: null, p_product_id: x.id,
+    });
+  }
   revalidatePath("/app/bronlar");
   back(day, "Bron saqlandi.", { v, b: String(id) });
 }
@@ -101,6 +118,14 @@ export async function addBookingItem(formData: FormData) {
   let kind = String(formData.get("kind") ?? "other");
   let title = String(formData.get("title") ?? "").trim();
   let price = parseSom(formData.get("price"));
+  if (ref && k === "x") {
+    const { error } = await db.rpc("os_add_booking_item", {
+      p_booking_id: String(formData.get("booking") ?? ""), p_kind: null, p_title: title, p_qty: Number(formData.get("qty") ?? 1) || 1,
+      p_price: price, p_service_id: null, p_package_id: null, p_product_id: ref,
+    });
+    revalidatePath("/app/bronlar");
+    backTo(formData, error ? osError(error) : "Qator qo'shildi, summa yangilandi.");
+  }
   if (ref) {
     const { data } = await db.from(k === "p" ? "packages" : "services").select("name_uz, name_ru, price").eq("id", ref).maybeSingle();
     const row = data as { name_uz: string | null; name_ru: string; price: number | null } | null;
@@ -114,7 +139,7 @@ export async function addBookingItem(formData: FormData) {
   const { error } = await db.rpc("os_add_booking_item", {
     p_booking_id: String(formData.get("booking") ?? ""), p_kind: kind, p_title: title,
     p_qty: Number(formData.get("qty") ?? 1) || 1, p_price: price,
-    p_service_id: ref && k === "s" ? ref : null, p_package_id: ref && k === "p" ? ref : null,
+    p_service_id: ref && k === "s" ? ref : null, p_package_id: ref && k === "p" ? ref : null, p_product_id: null,
   });
   revalidatePath("/app/bronlar");
   backTo(formData, NOT_YET(error) ? "Xizmat qatorlari baza yangilangandan keyin ishlaydi." : error ? osError(error) : "Qator qo'shildi, summa yangilandi.");

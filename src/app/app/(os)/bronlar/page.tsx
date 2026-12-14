@@ -16,6 +16,7 @@ import {
 } from "../../_ui/dates";
 import { takePayment } from "../kassa/actions";
 import { updateClient } from "../mijozlar/actions";
+import { seedZones } from "../sozlamalar/actions";
 import { addBookingItem, createBooking, removeBookingItem, setBookingState, updateBooking } from "./actions";
 
 export const metadata = { title: "Bronlar" };
@@ -55,6 +56,34 @@ type Booking = {
   booking_resources: { room_id: string | null; staff_id: string | null; active: boolean }[];
 };
 type Room = { id: string; name: string; branch_id: string; kind: string };
+type ProductGroup = { name: string; items: { id: string; name: string; price: number; duration_min: number | null }[] };
+
+/** Product catalogue grouped by category; empty and not ready until database update 06 is applied. */
+async function loadProducts(db: NonNullable<Awaited<ReturnType<typeof osDb>>>): Promise<{ ready: boolean; groups: ProductGroup[] }> {
+  const { data, error } = await db.from("products")
+    .select("id, name, price, duration_min, product_categories(name, order_index)").eq("active", true).order("name");
+  if (error) return { ready: false, groups: [] };
+  const map = new Map<string, ProductGroup & { order: number }>();
+  for (const p of (data ?? []) as unknown as { id: string; name: string; price: number; duration_min: number | null; product_categories: { name: string; order_index: number } | null }[]) {
+    const c = p.product_categories?.name ?? "Boshqa";
+    const g = map.get(c) ?? { name: c, items: [], order: p.product_categories?.order_index ?? 99 };
+    g.items.push({ id: p.id, name: p.name, price: Number(p.price), duration_min: p.duration_min });
+    map.set(c, g);
+  }
+  return { ready: true, groups: [...map.values()].sort((a, b) => a.order - b.order) };
+}
+
+function ProductOptions({ groups }: { groups: ProductGroup[] }) {
+  return (
+    <>
+      {groups.map((g) => (
+        <optgroup key={g.name} label={g.name}>
+          {g.items.map((x) => <option key={x.id} value={x.id}>{x.name} · {som(x.price)}</option>)}
+        </optgroup>
+      ))}
+    </>
+  );
+}
 const B_COLS = "id, name, phone, service, starts_at, ends_at, state, guests, total, paid, branch_id, client_id, source, message, created_by, created_at, booking_resources(room_id, staff_id, active)";
 
 function MiniMonth({ day, view, today }: { day: string; view: View; today: string }) {
@@ -132,6 +161,7 @@ async function BookingPanel({ me, id, close, back }: { me: OsMe; id: string; clo
     db.from("packages").select("id, name_uz, name_ru, price").eq("active", true).order("order_index"),
   ]);
   const itemsReady = !itemsRes.error;
+  const catalog = itemsReady ? await loadProducts(db) : { ready: false, groups: [] as ProductGroup[] };
   const items = (itemsRes.data ?? []) as { id: string; kind: string; title: string; qty: number; price: number }[];
   const roomList = (rooms ?? []) as { id: string; name: string; active: boolean }[];
   const curRoom = b.booking_resources.find((r) => r.active && r.room_id)?.room_id ?? "";
@@ -264,14 +294,17 @@ async function BookingPanel({ me, id, close, back }: { me: OsMe; id: string; clo
                 {itemsReady ? (
                   <form action={addBookingItem} className="grid grid-cols-6 items-end gap-1.5 bg-[#FAFAFB] px-3 py-2">
                     <input type="hidden" name="booking" value={b.id} /><input type="hidden" name="back" value={back} />
-                    <Field label="Xizmat yoki paket" className="col-span-6">
+                    <Field label="Mahsulot yoki xizmat" className="col-span-6">
                       <select name="pick" className={inputCls}>
                         <option value="">— o&apos;zim yozaman —</option>
-                        <optgroup label="Paketlar">{((pkgData ?? []) as Svc[]).map((x) => <option key={x.id} value={`p:${x.id}`}>{x.name_uz || x.name_ru}{x.price ? ` · ${som(x.price)}` : ""}</option>)}</optgroup>
-                        <optgroup label="Xizmatlar">{((svcData ?? []) as Svc[]).map((x) => <option key={x.id} value={`s:${x.id}`}>{x.name_uz || x.name_ru}{x.price ? ` · ${som(x.price)}` : ""}</option>)}</optgroup>
+                        {catalog.groups.map((g) => (
+                          <optgroup key={g.name} label={g.name}>{g.items.map((x) => <option key={x.id} value={`x:${x.id}`}>{x.name} · {som(x.price)}</option>)}</optgroup>
+                        ))}
+                        <optgroup label="Sayt paketlari">{((pkgData ?? []) as Svc[]).map((x) => <option key={x.id} value={`p:${x.id}`}>{x.name_uz || x.name_ru}{x.price ? ` · ${som(x.price)}` : ""}</option>)}</optgroup>
+                        <optgroup label="Sayt xizmatlari">{((svcData ?? []) as Svc[]).map((x) => <option key={x.id} value={`s:${x.id}`}>{x.name_uz || x.name_ru}{x.price ? ` · ${som(x.price)}` : ""}</option>)}</optgroup>
                       </select>
                     </Field>
-                    <Field label="Turi" className="col-span-2">
+                    <Field label="Turi (o'zim yozsam)" className="col-span-2">
                       <select name="kind" defaultValue="extra_guest" className={inputCls}>
                         <option value="extra_guest">Qo&apos;shimcha mehmon</option><option value="night">Tungi to&apos;lov</option>
                         <option value="fine">Jarima</option><option value="discount">Chegirma</option><option value="other">Boshqa</option>
@@ -398,8 +431,9 @@ async function NewBookingPanel({ me, sp, branchId, close, view, day }: {
   const rooms = (roomData ?? []) as Room[];
   const specialists = (specs.data ?? []) as { id: string; full_name: string }[];
   type Svc = { id: string; name_uz: string | null; name_ru: string; price: number | null };
-  const minutes = Number(sp.min) > 0 ? Number(sp.min) : 90;
-  const durations = [...new Set([30, 45, 60, 90, 120, 150, 180, 240, minutes])].sort((a, b) => a - b);
+  const catalog = await loadProducts(db);
+  const minutes = Number(sp.min) > 0 ? Number(sp.min) : catalog.ready ? 0 : 90;
+  const durations = [...new Set([30, 45, 60, 90, 120, 150, 180, 240, ...(minutes ? [minutes] : [])])].sort((a, b) => a - b);
   const date = sp.d && /^\d{4}-\d{2}-\d{2}$/.test(sp.d) ? sp.d : day;
 
   return (
@@ -416,7 +450,10 @@ async function NewBookingPanel({ me, sp, branchId, close, view, day }: {
         <Field label="Sana"><input name="date" type="date" required defaultValue={date} className={inputCls} /></Field>
         <Field label="Vaqt"><input name="time" type="time" required step={900} defaultValue={sp.t ?? "12:00"} className={inputCls} /></Field>
         <Field label="Davomiyligi">
-          <select name="minutes" defaultValue={String(minutes)} className={inputCls}>{durations.map((n) => <option key={n} value={n}>{durationLabel(n)}</option>)}</select>
+          <select name="minutes" defaultValue={String(minutes)} className={inputCls}>
+            {catalog.ready && <option value="0">Paket bo&apos;yicha</option>}
+            {durations.map((n) => <option key={n} value={n}>{durationLabel(n)}</option>)}
+          </select>
         </Field>
         {br ? (
           <Field label="Filial"><input type="hidden" name="branch" value={br} /><div className="flex h-8 items-center truncate text-[13px]">{me.branches.find((b) => b.id === br)?.name}</div></Field>
@@ -431,6 +468,24 @@ async function NewBookingPanel({ me, sp, branchId, close, view, day }: {
             {rooms.map((r) => <option key={r.id} value={r.id}>{r.name}{br ? "" : ` · ${me.branches.find((b) => b.id === r.branch_id)?.name ?? ""}`}</option>)}
           </select>
         </Field>
+        {catalog.ready ? (
+          <fieldset className="col-span-2 rounded-lg border border-[#ECEEF1] p-2">
+            <legend className="px-1 text-[12px] text-[#5B616B]">Mahsulotlar (paket, bar, kosmetika)</legend>
+            <div className="flex flex-col gap-1.5">
+              {[1, 2, 3, 4].map((n) => (
+                <div key={n} className="flex gap-1.5">
+                  <select name={`prod${n}`} className={inputCls} defaultValue="">
+                    <option value="">{n === 1 ? "Asosiy paket yoki xizmat" : "Qo'shimcha mahsulot"}</option>
+                    <ProductOptions groups={catalog.groups} />
+                  </select>
+                  <input name={`qty${n}`} type="number" min={1} max={100} defaultValue={1} aria-label="Soni" className={cn(inputCls, "w-16")} />
+                </div>
+              ))}
+            </div>
+            <p className="mt-1.5 text-[11px] text-[#8A8F98]">Summa mahsulotlar narxidan o&apos;zi hisoblanadi. Bar va kosmetika ombordan avtomatik chiqadi.</p>
+          </fieldset>
+        ) : (
+          <>
         <Field label="Xizmat yoki paket" className="col-span-2">
           <select name="service" className={inputCls}>
             <option value="">—</option>
@@ -440,6 +495,8 @@ async function NewBookingPanel({ me, sp, branchId, close, view, day }: {
         </Field>
         <Field label="Mehmonlar"><input name="guests" type="number" min={1} max={20} defaultValue={1} className={inputCls} /></Field>
         <Field label="Summa (bo'sh qolsa narxdan)"><input name="total" inputMode="numeric" placeholder="avtomatik" className={inputCls} /></Field>
+          </>
+        )}
         <Field label="Izoh uchun xizmat nomi" className="col-span-2"><input name="service_label" placeholder="masalan, Signature + qo'shimcha mehmon" className={inputCls} /></Field>
         <Field label="Manba">
           <select name="source" defaultValue={sp.lead ? "instagram" : "call"} className={inputCls}>{Object.entries(SOURCES).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
@@ -564,6 +621,21 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
         </div>
       </div>
       {sp.m && <Notice tone={/saqlandi|yangilandi|yozildi/.test(sp.m) ? "green" : "red"}>{sp.m}</Notice>}
+
+      {view !== "list" && branches.filter((br) => !rooms.some((r) => r.branch_id === br.id)).map((br) => (
+        <div key={br.id} className="mb-3 flex flex-wrap items-center gap-3 rounded-lg border border-[#DCE9FE] bg-[#F3F8FF] px-3 py-2 text-[13px]">
+          <Icon name="door" className="size-4 text-[#2E7CF6]" />
+          <span><b>{br.name}</b>: zonalar hali qo&apos;shilmagan. Timeline zonalar bo&apos;yicha ustun bo&apos;ladi.</span>
+          {can(me, "settings", "update") && (
+            <form action={seedZones} className="ml-auto flex items-center gap-2">
+              <input type="hidden" name="branch" value={br.id} /><input type="hidden" name="back" value={base} />
+              <span className="text-[12px] text-[#5B616B]">VIP-1…VIP-4, King zone, Bali, Java, Sumba, Flores</span>
+              <button className={btnCls.primary}>Standart zonalarni qo&apos;shish</button>
+            </form>
+          )}
+          <Link href="/app/sozlamalar" className="text-[12px] text-[#2E7CF6] hover:underline">O&apos;zim qo&apos;shaman</Link>
+        </div>
+      ))}
 
       {view !== "list" ? (
         <div className="flex gap-4">

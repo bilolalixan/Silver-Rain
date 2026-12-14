@@ -65,3 +65,32 @@ export async function addBranch(formData: FormData) {
   if (error?.code === "PGRST202" || error?.code === "42883") back("Filial qo'shish baza yangilangandan keyin ishlaydi.", "filiallar");
   back(error ? (error.message.includes("forbidden") ? "Filialni faqat ega qo'sha oladi." : "Saqlanmadi.") : `${name} filiali qo'shildi.`, "filiallar");
 }
+
+// Zones of the system in use: 4 VIP zones, 1 King zone, 4 massage zones.
+const STANDARD_ZONES: { name: string; kind: string }[] = [
+  { name: "VIP-1", kind: "vip" }, { name: "VIP-2", kind: "vip" }, { name: "VIP-3", kind: "vip" }, { name: "VIP-4", kind: "vip" },
+  { name: "King zone", kind: "vip" },
+  { name: "Bali", kind: "massage" }, { name: "Java", kind: "massage" }, { name: "Sumba", kind: "massage" }, { name: "Flores", kind: "massage" },
+];
+
+/** One click: the standard zones for a branch, skipping names it already has. */
+export async function seedZones(formData: FormData) {
+  const db = await osDb();
+  if (!db) redirect("/app/login");
+  const branch = String(formData.get("branch") ?? "");
+  const ret = String(formData.get("back") ?? "");
+  const { data } = await db.from("rooms").select("name, order_index").eq("branch_id", branch);
+  const have = new Set(((data ?? []) as { name: string }[]).map((r) => r.name.toLowerCase()));
+  const start = Math.max(0, ...((data ?? []) as { order_index: number }[]).map((r) => r.order_index)) + 1;
+  const rows = STANDARD_ZONES.filter((z) => !have.has(z.name.toLowerCase())).map((z, i) => ({ branch_id: branch, name: z.name, kind: z.kind, capacity: z.kind === "vip" ? 4 : 2, order_index: start + i }));
+  const { error } = rows.length ? await db.from("rooms").insert(rows) : { error: null };
+  revalidatePath("/app/bronlar");
+  revalidatePath("/app/sozlamalar");
+  const msg = error ? "Saqlanmadi: xona qo'shishga ruxsatingizni tekshiring." : rows.length ? `${rows.length} ta zona qo'shildi.` : "Bu zonalar allaqachon bor.";
+  if (ret.startsWith("/app/bronlar") && !ret.includes("//")) {
+    const u = new URL(ret, "https://os.local");
+    u.searchParams.set("m", msg);
+    redirect(`${u.pathname}?${u.searchParams}`);
+  }
+  back(msg);
+}
