@@ -624,7 +624,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
             <div className="min-w-0 flex-1 text-center text-[13px] text-[#5B616B]">{dayShort(day)} – {dayShort(shiftDay(day, 6))}{day !== today && <> · <Link href={ahref({ d: today })} className="text-[#2E7CF6]">Bugun</Link></>}</div>
             <Link href={ahref({ d: shiftDay(day, 7) })} className="grid size-9 place-items-center rounded-full bg-white ring-1 ring-[#E6E8EC]" aria-label="Keyingi hafta"><ChevronRight className="size-4" /></Link>
           </div>
-          <nav className="-mx-4 mt-3 flex items-center gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+          <nav className="-mx-4 mt-3 flex items-center gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] after:block after:w-1 after:shrink-0 after:content-['']">
             <Link href={`/app/bronlar?d=${day}&v=day&m=grid`} className="flex shrink-0 items-center gap-1 rounded-full bg-white px-3.5 py-2 text-[13px] ring-1 ring-[#E6E8EC]"><Icon name="grid" className="size-3.5" /> Timeline</Link>
             <span className="mx-0.5 h-5 w-px shrink-0 bg-[#DADDE3]" />
             {CHIPS.map((c) => {

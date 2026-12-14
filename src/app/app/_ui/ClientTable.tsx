@@ -8,7 +8,8 @@ import { Download } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { btnCls } from "./kit";
 
-export type ClientRow = { id: string; first: string; last: string; phone: string; email: string; sold: string; href: string; active: boolean };
+export type ClientRow = { id: string; first: string; last: string; phone: string; email: string; sold: string; href: string; active: boolean;
+  soldN?: number; meta?: string; badge?: { label: string; cls: string }; debt?: string };
 
 export function ClientTable({ rows, showSold }: { rows: ClientRow[]; showSold: boolean }) {
   const [picked, setPicked] = useState<Set<string>>(new Set());
@@ -36,13 +37,22 @@ export function ClientTable({ rows, showSold }: { rows: ClientRow[]; showSold: b
         return (
           <li key={r.id}>
             <Link href={r.href} scroll={false}
-              className={cn("flex items-center gap-3 rounded-xl border px-3 py-2.5 active:bg-[#F5F6F8]", r.active ? "border-[#BBD3FB] bg-[#EAF2FE]" : "border-[#ECEEF1] bg-white")}>
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#EEF1F5] text-[13px] font-semibold text-[#5B616B]">{ini}</span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[15px] font-medium text-[#0F1115]">{name}</span>
-                <span className="block truncate text-[13px] tabular-nums text-[#5B616B]">{r.phone || r.email || "—"}</span>
+              className={cn("block rounded-2xl px-4 py-3.5 ring-1 active:bg-[#F5F6F8]", r.active ? "bg-[#EAF2FE] ring-[#BBD3FB]" : "bg-white ring-[#EDEEF2]")}>
+              <span className="flex items-center gap-3">
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#F2F3F5] text-[13px] font-semibold text-[#5B616B]">{ini}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[15px] font-medium text-[#0F1115]">{name}</span>
+                  <span className="block truncate text-[13px] tabular-nums text-[#6B7079]">{r.phone || r.email || "Telefon yo'q"}</span>
+                </span>
+                {showSold && !!r.soldN && <span className="shrink-0 text-[14px] font-semibold tabular-nums">{r.sold}</span>}
               </span>
-              {showSold && r.sold && <span className="shrink-0 text-[13px] font-medium tabular-nums">{r.sold}</span>}
+              {(r.meta || r.badge || r.debt) && (
+                <span className="mt-2.5 flex items-center gap-2 border-t border-dashed border-[#DADDE3] pt-2.5 pl-[52px] text-[12.5px] text-[#6B7079]">
+                  {r.badge && <span className={cn("shrink-0 rounded-full px-2.5 py-0.5 text-[12px]", r.badge.cls)}>{r.badge.label}</span>}
+                  {r.debt && <span className="shrink-0 rounded-full bg-[#FDECEF] px-2.5 py-0.5 text-[12px] text-[#C2333A]">Qarz {r.debt}</span>}
+                  <span className="ml-auto truncate">{r.meta}</span>
+                </span>
+              )}
             </Link>
           </li>
         );

@@ -43,7 +43,7 @@ export function PageHeader({
         {children && <div className="flex w-full flex-wrap items-center gap-2 md:w-auto">{children}</div>}
       </div>
       {tabs && tabs.length > 0 ? (
-        <nav className="-mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:gap-0.5 md:px-0">
+        <nav className="-mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] after:block after:w-1 after:shrink-0 after:content-[''] md:mx-0 md:gap-0.5 md:px-0">
           {tabs.map((t) => (
             <Link key={t.href} href={t.href}
               className={cn("relative flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[13px] md:mb-[-1px] md:px-0.5 md:pb-2",

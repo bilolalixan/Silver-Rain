@@ -271,8 +271,8 @@ export default async function FinancePage({ searchParams }: {
           <input type="hidden" name="t" value="xarajat" />
           {period !== "month" && <input type="hidden" name="p" value={period} />}
           {period === "custom" && <><input type="hidden" name="from" value={from} /><input type="hidden" name="to" value={to} /></>}
-          <select name="cat" defaultValue={sp.cat ?? ""} className={cn(inputCls, "h-8 w-44")}><option value="">Barcha turlar</option>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
-          <select name="met" defaultValue={sp.met ?? ""} className={cn(inputCls, "h-8 w-40")}><option value="">Barcha usullar</option>{PAY_OUT.map((m) => <option key={m} value={m}>{METHOD[m]}</option>)}</select>
+          <select name="cat" defaultValue={sp.cat ?? ""} className={cn(inputCls, "h-8 w-44 max-md:h-11 max-md:min-w-0 max-md:flex-1 max-md:rounded-full")}><option value="">Barcha turlar</option>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
+          <select name="met" defaultValue={sp.met ?? ""} className={cn(inputCls, "h-8 w-40 max-md:h-11 max-md:min-w-0 max-md:flex-1 max-md:rounded-full")}><option value="">Barcha usullar</option>{PAY_OUT.map((m) => <option key={m} value={m}>{METHOD[m]}</option>)}</select>
           <button className={cn(btnCls.small, "h-8")}>Qo&apos;llash</button>
         </form>
         {rows.length === 0 ? <Empty>Bu davrda xarajat yo&apos;q.</Empty> : (

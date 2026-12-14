@@ -163,7 +163,7 @@ export async function MobileHome({ me, branchId }: { me: OsMe; branchId: string 
             <h2 className="text-[19px] font-semibold tracking-[-0.01em]">Keyingi bronlar</h2>
             <ArrowRight className="size-5 text-[#5B616B]" />
           </Link>
-          <div className="-mx-4 mt-3 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+          <div className="-mx-4 mt-3 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] after:block after:w-1 after:shrink-0 after:content-['']">
             {upcoming.map((b) => (
               <AgendaCard key={b.id} b={b} href={bookHref(b.id, b.starts_at)} rooms={rooms} staff={staff} clash={clash.has(b.id)} showState={false}
                 className="w-[82%] shrink-0 snap-start" />

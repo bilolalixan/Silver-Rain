@@ -42,15 +42,19 @@ function BranchSwitcher({ me, branchId, pill }: { me: OsMe; branchId: string | n
   return (
     <div className="min-w-0 flex-1">
     <Flyout label="Filialni tanlash" matchWidth className={cn(osFont.className, "p-1")}
-      triggerClassName={pill ? "flex w-full max-w-[240px] cursor-pointer items-center gap-2 rounded-full bg-white py-1 pl-1 pr-3 text-left ring-1 ring-[#E6E8EC]" : "flex w-full cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1 text-left hover:bg-[#EEEFF2]"}
+      triggerClassName={pill ? "flex max-w-[220px] cursor-pointer items-center gap-2 rounded-full bg-white py-1 pl-1 pr-2.5 text-left ring-1 ring-[#E6E8EC]" : "flex w-full cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1 text-left hover:bg-[#EEEFF2]"}
       trigger={<>
-        <span className={cn("grid size-7 shrink-0 place-items-center text-white", pill ? "size-8 rounded-full" : "rounded-md", current ? BRANCH_TONES[idx % BRANCH_TONES.length] : "bg-[#111318]")}>
+        <span className={cn("grid size-7 shrink-0 place-items-center text-white", pill ? "rounded-full" : "rounded-md", current ? BRANCH_TONES[idx % BRANCH_TONES.length] : "bg-[#111318]")}>
           {current ? <span className="text-[12px] font-semibold">{branchLetter(current.name)}</span> : <Icon name="flower" className="size-4" />}
         </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[13px] font-semibold text-[#0F1115]">Silver Rain OS</span>
-          <span className="block truncate text-[11px] text-[#8A8F98]">{label}</span>
-        </span>
+        {pill ? (
+          <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-[#0F1115]">{label}</span>
+        ) : (
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[13px] font-semibold text-[#0F1115]">Silver Rain OS</span>
+            <span className="block truncate text-[11px] text-[#8A8F98]">{label}</span>
+          </span>
+        )}
         <ChevronsUpDown className="size-3.5 shrink-0 text-[#8A8F98]" />
       </>}>
         {me.branches.length > 1 && (
@@ -229,15 +233,15 @@ export default async function OsLayout({ children }: { children: React.ReactNode
 
       <div className="flex min-w-0 flex-1 flex-col md:py-1.5 md:pr-1.5">
         <div className="flex min-h-full flex-1 flex-col bg-white max-md:bg-[#F4F5F8] max-md:bg-[image:linear-gradient(165deg,#E2F4EE_0%,#E5EEFC_40%,rgba(244,245,248,0)_340px)] max-md:bg-no-repeat md:rounded-xl md:border md:border-[#E3E5E9]">
-          <header className="sticky top-0 z-30 flex h-14 items-center gap-2 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-md [box-sizing:content-box] max-md:bg-[#F4F5F8]/70 md:static md:border-b md:border-[#ECEEF1] md:[box-sizing:border-box] md:h-11 md:gap-2 md:rounded-t-xl md:bg-white md:px-5 md:pt-0 md:backdrop-blur-none">
+          <header className="sticky top-0 z-30 flex h-[52px] items-center gap-2 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-md [box-sizing:content-box] max-md:bg-[#F4F5F8]/70 md:static md:border-b md:border-[#ECEEF1] md:[box-sizing:border-box] md:h-11 md:gap-2 md:rounded-t-xl md:bg-white md:px-5 md:pt-0 md:backdrop-blur-none">
             <div className="flex min-w-0 flex-1 items-center gap-2 md:hidden">
               <BranchSwitcher me={me} branchId={branchId} pill />
-              <Link href="/app/mijozlar" aria-label="Mijoz qidirish" className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-[#2B2F36] ring-1 ring-[#E6E8EC]"><Search className="size-[18px]" /></Link>
-              <Notifications notes={notes} triggerCls="relative grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-[#2B2F36] ring-1 ring-[#E6E8EC]" />
+              <Link href="/app/mijozlar" aria-label="Mijoz qidirish" className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-[#2B2F36] ring-1 ring-[#E6E8EC]"><Search className="size-4" /></Link>
+              <Notifications notes={notes} triggerCls="relative grid size-9 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-[#2B2F36] ring-1 ring-[#E6E8EC]" />
             </div>
             <div className="hidden min-w-0 flex-1 md:flex"><TopNav /></div>
           </header>
-          <main className="min-w-0 flex-1 px-4 pb-[calc(84px+env(safe-area-inset-bottom))] pt-4 md:px-6 md:pb-8">{children}</main>
+          <main className="min-w-0 flex-1 px-4 pb-[calc(112px+env(safe-area-inset-bottom))] pt-2 md:px-6 md:pb-8 md:pt-4">{children}</main>
         </div>
       </div>
       <Suspense fallback={null}>

@@ -68,7 +68,7 @@ export function CalendarGrid({ columns, blocks, createBase, today, nowMin, colWi
   return (
     <>
     {narrow && columns.length > 1 && (
-      <div className="-mx-4 mb-2 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+      <div className="-mx-4 mb-2 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] after:block after:w-1 after:shrink-0 after:content-['']">
         <button type="button" onClick={() => setOnly(null)} className={cn("shrink-0 rounded-full px-3.5 py-1.5 text-[13px]", !pick ? "bg-[#2E7CF6] text-white" : "bg-[#EBECF0] text-[#3B4049]")}>Hammasi</button>
         {columns.map((c) => (
           <button key={c.key} type="button" onClick={() => setOnly(c.key)} className={cn("shrink-0 rounded-full px-3.5 py-1.5 text-[13px]", pick === c.key ? "bg-[#2E7CF6] text-white" : "bg-[#EBECF0] text-[#3B4049]")}>{c.label}</button>

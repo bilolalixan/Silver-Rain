@@ -592,14 +592,14 @@ export default async function LeadsPage({ searchParams }: {
             <Search className="pointer-events-none absolute left-2.5 top-2 size-4 text-[#8A8F98] max-md:left-4 max-md:top-[15px]" />
             <input name="q" type="search" defaultValue={sp.q ?? ""} placeholder="Ism, telefon yoki so'rov" className={cn(inputCls, "pl-8 max-md:h-12 max-md:rounded-full max-md:border-[#ECEDF1] max-md:pl-11")} />
           </label>
-          <select name="src" defaultValue={src} className={cn(inputCls, "h-8 w-36")}>
+          <select name="src" defaultValue={src} className={cn(inputCls, "h-8 w-36 max-md:h-11 max-md:min-w-0 max-md:flex-1 max-md:rounded-full")}>
             <option value="">Barcha manbalar</option>
             {Object.entries(SOURCE).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
           </select>
-          <select name="who" defaultValue={who} className={cn(inputCls, "h-8 w-40")}>
+          <select name="who" defaultValue={who} className={cn(inputCls, "h-8 w-40 max-md:h-11 max-md:min-w-0 max-md:flex-1 max-md:rounded-full")}>
             <option value="">Barcha mas&apos;ullar</option><option value="mine">Mening lidlarim</option><option value="none">Mas&apos;ulsiz</option>
           </select>
-          <button className={cn(btnCls.small, "h-8")}>Qo&apos;llash</button>
+          <button className={cn(btnCls.small, "h-8 max-md:h-11 max-md:rounded-full max-md:px-4")}>Qo&apos;llash</button>
           {filtered && <Link href={link({ q: "", src: "", who: "" })} className="grid size-8 place-items-center rounded-md border border-[#E3E5E9] text-[#5B616B] hover:bg-[#F5F6F8]" title="Tozalash" aria-label="Filtrlarni tozalash"><Trash2 className="size-3.5" /></Link>}
         </form>
       )}
@@ -698,12 +698,12 @@ export default async function LeadsPage({ searchParams }: {
             )}
             <form className="mb-3 flex flex-wrap items-center gap-2 text-[12px]">
               <input type="hidden" name="t" value="calls" />
-              <select name="dir" defaultValue={dirF} className={cn(inputCls, "h-8 w-36")}><option value="">Barcha yo&apos;nalish</option><option value="in">Kiruvchi</option><option value="out">Chiquvchi</option></select>
-              <select name="res" defaultValue={resF} className={cn(inputCls, "h-8 w-52")}>
+              <select name="dir" defaultValue={dirF} className={cn(inputCls, "h-8 w-36 max-md:h-11 max-md:min-w-0 max-md:flex-1 max-md:rounded-full")}><option value="">Barcha yo&apos;nalish</option><option value="in">Kiruvchi</option><option value="out">Chiquvchi</option></select>
+              <select name="res" defaultValue={resF} className={cn(inputCls, "h-8 w-52 max-md:h-11 max-md:min-w-0 max-md:flex-1 max-md:rounded-full")}>
                 <option value="">Barcha natijalar</option><option value="unreturned">Qayta qo&apos;ng&apos;iroq qilinmagan</option>
                 {Object.entries(RESULT).map(([v, r]) => <option key={v} value={v}>{r.label}</option>)}
               </select>
-              <button className={cn(btnCls.small, "h-8")}>Qo&apos;llash</button>
+              <button className={cn(btnCls.small, "h-8 max-md:h-11 max-md:rounded-full max-md:px-4")}>Qo&apos;llash</button>
               <span className="text-[#8A8F98]">So&apos;nggi 7 kun · {callRows.length} ta</span>
             </form>
             {callRows.length === 0 ? <Empty>Qo&apos;ng&apos;iroq yo&apos;q.</Empty> : (

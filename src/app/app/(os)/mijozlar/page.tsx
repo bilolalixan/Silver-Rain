@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, ChevronRight, Search, Trash2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search, SlidersHorizontal, Trash2, X } from "lucide-react";
 import { can, getMe, osDb, type OsMe } from "@/lib/os/session";
 import { clientStats, EMPTY_STATS, phoneDigits, segmentOf, type ClientStats } from "@/lib/os/clients";
 import { cn } from "@/lib/utils";
@@ -410,7 +410,12 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
   const close = link({});
   const tableRows: ClientRow[] = shown.map((c) => {
     const [first, last] = split(c.full_name);
-    return { id: c.id, first, last, phone: fmtPhone(c.phone), email: c.email ?? "", sold: som(c.s.sold), href: link({ c: c.id }), active: c.id === open };
+    const lastDay = c.s.last ? new Intl.DateTimeFormat("ru-RU", { timeZone: "Asia/Tashkent", day: "2-digit", month: "2-digit", year: "2-digit" }).format(new Date(c.s.last)) : "";
+    const meta = c.s.visits ? `${c.s.visits} ta tashrif${lastDay ? ` · oxirgi ${lastDay}` : ""}` : c.s.next ? "Bron qilgan, hali kelmagan" : "Hali tashrif yo'q";
+    const segLabel = SEGMENTS.find((x) => x.id === c.seg)?.label ?? "";
+    return { id: c.id, first, last, phone: fmtPhone(c.phone), email: c.email ?? "", sold: som(c.s.sold), soldN: c.s.sold, meta,
+      badge: segLabel ? { label: segLabel, cls: c.seg === "new" ? "bg-[#EAF2FE] text-[#1B4A9C]" : c.seg === "repeat" ? "bg-[#E9F8EF] text-[#156B37]" : "bg-[#FDECEF] text-[#C2333A]" } : undefined,
+      debt: c.debt > 0 ? som(c.debt) : "", href: link({ c: c.id }), active: c.id === open };
   });
   const filtered = !!(q || seg || fv || fc || fs);
 
@@ -422,15 +427,32 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
           <span className="text-[14px] text-[#8A8F98] md:text-[12px]">{all.length} ta<span className="max-md:hidden"> mijoz · butun tarmoq</span></span>
         </div>
         {sp.m && !open && <div className="mt-2"><Notice tone={sp.m.includes("saqlandi") ? "green" : "red"}>{sp.m}</Notice></div>}
-        <form className="mt-3">
-          {seg && <input type="hidden" name="seg" value={seg} />}{fv && <input type="hidden" name="fv" value={fv} />}
-          {fc && <input type="hidden" name="fc" value={fc} />}{fs && <input type="hidden" name="fs" value={fs} />}
-          <label className="relative block">
-            <Search className="pointer-events-none absolute left-2.5 top-2 size-4 text-[#8A8F98] max-md:left-4 max-md:top-[15px]" />
-            <input name="q" type="search" defaultValue={sp.q ?? ""} placeholder="Qidirish (ism, telefon, email yoki karta raqami)" className={cn(inputCls, "pl-8 max-md:h-12 max-md:rounded-full max-md:border-[#ECEDF1] max-md:pl-11")} />
-          </label>
-        </form>
-        <div className="-mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:hidden">
+        <div className="mt-3 flex items-center gap-2">
+          <form className="min-w-0 flex-1">
+            {seg && <input type="hidden" name="seg" value={seg} />}{fv && <input type="hidden" name="fv" value={fv} />}
+            {fc && <input type="hidden" name="fc" value={fc} />}{fs && <input type="hidden" name="fs" value={fs} />}
+            <label className="relative block">
+              <Search className="pointer-events-none absolute left-2.5 top-2 size-4 text-[#8A8F98] max-md:left-4 max-md:top-[15px]" />
+              <input name="q" type="search" defaultValue={sp.q ?? ""} placeholder="Ism, telefon yoki karta raqami" className={cn(inputCls, "pl-8 max-md:h-12 max-md:rounded-full max-md:border-[#ECEDF1] max-md:pl-11")} />
+            </label>
+          </form>
+          <details className="group md:hidden">
+            <summary className="list-none [&::-webkit-details-marker]:hidden" aria-label="Filtrlar">
+              <span className={cn("relative grid size-12 cursor-pointer place-items-center rounded-full ring-1", filtered ? "bg-[#2E7CF6] text-white ring-[#2E7CF6]" : "bg-white text-[#2B2F36] ring-[#ECEDF1]")}><SlidersHorizontal className="size-[18px]" /></span>
+              <span className="fixed inset-0 z-[60] hidden bg-[#0F1115]/35 group-open:block" />
+            </summary>
+            <form className="fixed inset-x-0 bottom-0 z-[61] hidden flex-col gap-3 rounded-t-3xl bg-white px-4 pb-[calc(20px+env(safe-area-inset-bottom))] pt-3 shadow-[0_-12px_40px_rgba(16,24,40,0.18)] group-open:flex">
+              <div className="mx-auto h-1 w-10 rounded-full bg-[#D5D8DE]" />
+              <div className="flex items-center justify-between"><span className="text-[17px] font-semibold">Filtr</span>{filtered && <Link href="/app/mijozlar" className="text-[14px] text-[#C2333A]">Tozalash</Link>}</div>
+              {sp.q && <input type="hidden" name="q" value={sp.q} />}{seg && <input type="hidden" name="seg" value={seg} />}
+              <label className="text-[13px] text-[#5B616B]">Tashriflar<select name="fv" defaultValue={fv} className={cn(inputCls, "mt-1 h-11 rounded-xl")}><option value="">Hammasi</option>{Object.entries(F_VISITS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+              <label className="text-[13px] text-[#5B616B]">Mijozlar<select name="fc" defaultValue={fc} className={cn(inputCls, "mt-1 h-11 rounded-xl")}><option value="">Hammasi</option>{Object.entries(F_CLIENTS).filter(([v]) => v !== "debt" || seesMoney).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+              <label className="text-[13px] text-[#5B616B]">Sotuv<select name="fs" defaultValue={fs} className={cn(inputCls, "mt-1 h-11 rounded-xl")}><option value="">Hammasi</option>{Object.entries(F_SALES).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+              <button className="mt-1 h-12 rounded-full bg-[#2E7CF6] text-[15px] font-medium text-white">Ko&apos;rsatish</button>
+            </form>
+          </details>
+        </div>
+        <div className="-mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] after:block after:w-1 after:shrink-0 after:content-[''] md:hidden">
           <Link href={link({ seg: "", p: "" })} className={cn("shrink-0 rounded-full px-4 py-2 text-[13px]", !seg ? "bg-[#2E7CF6] text-white" : "bg-[#EBECF0] text-[#3B4049]")}>Hammasi</Link>
           {SEGMENTS.map((s) => (
             <Link key={s.id} href={link({ seg: seg === s.id ? "" : s.id, p: "" })}
@@ -448,7 +470,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
             </Link>
           ))}
         </div>
-        <form className="mt-2.5 flex flex-wrap items-center gap-2 text-[12px]">
+        <form className="mt-2.5 hidden flex-wrap items-center gap-2 text-[12px] md:flex">
           <span className="font-medium text-[#3F444B]">Filtrlar:</span>
           {sp.q && <input type="hidden" name="q" value={sp.q} />}{seg && <input type="hidden" name="seg" value={seg} />}
           <select name="fv" defaultValue={fv} className={cn(inputCls, "h-7 w-44 text-[12px]")}><option value="">Tashriflar bo&apos;yicha</option>{Object.entries(F_VISITS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
