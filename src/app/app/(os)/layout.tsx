@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { Bell, Check, ChevronsUpDown, LogOut, Menu, Plus } from "lucide-react";
+import { Suspense } from "react";
+import { Bell, Check, ChevronsUpDown, LogOut, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { can, currentBranchId, getMe, hasRole, osDb, OS_SEEN_COOKIE, type OsMe } from "@/lib/os/session";
 import { NAV_ADMIN, NAV_MAIN, type NavItem } from "../_ui/nav";
@@ -9,6 +10,7 @@ import { NavLink, TopNav } from "../_ui/NavLink";
 import { markSeen, pickBranch, signOut } from "../actions";
 import { BRANCH_BG as BRANCH_TONES, btnCls, dayTime, initials } from "../_ui/kit";
 import { Flyout } from "../_ui/Flyout";
+import { MobileMenu } from "../_ui/MobileMenu";
 import { Icon } from "../_ui/icons";
 import { osFont } from "../_ui/font";
 
@@ -222,18 +224,15 @@ export default async function OsLayout({ children }: { children: React.ReactNode
 
       <div className="flex min-w-0 flex-1 flex-col md:py-1.5 md:pr-1.5">
         <div className="flex min-h-full flex-1 flex-col bg-white md:rounded-xl md:border md:border-[#E3E5E9]">
-          <header className="flex h-11 items-center gap-2 border-b border-[#ECEEF1] px-3 md:px-5">
-            <details className="relative md:hidden">
-              <summary className="cursor-pointer list-none rounded-md border border-[#E3E5E9] p-1.5 [&::-webkit-details-marker]:hidden" aria-label="Menyu">
-                <Menu className="size-4" />
-              </summary>
-              <div className="absolute left-0 top-9 z-30 h-[80vh] w-64 overflow-y-auto rounded-xl border border-[#E3E5E9] bg-[#F8F8FA] p-3 shadow-[0_12px_32px_rgba(16,24,40,0.14)]">
+          <header className="sticky top-0 z-30 flex h-11 items-center gap-2 border-b border-[#ECEEF1] bg-white px-3 md:static md:rounded-t-xl md:px-5">
+            <Suspense fallback={<span className="size-8 md:hidden" />}>
+              <MobileMenu unread={notes.filter((n) => n.unread).length}>
                 <Sidebar me={me} branchId={branchId} main={main} admin={admin} notes={notes} />
-              </div>
-            </details>
+              </MobileMenu>
+            </Suspense>
             <TopNav />
           </header>
-          <main className="flex-1 px-4 pb-8 pt-4 md:px-6">{children}</main>
+          <main className="min-w-0 flex-1 px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-4 md:px-6">{children}</main>
         </div>
       </div>
     </div>

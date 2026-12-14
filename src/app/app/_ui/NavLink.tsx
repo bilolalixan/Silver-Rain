@@ -30,20 +30,20 @@ export function TopNav({ current }: { current?: string }) {
   const pathname = usePathname();
   const LABELS: Record<string, string> = {
     "/app": "Bosh sahifa", "/app/bronlar": "Bronlar", "/app/lidlar": "Lidlar", "/app/mijozlar": "Mijozlar", "/app/kassa": "Kassa", "/app/mahsulotlar": "Mahsulotlar", "/app/ombor": "Ombor",
-    "/app/xodimlar": "Xodimlar", "/app/sozlamalar": "Sozlamalar",
+    "/app/xodimlar": "Xodimlar", "/app/sozlamalar": "Sozlamalar", "/app/moliya": "Moliya",
   };
   const key = Object.keys(LABELS).filter((k) => (k === "/app" ? pathname === "/app" : pathname.startsWith(k))).sort((a, b) => b.length - a.length)[0];
   const title = current ?? (key ? LABELS[key] : "");
   return (
-    <div className="flex items-center gap-2 text-[13px]">
+    <div className="flex min-w-0 items-center gap-1 text-[13px] md:gap-2">
       <button type="button" onClick={() => router.back()} className="rounded-md p-1 text-[#5B616B] hover:bg-[#F1F2F4]" aria-label="Orqaga">
         <ChevronLeft className="size-4" />
       </button>
       <button type="button" onClick={() => router.forward()} className="rounded-md p-1 text-[#5B616B] hover:bg-[#F1F2F4]" aria-label="Oldinga">
         <ChevronRight className="size-4" />
       </button>
-      <span className="text-[#8A8F98]">Silver Rain OS /</span>
-      <span className="text-[#0F1115]">{title}</span>
+      <span className="hidden text-[#8A8F98] sm:inline">Silver Rain OS /</span>
+      <span className="truncate font-medium text-[#0F1115] sm:font-normal">{title}</span>
     </div>
   );
 }

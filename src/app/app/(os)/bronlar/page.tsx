@@ -191,8 +191,8 @@ async function BookingPanel({ me, id, close, back }: { me: OsMe; id: string; clo
     <Panel close={close} wide>
       <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-[#ECEEF1] bg-white px-4 py-2.5">
         <Badge tone={STATE[b.state]?.tone}>{STATE[b.state]?.label ?? b.state}</Badge>
-        <span className="truncate text-[14px] font-semibold">{b.name}</span>
-        <span className="text-[12px] text-[#8A8F98]">{b.starts_at ? `${shortDay(tashkentDay(b.starts_at))}, ${hhmm(b.starts_at)}` : "vaqt yo'q"}</span>
+        <span className="min-w-0 truncate text-[14px] font-semibold">{b.name}</span>
+        <span className="shrink-0 text-[12px] text-[#8A8F98]">{b.starts_at ? `${shortDay(tashkentDay(b.starts_at))}, ${hhmm(b.starts_at)}` : "vaqt yo'q"}</span>
         <Link href={close} scroll={false} className="ml-auto rounded-md p-1.5 text-[#5B616B] hover:bg-[#F1F2F4]" aria-label="Yopish"><X className="size-4" /></Link>
       </div>
 
@@ -252,9 +252,9 @@ async function BookingPanel({ me, id, close, back }: { me: OsMe; id: string; clo
               <summary className="cursor-pointer list-none px-3 py-1.5 text-[12px] text-[#2E7CF6] hover:bg-[#F3F8FF] [&::-webkit-details-marker]:hidden">Vaqt, xona yoki ma&apos;lumotni o&apos;zgartirish</summary>
               <form action={updateBooking} className="grid grid-cols-6 items-end gap-1.5 border-t border-[#ECEEF1] bg-[#FAFAFB] px-3 py-2">
                 <input type="hidden" name="id" value={b.id} /><input type="hidden" name="back" value={back} />
-                <Field label="Sana" className="col-span-2"><input name="date" type="date" required defaultValue={tashkentDay(b.starts_at)} className={inputCls} /></Field>
-                <Field label="Vaqt" className="col-span-2"><input name="time" type="time" step={900} required defaultValue={hhmm(b.starts_at)} className={inputCls} /></Field>
-                <Field label="Daqiqa" className="col-span-2"><input name="minutes" type="number" min={15} step={15} required defaultValue={minutes ?? 60} className={inputCls} /></Field>
+                <Field label="Sana" className="col-span-6 sm:col-span-2"><input name="date" type="date" required defaultValue={tashkentDay(b.starts_at)} className={inputCls} /></Field>
+                <Field label="Vaqt" className="col-span-3 sm:col-span-2"><input name="time" type="time" step={900} required defaultValue={hhmm(b.starts_at)} className={inputCls} /></Field>
+                <Field label="Daqiqa" className="col-span-3 sm:col-span-2"><input name="minutes" type="number" min={15} step={15} required defaultValue={minutes ?? 60} className={inputCls} /></Field>
                 <fieldset className="col-span-6">
                   <legend className="mb-1 text-[12px] text-[#5B616B]">Zonalar</legend>
                   <div className="flex flex-wrap gap-1">
@@ -267,8 +267,8 @@ async function BookingPanel({ me, id, close, back }: { me: OsMe; id: string; clo
                   </div>
                 </fieldset>
                 <Field label="Mehmonlar" className="col-span-2"><input name="guests" type="number" min={1} max={20} defaultValue={b.guests} className={inputCls} /></Field>
-                <Field label="Ism" className={digits ? "col-span-4" : "col-span-2"}><input name="name" defaultValue={b.name} className={inputCls} /></Field>
-                {!digits && <Field label="Mijoz telefoni" className="col-span-2"><input name="phone" inputMode="tel" placeholder="+998" className={inputCls} /></Field>}
+                <Field label="Ism" className={digits ? "col-span-4" : "col-span-4 sm:col-span-2"}><input name="name" defaultValue={b.name} className={inputCls} /></Field>
+                {!digits && <Field label="Mijoz telefoni" className="col-span-6 sm:col-span-2"><input name="phone" inputMode="tel" placeholder="+998" className={inputCls} /></Field>}
                 {((specs.data ?? []) as { id: string; full_name: string }[]).length > 0 && (
                   <div className="col-span-6 flex flex-wrap gap-1">
                     {((specs.data ?? []) as { id: string; full_name: string }[]).map((x) => (
@@ -279,7 +279,7 @@ async function BookingPanel({ me, id, close, back }: { me: OsMe; id: string; clo
                   </div>
                 )}
                 <Field label="Izoh" className="col-span-6"><input name="message" defaultValue={b.message ?? ""} className={inputCls} /></Field>
-                <SubmitButton className="col-span-2 h-8">Saqlash</SubmitButton>
+                <SubmitButton className="col-span-6 h-9 sm:col-span-2 sm:h-8">Saqlash</SubmitButton>
               </form>
             </details>
           )}
@@ -322,16 +322,16 @@ async function BookingPanel({ me, id, close, back }: { me: OsMe; id: string; clo
                         </>}
                       </select>
                     </Field>
-                    <Field label="Turi (o'zim yozsam)" className="col-span-2">
+                    <Field label="Turi (o'zim yozsam)" className="col-span-6 sm:col-span-2">
                       <select name="kind" defaultValue="extra_guest" className={inputCls}>
                         <option value="extra_guest">Qo&apos;shimcha mehmon</option><option value="night">Tungi to&apos;lov</option>
                         <option value="fine">Jarima</option><option value="discount">Chegirma</option><option value="other">Boshqa</option>
                       </select>
                     </Field>
-                    <Field label="Nomi" className="col-span-4"><input name="title" placeholder="tanlangan xizmat nomi" className={inputCls} /></Field>
-                    <Field label="Soni" className="col-span-1"><input name="qty" type="number" min={1} max={100} defaultValue={1} className={inputCls} /></Field>
-                    <Field label="Narxi (dona)" className="col-span-3"><input name="price" inputMode="numeric" placeholder="xizmat narxi" className={inputCls} /></Field>
-                    <SubmitButton className="col-span-2 h-8">Qo&apos;shish</SubmitButton>
+                    <Field label="Nomi" className="col-span-6 sm:col-span-4"><input name="title" placeholder="tanlangan xizmat nomi" className={inputCls} /></Field>
+                    <Field label="Soni" className="col-span-2 sm:col-span-1"><input name="qty" type="number" min={1} max={100} defaultValue={1} className={inputCls} /></Field>
+                    <Field label="Narxi (dona)" className="col-span-4 sm:col-span-3"><input name="price" inputMode="numeric" placeholder="xizmat narxi" className={inputCls} /></Field>
+                    <SubmitButton className="col-span-6 h-9 sm:col-span-2 sm:h-8">Qo&apos;shish</SubmitButton>
                   </form>
                 ) : (
                   <p className="bg-[#FAFAFB] px-3 py-2 text-[12px] text-[#8A8F98]">Bir nechta qator (paket, qo&apos;shimcha mehmon, tungi to&apos;lov, jarima) baza yangilangandan keyin ishlaydi.</p>
@@ -594,7 +594,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
         </div>
         <h1 className="text-[16px] font-semibold first-letter:uppercase">{title}</h1>
         <span className="text-[12px] text-[#8A8F98]">{active.length} ta bron{day === today && view === "day" ? " bugun" : ""}</span>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
           {(requests ?? 0) > 0 && (
             <Link href={`/app/bronlar?d=${day}&v=list`} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#FDECEF] px-2.5 text-[12px] font-medium text-[#C2333A]">
               <Icon name="inbox" className="size-3.5" /> {requests} ta so&apos;rov

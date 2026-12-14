@@ -91,17 +91,17 @@ export default async function FinancePage({ searchParams }: {
   );
   const periodBar = (
     <>
-      <div className="flex rounded-lg border border-[#E3E5E9] p-0.5">
+      <div className="flex max-w-full overflow-x-auto rounded-lg border border-[#E3E5E9] p-0.5">
         {Object.entries(PERIODS).filter(([k]) => k !== "custom").map(([k, l]) => (
           <Link key={k} href={link({ p: k === "month" ? "" : k, from: "", to: "" })} className={cn("rounded-md px-2.5 py-1 text-[12px]", period === k ? "bg-[#111318] text-white" : "text-[#5B616B] hover:text-[#0F1115]")}>{l}</Link>
         ))}
       </div>
-      <form className="flex items-center gap-1">
+      <form className="flex w-full items-center gap-1 sm:w-auto">
         {tab !== "hisobot" && <input type="hidden" name="t" value={tab} />}
         <input type="hidden" name="p" value="custom" />
-        <input type="date" name="from" defaultValue={from} className={cn(inputCls, "h-7 w-[124px] text-[12px]")} />
+        <input type="date" name="from" defaultValue={from} className={cn(inputCls, "h-9 min-w-0 flex-1 text-[12px] sm:h-7 sm:w-[124px] sm:flex-none")} />
         <span className="text-[#8A8F98]">–</span>
-        <input type="date" name="to" defaultValue={to} className={cn(inputCls, "h-7 w-[124px] text-[12px]")} />
+        <input type="date" name="to" defaultValue={to} className={cn(inputCls, "h-9 min-w-0 flex-1 text-[12px] sm:h-7 sm:w-[124px] sm:flex-none")} />
         <button className={cn(btnCls.small, period === "custom" && "border-[#111318]")}>Ko&apos;rish</button>
       </form>
     </>
@@ -182,7 +182,7 @@ export default async function FinancePage({ searchParams }: {
     return (
       <>
         {head(`Davr: ${periodLabel}`)}
-        <div className="mb-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="mb-3 grid grid-cols-2 gap-2 xl:grid-cols-4">
           <Stat label="Sotuv (bronlar va abonementlar)" icon="coins" tone="green" value={som(revenue)} hint={`${books.length} ta bron`} />
           <Stat label="Xarajatlar" icon="receipt" tone="amber" value={som(expenses)} />
           <Stat label="Foyda" icon="trend" tone={revenue - expenses >= 0 ? "blue" : "pink"} value={som(revenue - expenses)} warn={revenue - expenses < 0} hint={revenue ? `${Math.round(((revenue - expenses) / revenue) * 100)}% sotuvdan` : undefined} />
@@ -375,7 +375,7 @@ export default async function FinancePage({ searchParams }: {
     return (
       <>
         {head("Mijozlarning qarzi va yetkazib beruvchilarga qarzimiz", false)}
-        <div className="mb-3 grid gap-2 sm:grid-cols-2">
+        <div className="mb-3 grid grid-cols-2 gap-2">
           <Stat label="Mijozlar bizga qarz" icon="users" tone="pink" value={som(owed.reduce((t, b) => t + b.total - b.paid, 0))} hint={`${owed.length} ta bron`} />
           <Stat label="Biz yetkazib beruvchilarga qarz" icon="building" tone="amber" value={som(open.reduce((t, b) => t + b.left_to_pay, 0))} hint={`${open.length} ta hisob · ${open.filter((b) => b.due_on && b.due_on < today).length} tasining muddati o'tgan`} />
         </div>
@@ -495,7 +495,7 @@ export default async function FinancePage({ searchParams }: {
   return (
     <>
       {head(`Davr: ${periodLabel} · ${shifts.length} ta smena`)}
-      <div className="mb-3 grid gap-2 sm:grid-cols-3">
+      <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
         <Stat label="Smenalar" icon="wallet" tone="blue" value={shifts.length} hint={`${shifts.filter((x) => !x.closed_at).length} tasi ochiq`} />
         <Stat label="Farq jami" icon="alert" tone={diffTotal < 0 ? "pink" : "green"} value={som(diffTotal)} warn={diffTotal < 0} />
         <Stat label="Farqli smenalar" icon="x" tone="amber" value={shifts.filter((x) => (x.difference ?? 0) !== 0).length} />

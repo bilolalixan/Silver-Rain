@@ -97,7 +97,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                       <Td wrap>
                         <details>
                           <summary className={cn(btnCls.small, "cursor-pointer list-none [&::-webkit-details-marker]:hidden")}>Tahrirlash</summary>
-                          <form action={updateProduct} className="mt-2 grid w-[340px] grid-cols-2 gap-1.5">
+                          <form action={updateProduct} className="mt-2 grid w-[min(340px,calc(100vw-48px))] grid-cols-2 gap-1.5">
                             <input type="hidden" name="id" value={p.id} /><input type="hidden" name="cat" value={cat?.slug ?? ""} />
                             <Field label="Nomi" className="col-span-2"><input name="name" defaultValue={p.name} className={inputCls} /></Field>
                             <Field label="Narxi"><input name="price" inputMode="numeric" defaultValue={String(p.price)} className={inputCls} /></Field>

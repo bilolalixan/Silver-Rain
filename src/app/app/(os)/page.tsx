@@ -233,21 +233,21 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     <>
       <PageHeader title={title} icon="home" tone="gray"
         sub={`${branchId ? branchesShown[0]?.name : "Barcha filiallar"} · Bugun ${todayTashkent().split("-").reverse().join(".")} · ${period === "custom" ? "Davr" : PERIODS[period]}: ${from === to ? from.split("-").reverse().join(".") : `${from.split("-").reverse().slice(0, from.slice(0, 4) === to.slice(0, 4) ? 2 : 3).join(".")} – ${to.split("-").reverse().join(".")}`}`}>
-        <div className="flex rounded-lg border border-[#E3E5E9] p-0.5">
+        <div className="flex max-w-full overflow-x-auto rounded-lg border border-[#E3E5E9] p-0.5">
           {Object.entries(PERIODS).filter(([k]) => k !== "custom").map(([k, l]) => (
             <Link key={k} href={link(k)} className={cn("rounded-md px-2.5 py-1 text-[12px]", period === k ? "bg-[#111318] text-white" : "text-[#5B616B] hover:text-[#0F1115]")}>{l}</Link>
           ))}
         </div>
-        <form className="flex items-center gap-1">
+        <form className="flex w-full items-center gap-1 sm:w-auto">
           <input type="hidden" name="p" value="custom" />
-          <input type="date" name="from" defaultValue={from} className={cn(inputCls, "h-7 w-[124px] text-[12px]")} />
+          <input type="date" name="from" defaultValue={from} className={cn(inputCls, "h-9 min-w-0 flex-1 text-[12px] sm:h-7 sm:w-[124px] sm:flex-none")} />
           <span className="text-[#8A8F98]">–</span>
-          <input type="date" name="to" defaultValue={to} className={cn(inputCls, "h-7 w-[124px] text-[12px]")} />
+          <input type="date" name="to" defaultValue={to} className={cn(inputCls, "h-9 min-w-0 flex-1 text-[12px] sm:h-7 sm:w-[124px] sm:flex-none")} />
           <button className={cn(btnCls.small, period === "custom" && "border-[#111318]")}>Ko&apos;rish</button>
         </form>
       </PageHeader>
 
-      <div className="mb-3 grid gap-2 sm:grid-cols-3 xl:grid-cols-6">
+      <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
         <Stat label={seesMoney ? "Tushum (to'lovlar)" : "Bronlar summasi"} icon="coins" tone="green" value={som(revenue)} hint={hint(dRev)} />
         <Stat label="Bronlar" icon="calendar" tone="blue" value={live.length} hint={hint(dBook)} />
         <Stat label="O'rtacha chek" icon="receipt" tone="violet" value={som(avg)} />

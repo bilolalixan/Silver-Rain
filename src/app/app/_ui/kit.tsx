@@ -76,15 +76,15 @@ export function Stat({ label, value, hint, icon = "trend", tone = "gray", warn }
   label: string; value: string | number; hint?: string; icon?: IconName; tone?: Tone; warn?: boolean;
 }) {
   return (
-    <div className="rounded-xl border border-[#ECEEF1] bg-white px-4 py-3 transition-colors hover:border-[#DADDE3]">
-      <div className="flex items-center gap-2 text-[12px] text-[#5B616B]">
-        <span className={cn("grid size-5 place-items-center rounded-md", TONE[tone].bar, TONE[tone].text)}>
+    <div className="min-w-0 rounded-xl border border-[#ECEEF1] bg-white px-3 py-2.5 transition-colors hover:border-[#DADDE3] sm:px-4 sm:py-3">
+      <div className="flex items-start gap-2 text-[12px] leading-tight text-[#5B616B]">
+        <span className={cn("grid size-5 shrink-0 place-items-center rounded-md", TONE[tone].bar, TONE[tone].text)}>
           <Icon name={icon} className="size-3" />
         </span>
         {label}
       </div>
-      <div className={cn("mt-2 text-[20px] font-semibold tabular-nums tracking-[-0.01em]", warn ? "text-[#E5484D]" : "text-[#0F1115]")}>{value}</div>
-      {hint && <div className="mt-0.5 text-[12px] text-[#8A8F98]">{hint}</div>}
+      <div className={cn("mt-2 break-words text-[17px] font-semibold tabular-nums tracking-[-0.01em] sm:text-[20px]", warn ? "text-[#E5484D]" : "text-[#0F1115]")}>{value}</div>
+      {hint && <div className="mt-0.5 text-[11px] leading-snug text-[#8A8F98] sm:text-[12px]">{hint}</div>}
     </div>
   );
 }

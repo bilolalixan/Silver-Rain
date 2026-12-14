@@ -65,7 +65,7 @@ export default async function WarehousePage({ searchParams }: { searchParams: Pr
         sub={`${branchId ? branches[0]?.name : "Barcha filiallar"} · bar va kosmetika · bron bilan sotilgani avtomatik chiqadi`} />
       {sp.m && <Notice tone={/yozildi|chiqarildi|Saqlandi|Farq yo'q/.test(sp.m) ? "green" : "red"}>{sp.m}</Notice>}
 
-      <div className="mb-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-4 grid grid-cols-2 gap-2 xl:grid-cols-4">
         <Stat label="Mahsulot turlari" icon="tag" tone="blue" value={products.length} />
         <Link href="/app/ombor?low=1"><Stat label="Kam qolgan yoki tugagan" icon="alert" tone="pink" value={low.length} warn={low.length > 0} /></Link>
         <Stat label="Qoldiq qiymati (sotuv narxida)" icon="coins" tone="green" value={som(value)} />

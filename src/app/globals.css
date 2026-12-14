@@ -242,3 +242,15 @@ img { display: block; }
   from { transform: translateY(8px); opacity: 0.6; }
   to   { transform: translateY(0);   opacity: 1; }
 }
+
+/* Silver Rain OS on phones: 16px fields so iOS doesn't zoom the page on focus,
+   no double-tap zoom delay, and no sideways page wobble. */
+@media (max-width: 767px) {
+  .os-theme input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  .os-theme select,
+  .os-theme textarea {
+    font-size: 16px !important;
+  }
+  .os-theme { overflow-x: clip; }
+}
+.os-theme a, .os-theme button, .os-theme summary, .os-theme label { touch-action: manipulation; }

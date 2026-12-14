@@ -16,7 +16,7 @@ export function Flyout({ trigger, label, triggerClassName, className, width = 30
     if (pos) return setPos(null);
     const r = btn.current?.getBoundingClientRect();
     if (!r) return;
-    const w = matchWidth ? Math.max(r.width, 200) : width;
+    const w = Math.min(matchWidth ? Math.max(r.width, 200) : width, window.innerWidth - 16);
     setPos({ top: r.bottom + 4, left: Math.max(8, Math.min(r.left, window.innerWidth - w - 8)), width: w });
   }
   useEffect(() => {

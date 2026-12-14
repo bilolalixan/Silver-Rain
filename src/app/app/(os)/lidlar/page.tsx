@@ -620,7 +620,7 @@ export default async function LeadsPage({ searchParams }: {
         const late = rows.filter((l) => followLate(l) || isOverdue(l)).length;
         return (
           <>
-            <div className="mb-3 grid gap-3 sm:grid-cols-3">
+            <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
               <Stat label="Bugun bog'lanish kerak" icon="target" tone="blue" value={rows.length} />
               <Stat label="Vaqti o'tgan" icon="alert" tone="pink" value={late} warn={late > 0} />
               <Stat label="Mening navbatim" icon="user" tone="green" value={queue.filter((l) => l.assigned_to === me!.id).length} />
@@ -638,13 +638,13 @@ export default async function LeadsPage({ searchParams }: {
       )}
 
       {view === "kanban" && (
-        <div className="-mx-5 overflow-x-auto px-5 pb-2 md:-mx-8 md:px-8">
+        <div className="-mx-4 overflow-x-auto px-4 pb-2 md:-mx-6 md:px-6">
           <div className="flex min-w-max gap-3">
             {ORDER.map((s) => {
               const items = shown.filter((l) => l.status === s);
               const st = STATUS[s];
               return (
-                <div key={s} className="w-[240px] shrink-0 rounded-xl bg-[#F6F7F9] p-2">
+                <div key={s} className="w-[78vw] max-w-[260px] shrink-0 rounded-xl bg-[#F6F7F9] p-2 md:w-[240px]">
                   <div className={cn("mb-2 flex items-center gap-2 rounded-lg px-2.5 py-1.5", TONE[st.tone].bar)}>
                     <Icon name={st.icon} className={cn("size-3.5", TONE[st.tone].text)} />
                     <span className="text-[13px] font-medium">{st.label}</span>
@@ -680,7 +680,7 @@ export default async function LeadsPage({ searchParams }: {
       {view === "calls" && (
         !callsReady ? <Empty>Qo&apos;ng&apos;iroqlar jurnali baza yangilanishi (09) qo&apos;llangandan keyin ishlaydi.</Empty> : (
           <>
-            <div className="mb-3 grid gap-3 sm:grid-cols-4">
+            <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
               <Stat label="Bugun qo'ng'iroqlar" icon="phone" tone="blue" value={todayCalls.length} hint={`${todayCalls.filter((c) => c.direction === "in").length} kiruvchi · ${todayCalls.filter((c) => c.direction === "out").length} chiquvchi`} />
               <Stat label="Bugun gaplashildi" icon="check" tone="green" value={answeredToday.length} />
               <Stat label="Qayta qo'ng'iroq qilinmagan" icon="alert" tone="pink" value={missedOpen.length} warn={missedOpen.length > 0} hint="O'tkazib yuborilgan kiruvchilar, 7 kun" />

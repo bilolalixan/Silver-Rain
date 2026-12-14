@@ -23,6 +23,16 @@ export function CalendarGrid({ columns, blocks, createBase, today, nowMin, colWi
   const router = useRouter();
   const scroller = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<{ col: string; a: number; b: number } | null>(null);
+  // On a phone a finger scrolls the grid; only a short, still tap opens a new booking there.
+  const tap = useRef<{ x: number; y: number; slot: number; col: string } | null>(null);
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const on = () => setNarrow(mq.matches);
+    on(); mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  const width = narrow ? Math.min(colWidth, 124) : colWidth;
 
   // Open the day at 10:00, or one hour before now when "now" is on screen.
   useEffect(() => {
@@ -36,9 +46,13 @@ export function CalendarGrid({ columns, blocks, createBase, today, nowMin, colWi
     return Math.min(HOURS * 60 - SLOT, Math.max(0, Math.floor((e.clientY - r.top) / ROW) * SLOT));
   };
   const finish = (col: GridColumn) => {
-    if (!drag || !createBase) return;
-    const from = Math.min(drag.a, drag.b);
-    const to = Math.max(drag.a, drag.b) + SLOT;
+    if (!drag) return;
+    open(col, drag.a, drag.b);
+  };
+  function open(col: GridColumn, a: number, b: number) {
+    if (!createBase) return;
+    const from = Math.min(a, b);
+    const to = Math.max(a, b) + SLOT;
     const minutes = to - from === SLOT ? 60 : to - from; // a single click books an hour
     const t = `${String(Math.floor(from / 60)).padStart(2, "0")}:${String(from % 60).padStart(2, "0")}`;
     const q = new URLSearchParams({ yangi: "1", d: col.date, t, min: String(minutes) });
@@ -46,10 +60,10 @@ export function CalendarGrid({ columns, blocks, createBase, today, nowMin, colWi
     if (col.branchId) q.set("br", col.branchId);
     setDrag(null);
     router.push(`${createBase}&${q}`);
-  };
+  }
 
   return (
-    <div ref={scroller} className="relative h-[calc(100vh-150px)] min-h-[420px] overflow-auto rounded-lg border border-[#ECEEF1] select-none">
+    <div ref={scroller} className="relative h-[calc(100dvh-170px)] min-h-[380px] overflow-auto overscroll-contain rounded-lg border border-[#ECEEF1] select-none md:h-[calc(100vh-150px)] md:min-h-[420px]">
       <div className="flex w-full min-w-max">
         {/* hours */}
         <div className="sticky left-0 z-20 w-12 shrink-0 border-r border-[#ECEEF1] bg-white">
@@ -66,7 +80,7 @@ export function CalendarGrid({ columns, blocks, createBase, today, nowMin, colWi
         {columns.map((col) => {
           const items = blocks.filter((b) => b.col === col.key);
           return (
-            <div key={col.key} style={{ minWidth: colWidth }} className="flex-1 border-r border-[#F1F2F4] last:border-r-0">
+            <div key={col.key} style={{ minWidth: width }} className="flex-1 border-r border-[#F1F2F4] last:border-r-0">
               <div className="sticky top-0 z-10 flex h-12 flex-col justify-center border-b border-[#ECEEF1] bg-white px-2">
                 <div className="flex items-center gap-1.5 truncate text-[12px] font-medium text-[#0F1115]">
                   {col.dot && <span className={cn("size-2 shrink-0 rounded-full", col.dot)} />}{col.label}
@@ -76,10 +90,21 @@ export function CalendarGrid({ columns, blocks, createBase, today, nowMin, colWi
               <div
                 className={cn("relative", createBase && "cursor-cell")}
                 style={{ height: HOURS * 60 * PX }}
-                onPointerDown={(e) => { if (!createBase || e.button !== 0) return; e.currentTarget.setPointerCapture(e.pointerId); const s = slotAt(e); setDrag({ col: col.key, a: s, b: s }); }}
-                onPointerMove={(e) => { if (drag?.col === col.key) setDrag({ ...drag, b: slotAt(e) }); }}
-                onPointerUp={() => { if (drag?.col === col.key) finish(col); }}
-                onPointerCancel={() => setDrag(null)}
+                onPointerDown={(e) => {
+                  if (!createBase || e.button !== 0) return;
+                  if (e.pointerType !== "mouse") { tap.current = { x: e.clientX, y: e.clientY, slot: slotAt(e), col: col.key }; return; }
+                  e.currentTarget.setPointerCapture(e.pointerId); const s = slotAt(e); setDrag({ col: col.key, a: s, b: s });
+                }}
+                onPointerMove={(e) => {
+                  if (tap.current && (Math.abs(e.clientX - tap.current.x) > 8 || Math.abs(e.clientY - tap.current.y) > 8)) tap.current = null;
+                  if (drag?.col === col.key) setDrag({ ...drag, b: slotAt(e) });
+                }}
+                onPointerUp={() => {
+                  const t = tap.current; tap.current = null;
+                  if (t && t.col === col.key) { setDrag({ col: col.key, a: t.slot, b: t.slot }); open(col, t.slot, t.slot); return; }
+                  if (drag?.col === col.key) finish(col);
+                }}
+                onPointerCancel={() => { tap.current = null; setDrag(null); }}
               >
                 {Array.from({ length: HOURS * 2 }, (_, i) => (
                   <div key={i} className={cn("absolute inset-x-0 border-t", i % 2 === 0 ? "border-[#ECEEF1]" : "border-dashed border-[#F3F4F6]")} style={{ top: i * ROW }} />

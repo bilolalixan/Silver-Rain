@@ -64,7 +64,7 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
         sub={`${me!.branches.find((b) => b.id === branchId)?.name} · bugun · ${shift ? `smena ${hhmm(shift.opened_at)} da ochilgan` : "smena yopiq"}`} />
       {sp.m && <Notice tone={sp.ok ? "green" : "red"}>{sp.m}</Notice>}
 
-      <div className="mb-8 grid gap-3 sm:grid-cols-3">
+      <div className="mb-8 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
         <Stat label="Bugungi tushum" icon="coins" tone="green" value={som(revenue)} />
         <Stat label="Kassada bo'lishi kerak" icon="cash" tone="blue" value={expected === null ? "—" : som(expected)} hint={shift ? `Smena ${hhmm(shift.opened_at)} da ochilgan` : "Smena yopiq"} />
         <Stat label="Bugungi xarajat" icon="receipt" tone="amber" value={som(expenses.reduce((s, e) => s + e.amount, 0))} />
