@@ -4,7 +4,7 @@ import { Badge, Card, DataTable, Empty, Field, hhmm, inputCls, Notice, PageHeade
 import { Icon, type IconName } from "../../_ui/icons";
 
 function SideTitle({ icon, children }: { icon: IconName; children: React.ReactNode }) {
-  return <h2 className="mb-4 flex items-center gap-2 text-[16px] font-semibold"><Icon name={icon} className="size-[18px] text-[#2E7CF6]" />{children}</h2>;
+  return <h2 className="mb-4 flex items-center gap-2 text-[14px] font-semibold"><Icon name={icon} className="size-3.5 text-[#2E7CF6]" />{children}</h2>;
 }
 import { addExpense, closeShift, openShift, takePayment } from "./actions";
 
@@ -138,7 +138,7 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
                 </Field>
                 <Field label="Izoh"><input name="note" className={inputCls} /></Field>
                 {isManager && (
-                  <label className="flex items-center gap-2 text-[14px] text-[#5B616B]"><input type="checkbox" name="refund" value="1" className="accent-[#E5484D]" /> Bu pulni qaytarish (sabab izohda)</label>
+                  <label className="flex items-center gap-2 text-[13px] text-[#5B616B]"><input type="checkbox" name="refund" value="1" className="accent-[#E5484D]" /> Bu pulni qaytarish (sabab izohda)</label>
                 )}
                 <SubmitButton>Yozish</SubmitButton>
               </form>
@@ -172,7 +172,7 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
           {shift && can(me, "cash", "update") && (
             <Card className="p-5">
               <SideTitle icon="doorClosed">Smenani yopish</SideTitle>
-              <p className="-mt-2 mb-3 text-[13px] text-[#8A8F98]">Kassadagi naqdni sanab yozing. Tizim kutgan summa: {som(expected)}.</p>
+              <p className="-mt-2 mb-3 text-[12px] text-[#8A8F98]">Kassadagi naqdni sanab yozing. Tizim kutgan summa: {som(expected)}.</p>
               <form action={closeShift} className="flex flex-col gap-3">
                 <input type="hidden" name="shift" value={shift.id} />
                 <Field label="Sanalgan naqd (so'm)"><input name="counted" inputMode="numeric" required className={inputCls} /></Field>

@@ -48,6 +48,13 @@ export async function takePayment(formData: FormData) {
   });
   revalidatePath("/app/kassa");
   revalidatePath("/app/bronlar");
+  // From the booking panel: go back to the same booking on the calendar.
+  const ret = String(formData.get("back") ?? "");
+  if (ret.startsWith("/app/bronlar?") && !ret.includes("//")) {
+    const u = new URL(ret, "https://os.local");
+    u.searchParams.set("m", error ? osError(error) : "To'lov yozildi.");
+    redirect(`${u.pathname}?${u.searchParams}`);
+  }
   back(error ? osError(error) : "To'lov yozildi.", !error);
 }
 

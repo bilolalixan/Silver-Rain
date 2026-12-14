@@ -20,12 +20,12 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <div className="mb-7 flex items-center gap-3">
           <span className="grid size-11 place-items-center rounded-xl bg-[#111318] text-white"><Icon name="flower" className="size-6" /></span>
           <div>
-            <div className="text-[17px] font-semibold text-[#0F1115]">Silver Rain OS</div>
-            <div className="text-[14px] text-[#8A8F98]">Xodimlar uchun kirish</div>
+            <div className="text-[14px] font-semibold text-[#0F1115]">Silver Rain OS</div>
+            <div className="text-[13px] text-[#8A8F98]">Xodimlar uchun kirish</div>
           </div>
         </div>
         {e && ERRORS[e] && (
-          <p className="mb-4 flex items-center gap-2 rounded-xl border border-[#F6CDD3] bg-[#FDECEF] px-3 py-2 text-[14px] text-[#C2333A]">
+          <p className="mb-4 flex items-center gap-2 rounded-xl border border-[#F6CDD3] bg-[#FDECEF] px-3 py-2 text-[13px] text-[#C2333A]">
             <Icon name="alert" className="size-4" /> {ERRORS[e]}
           </p>
         )}
@@ -38,7 +38,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </Field>
           <SubmitButton className="mt-2 w-full">Kirish</SubmitButton>
         </div>
-        <p className="mt-6 text-[13px] text-[#8A8F98]">Login va parolni filial menejeri yoki ega beradi.</p>
+        <p className="mt-6 text-[12px] text-[#8A8F98]">Login va parolni filial menejeri yoki ega beradi.</p>
       </form>
     </main>
   );

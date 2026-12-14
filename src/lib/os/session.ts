@@ -8,6 +8,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 export const OS_ACCESS_COOKIE = "os_at";
 export const OS_REFRESH_COOKIE = "os_rt";
 export const OS_BRANCH_COOKIE = "os_branch";
+export const OS_SEEN_COOKIE = "os_seen";
 
 const REFRESH_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
 

@@ -1,10 +1,11 @@
 import { notFound } from "next/navigation";
-import { can, getMe, osDb } from "@/lib/os/session";
-import { Badge, btnCls, Card, DataTable, Field, inputCls, Notice, PageHeader, StatusGroup, SubmitButton, Td, type Tone } from "../../_ui/kit";
+import { can, getMe, hasRole, osDb } from "@/lib/os/session";
+import { cn } from "@/lib/utils";
+import { Badge, BRANCH_BG, btnCls, Card, DataTable, Field, inputCls, Notice, PageHeader, StatusGroup, SubmitButton, Td, type Tone } from "../../_ui/kit";
 import { Icon } from "../../_ui/icons";
+import { addBranch, addRoom, addRooms, toggleRoom } from "./actions";
 
 const BRANCH_TONES: Tone[] = ["blue", "pink", "green", "amber", "violet"];
-import { addRoom, toggleRoom } from "./actions";
 
 export const metadata = { title: "Sozlamalar" };
 
@@ -12,20 +13,65 @@ const KIND: Record<string, string> = { vip: "VIP zona", massage: "Massaj xonasi"
 
 type Room = { id: string; name: string; kind: string; capacity: number; active: boolean; branch_id: string; order_index: number };
 
-export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
+export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ m?: string; t?: string }> }) {
   const me = await getMe();
   if (!can(me, "settings", "read")) notFound();
-  const { m } = await searchParams;
+  const { m, t } = await searchParams;
+  const tab = t === "filiallar" ? "filiallar" : "xonalar";
   const db = (await osDb())!;
-  const { data } = await db.from("rooms").select("id, name, kind, capacity, active, branch_id, order_index").order("order_index");
+  const [{ data }, { data: brData }] = await Promise.all([
+    db.from("rooms").select("id, name, kind, capacity, active, branch_id, order_index").order("order_index"),
+    db.from("branches").select("id, name, phone, address_uz, active").order("order_index"),
+  ]);
   const rooms = (data ?? []) as Room[];
+  const allBranches = ((brData ?? []) as { id: string; name: string; phone: string | null; address_uz: string | null; active: boolean }[])
+    .filter((b) => me!.branches.some((x) => x.id === b.id));
   const canEdit = can(me, "settings", "update");
+  const isOwner = hasRole(me, "owner");
+  const tabs = [
+    { href: "/app/sozlamalar", label: "Xonalar", icon: "door" as const, active: tab === "xonalar" },
+    { href: "/app/sozlamalar?t=filiallar", label: "Filiallar", icon: "building" as const, active: tab === "filiallar" },
+  ];
+
+  if (tab === "filiallar") {
+    return (
+      <>
+        <PageHeader title="Sozlamalar" icon="settings" tone="gray" sub="Tarmoq filiallari" tabs={tabs} />
+        {m && <Notice tone={m.includes("qo'shildi") ? "green" : "gray"}>{m}</Notice>}
+        <div className="grid gap-4 xl:grid-cols-[1fr_320px]">
+          <DataTable columns={[{ label: "Filial", icon: "building" }, { label: "Telefon", icon: "phone" }, { label: "Manzil", icon: "door" }, { label: "Xonalar", icon: "hash" }, { label: "Saytda", icon: "dot" }]}>
+            {allBranches.map((b, i) => (
+              <tr key={b.id} className="hover:bg-[#FAFAFB]">
+                <Td><span className="flex items-center gap-2 font-medium"><span className={cn("size-2.5 rounded-full", BRANCH_BG[i % BRANCH_BG.length])} />{b.name}</span></Td>
+                <Td muted className="tabular-nums">{b.phone ?? "—"}</Td>
+                <Td muted>{b.address_uz ?? "—"}</Td>
+                <Td className="tabular-nums">{rooms.filter((r) => r.branch_id === b.id && r.active).length}</Td>
+                <Td>{b.active ? <Badge tone="green">Ko&apos;rinadi</Badge> : <Badge tone="gray">Yashirin</Badge>}</Td>
+              </tr>
+            ))}
+          </DataTable>
+          {isOwner && (
+            <Card className="h-fit">
+              <h2 className="mb-3 flex items-center gap-2 text-[13px] font-semibold"><Icon name="plus" className="size-3.5 text-[#2E7CF6]" />Filial qo&apos;shish</h2>
+              <form action={addBranch} className="flex flex-col gap-2.5">
+                <Field label="Nomi"><input name="name" required placeholder="Silver Rain Chilonzor" className={inputCls} /></Field>
+                <Field label="Telefon"><input name="phone" placeholder="+998" className={inputCls} /></Field>
+                <Field label="Manzil"><input name="address" className={inputCls} /></Field>
+                <SubmitButton>Qo&apos;shish</SubmitButton>
+                <p className="text-[11px] text-[#8A8F98]">Yangi filial OS da darhol paydo bo&apos;ladi, saytda esa siz uni sayt adminkasidan yoqmaguningizcha yashirin turadi.</p>
+              </form>
+            </Card>
+          )}
+        </div>
+      </>
+    );
+  }
 
   return (
     <>
-      <PageHeader title="Sozlamalar" icon="settings" tone="gray" sub="Filiallar xonalari: bron kalendarining ustunlari" />
-      {m && <Notice>{m}</Notice>}
-      <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
+      <PageHeader title="Sozlamalar" icon="settings" tone="gray" sub="Filiallar xonalari: bron kalendarining ustunlari" tabs={tabs} />
+      {m && <Notice tone={m.includes("qo'shildi") || m.includes("Saqlandi") ? "green" : "gray"}>{m}</Notice>}
+      <div className="grid gap-4 xl:grid-cols-[1fr_320px]">
         <div className="min-w-0">
           {me!.branches.map((b, i) => {
             const list = rooms.filter((r) => r.branch_id === b.id);
@@ -60,8 +106,23 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           })}
         </div>
         {canEdit && (
+          <div className="flex flex-col gap-3">
           <Card className="h-fit">
-            <h2 className="mb-4 flex items-center gap-2 text-[16px] font-semibold"><Icon name="plus" className="size-[18px] text-[#2E7CF6]" />Yangi xona</h2>
+            <h2 className="mb-1 flex items-center gap-2 text-[13px] font-semibold"><Icon name="plus" className="size-3.5 text-[#2E7CF6]" />Bir nechta xona</h2>
+            <p className="mb-3 text-[11px] text-[#8A8F98]">Har qatorga bitta nom. Kalendarda shu tartibda ustun bo&apos;ladi.</p>
+            <form action={addRooms} className="flex flex-col gap-2.5">
+              <Field label="Filial">
+                <select name="branch" className={inputCls}>{me!.branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select>
+              </Field>
+              <Field label="Xonalar"><textarea name="names" rows={6} placeholder={"VIP-1\nVIP-2\nKing zone\nBali\nJava"} className={cn(inputCls, "h-auto py-1.5")} /></Field>
+              <Field label="Turi">
+                <select name="kind" className={inputCls}>{Object.entries(KIND).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+              </Field>
+              <SubmitButton>Qo&apos;shish</SubmitButton>
+            </form>
+          </Card>
+          <Card className="h-fit">
+            <h2 className="mb-3 flex items-center gap-2 text-[13px] font-semibold"><Icon name="plus" className="size-3.5 text-[#2E7CF6]" />Bitta xona</h2>
             <form action={addRoom} className="flex flex-col gap-3">
               <Field label="Filial">
                 <select name="branch" className={inputCls}>{me!.branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select>
@@ -75,6 +136,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
               <SubmitButton className="mt-1">Qo&apos;shish</SubmitButton>
             </form>
           </Card>
+          </div>
         )}
       </div>
     </>

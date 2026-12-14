@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import { ChevronsUpDown, LogOut, Menu } from "lucide-react";
+import Link from "next/link";
+import { cookies } from "next/headers";
+import { Bell, Check, ChevronsUpDown, LogOut, Menu, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { can, currentBranchId, getMe, type OsMe } from "@/lib/os/session";
+import { can, currentBranchId, getMe, hasRole, osDb, OS_SEEN_COOKIE, type OsMe } from "@/lib/os/session";
 import { NAV_ADMIN, NAV_MAIN, type NavItem } from "../_ui/nav";
 import { NavLink, TopNav } from "../_ui/NavLink";
-import { pickBranch, signOut } from "../actions";
-import { btnCls, initials } from "../_ui/kit";
+import { markSeen, pickBranch, signOut } from "../actions";
+import { BRANCH_BG as BRANCH_TONES, btnCls, dayTime, initials } from "../_ui/kit";
 import { Icon } from "../_ui/icons";
 import { osFont } from "../_ui/font";
 
@@ -22,77 +24,136 @@ const ROLE_LABEL: Record<string, string> = {
   specialist: "Mutaxassis", accountant: "Buxgalter", hr: "HR", storekeeper: "Omborchi",
 };
 
-// Each branch gets its own colour in the menu, like the coloured spaces in the reference.
-const BRANCH_TONES = ["bg-[#2E7CF6]", "bg-[#E5484D]", "bg-[#16A34A]", "bg-[#F59E0B]", "bg-[#7C5CFC]"];
+type Note = { id: string; kind: "booking" | "lead"; title: string; who: string; at: string; href: string; unread: boolean };
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function branchLetter(name: string) {
+  return name.replace(/^Silver Rain\s*/i, "").trim().charAt(0).toUpperCase() || "S";
+}
+
+/** Network name at the top of the menu; opens the branch list ("All branches", each branch, add). */
+function BranchSwitcher({ me, branchId }: { me: OsMe; branchId: string | null }) {
+  const current = me.branches.find((b) => b.id === branchId);
+  const idx = current ? me.branches.indexOf(current) : -1;
+  const label = current?.name ?? (me.branches.length > 1 ? "Barcha filiallar" : me.branches[0]?.name ?? "Filial yo'q");
+  const row = (active: boolean) => cn("flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px]", active ? "bg-[#E6F0FE] font-medium" : "hover:bg-[#F1F2F4]");
   return (
-    <div className="mt-6">
-      <div className="mb-2 px-3 text-[13px] text-[#8A8F98]">{title}</div>
-      <nav className="flex flex-col gap-0.5">{children}</nav>
-    </div>
+    <details className="relative min-w-0 flex-1">
+      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg px-1.5 py-1 hover:bg-[#EEEFF2] [&::-webkit-details-marker]:hidden">
+        <span className={cn("grid size-7 shrink-0 place-items-center rounded-md text-white", current ? BRANCH_TONES[idx % BRANCH_TONES.length] : "bg-[#111318]")}>
+          {current ? <span className="text-[12px] font-semibold">{branchLetter(current.name)}</span> : <Icon name="flower" className="size-4" />}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[13px] font-semibold text-[#0F1115]">Silver Rain OS</span>
+          <span className="block truncate text-[11px] text-[#8A8F98]">{label}</span>
+        </span>
+        <ChevronsUpDown className="size-3.5 shrink-0 text-[#8A8F98]" />
+      </summary>
+      <div className="absolute left-0 right-0 z-40 mt-1 rounded-lg border border-[#E3E5E9] bg-white p-1 shadow-[0_10px_28px_rgba(16,24,40,0.14)]">
+        {me.branches.length > 1 && (
+          <form action={pickBranch}>
+            <input type="hidden" name="branch" value="all" />
+            <button className={row(!branchId)}>
+              <span className="grid size-5 place-items-center rounded bg-[#111318] text-white"><Icon name="building" className="size-3" /></span>
+              <span className="flex-1">Barcha filiallar</span>
+              {!branchId && <Check className="size-3.5 text-[#2E7CF6]" />}
+            </button>
+          </form>
+        )}
+        {me.branches.map((b, i) => (
+          <form key={b.id} action={pickBranch}>
+            <input type="hidden" name="branch" value={b.id} />
+            <button className={row(branchId === b.id)}>
+              <span className={cn("grid size-5 place-items-center rounded text-[10px] font-semibold text-white", BRANCH_TONES[i % BRANCH_TONES.length])}>{branchLetter(b.name)}</span>
+              <span className="flex-1 truncate">{b.name}</span>
+              {branchId === b.id && <Check className="size-3.5 text-[#2E7CF6]" />}
+            </button>
+          </form>
+        ))}
+        {hasRole(me, "owner") && (
+          <>
+            <div className="my-1 border-t border-[#ECEEF1]" />
+            <Link href="/app/sozlamalar?t=filiallar" className={row(false)}>
+              <span className="grid size-5 place-items-center rounded border border-dashed border-[#C9CDD4] text-[#5B616B]"><Plus className="size-3" /></span>
+              Filial qo&apos;shish
+            </Link>
+          </>
+        )}
+      </div>
+    </details>
   );
 }
 
-function Sidebar({ me, branchId, main, admin }: { me: OsMe; branchId: string | null; main: NavItem[]; admin: NavItem[] }) {
+/** Bell with new bookings from the site and unanswered leads; "read all" is kept per device. */
+function Notifications({ notes }: { notes: Note[] }) {
+  const unread = notes.filter((n) => n.unread).length;
+  const groups = [
+    { title: "Yangi bronlar", items: notes.filter((n) => n.kind === "booking") },
+    { title: "Javobsiz lidlar", items: notes.filter((n) => n.kind === "lead") },
+  ];
+  return (
+    <details className="relative">
+      <summary className="relative grid size-7 cursor-pointer list-none place-items-center rounded-md text-[#5B616B] hover:bg-[#EEEFF2] [&::-webkit-details-marker]:hidden" aria-label="Bildirishnomalar">
+        <Bell className="size-4" />
+        {unread > 0 && <span className="absolute -right-0.5 -top-0.5 min-w-4 rounded-full bg-[#E5484D] px-1 text-center text-[10px] font-semibold leading-4 text-white">{unread > 99 ? "99+" : unread}</span>}
+      </summary>
+      <div className="absolute left-0 z-40 mt-1 w-[300px] rounded-xl border border-[#E3E5E9] bg-white p-3 shadow-[0_12px_32px_rgba(16,24,40,0.16)]">
+        <div className="mb-2 flex items-center justify-between">
+          <span className="text-[14px] font-semibold">Bildirishnomalar</span>
+          {unread > 0 && (
+            <form action={markSeen}><button className="text-[12px] text-[#2E7CF6] hover:underline">Hammasini o&apos;qish</button></form>
+          )}
+        </div>
+        {groups.map((g) => (
+          <div key={g.title} className="mb-2 last:mb-0">
+            <div className="mb-1 flex items-center gap-1.5 text-[12px] text-[#5B616B]">
+              {g.title}<span className="rounded bg-[#F2F3F5] px-1 text-[11px]">{g.items.length}</span>
+            </div>
+            {g.items.length === 0 && <p className="px-1 py-1 text-[12px] text-[#A3A8B0]">Yo&apos;q</p>}
+            <div className="flex max-h-56 flex-col gap-0.5 overflow-y-auto">
+              {g.items.slice(0, 15).map((n) => (
+                <Link key={n.id} href={n.href} className={cn("flex items-center gap-2 rounded-md px-2 py-1.5 text-[12px]", n.unread ? "bg-[#F3F8FF]" : "hover:bg-[#F5F6F8]")}>
+                  <Icon name={n.kind === "booking" ? "calendar" : "inbox"} className="size-3.5 shrink-0 text-[#2E7CF6]" />
+                  <span className="min-w-0 flex-1 truncate"><span className="font-medium">{n.title}</span> · {n.who}</span>
+                  <span className="shrink-0 text-[11px] text-[#8A8F98]">{n.at}</span>
+                  {n.unread && <span className="size-1.5 shrink-0 rounded-full bg-[#F59E0B]" />}
+                </Link>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </details>
+  );
+}
+
+function Sidebar({ me, branchId, main, admin, notes }: { me: OsMe; branchId: string | null; main: NavItem[]; admin: NavItem[]; notes: Note[] }) {
   const roles = [...new Set(me.roles.map((r) => ROLE_LABEL[r.role] ?? r.role))].join(", ");
-  const current = me.branches.find((b) => b.id === branchId);
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-3 rounded-xl px-2 py-1.5">
-        <span className="grid size-9 place-items-center rounded-[10px] bg-[#111318] text-white">
-          <Icon name="flower" className="size-5" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="truncate text-[15px] font-semibold text-[#0F1115]">Silver Rain OS</div>
-          <div className="truncate text-[13px] text-[#8A8F98]">{current?.name ?? (me.branches.length > 1 ? "Barcha filiallar" : me.branches[0]?.name ?? "Filial yo'q")}</div>
-        </div>
-        <ChevronsUpDown className="size-4 text-[#8A8F98]" />
+      <div className="flex items-center gap-1">
+        <BranchSwitcher me={me} branchId={branchId} />
+        <Notifications notes={notes} />
       </div>
 
-      <Section title="Asosiy">
-        {main.map((n) => <NavLink key={n.href} href={n.href} label={n.label} icon={n.icon} />)}
-      </Section>
-
-      {me.branches.length > 1 && (
-        <Section title="Filiallar">
-          <form action={pickBranch}>
-            <input type="hidden" name="branch" value="all" />
-            <button className={cn("flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-[15px] transition-colors",
-              !branchId ? "bg-[#E6F0FE] font-medium text-[#0F1115]" : "text-[#2B2F36] hover:bg-[#EEEFF2]")}>
-              <span className="grid size-[18px] place-items-center rounded-[5px] bg-[#111318] text-white"><Icon name="building" className="size-3" /></span>
-              Barcha filiallar
-            </button>
-          </form>
-          {me.branches.map((b, i) => (
-            <form key={b.id} action={pickBranch}>
-              <input type="hidden" name="branch" value={b.id} />
-              <button className={cn("flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-[15px] transition-colors",
-                branchId === b.id ? "bg-[#E6F0FE] font-medium text-[#0F1115]" : "text-[#2B2F36] hover:bg-[#EEEFF2]")}>
-                <span className={cn("grid size-[18px] place-items-center rounded-[5px] text-[11px] font-semibold text-white", BRANCH_TONES[i % BRANCH_TONES.length])}>
-                  {b.name.replace(/^Silver Rain\s*/i, "").trim().charAt(0).toUpperCase() || "S"}
-                </span>
-                <span className="truncate">{b.name}</span>
-              </button>
-            </form>
-          ))}
-        </Section>
-      )}
-
+      <div className="mt-4">
+        <div className="mb-1 px-2.5 text-[11px] text-[#8A8F98]">Asosiy</div>
+        <nav className="flex flex-col gap-px">{main.map((n) => <NavLink key={n.href} href={n.href} label={n.label} icon={n.icon} />)}</nav>
+      </div>
       {admin.length > 0 && (
-        <Section title="Boshqaruv">
-          {admin.map((n) => <NavLink key={n.href} href={n.href} label={n.label} icon={n.icon} />)}
-        </Section>
+        <div className="mt-4">
+          <div className="mb-1 px-2.5 text-[11px] text-[#8A8F98]">Boshqaruv</div>
+          <nav className="flex flex-col gap-px">{admin.map((n) => <NavLink key={n.href} href={n.href} label={n.label} icon={n.icon} />)}</nav>
+        </div>
       )}
 
-      <div className="mt-auto flex items-center gap-3 border-t border-[#E9EAEE] px-2 pt-4">
-        <span className="grid size-9 place-items-center rounded-full bg-[#DCE9FE] text-[13px] font-semibold text-[#2E7CF6]">{initials(me.full_name)}</span>
+      <div className="mt-auto flex items-center gap-2 border-t border-[#E9EAEE] px-1 pt-3">
+        <span className="grid size-7 place-items-center rounded-full bg-[#DCE9FE] text-[11px] font-semibold text-[#2E7CF6]">{initials(me.full_name)}</span>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[14px] font-medium text-[#0F1115]">{me.full_name}</div>
-          <div className="truncate text-[12px] text-[#8A8F98]">{roles}</div>
+          <div className="truncate text-[12px] font-medium text-[#0F1115]">{me.full_name}</div>
+          <div className="truncate text-[11px] text-[#8A8F98]">{roles}</div>
         </div>
         <form action={signOut}>
-          <button className="rounded-lg p-2 text-[#5B616B] hover:bg-[#EEEFF2]" aria-label="Chiqish" title="Chiqish"><LogOut className="size-4" /></button>
+          <button className="rounded-md p-1.5 text-[#5B616B] hover:bg-[#EEEFF2]" aria-label="Chiqish" title="Chiqish"><LogOut className="size-3.5" /></button>
         </form>
       </div>
     </div>
@@ -105,11 +166,11 @@ export default async function OsLayout({ children }: { children: React.ReactNode
   if (!me) {
     return (
       <main className={cn(osFont.className, "os-theme flex min-h-screen w-full items-center justify-center bg-[#ECEDF1] px-4")}>
-        <div className="max-w-sm rounded-2xl border border-[#E3E5E9] bg-white p-8 text-center">
-          <span className="mx-auto grid size-11 place-items-center rounded-xl bg-[#FDECEF] text-[#E5484D]"><Icon name="alert" className="size-6" /></span>
-          <h1 className="mt-4 text-xl font-semibold text-[#0F1115]">Bu hisobga OS ruxsati berilmagan</h1>
-          <p className="mt-2 text-[14px] text-[#5B616B]">Ega yoki menejerdan sizni xodimlar ro&apos;yxatiga qo&apos;shishini so&apos;rang.</p>
-          <form action={signOut} className="mt-6"><button className={btnCls.ghost}>Chiqish</button></form>
+        <div className="max-w-sm rounded-xl border border-[#E3E5E9] bg-white p-6 text-center">
+          <span className="mx-auto grid size-9 place-items-center rounded-lg bg-[#FDECEF] text-[#E5484D]"><Icon name="alert" className="size-5" /></span>
+          <h1 className="mt-3 text-[16px] font-semibold text-[#0F1115]">Bu hisobga OS ruxsati berilmagan</h1>
+          <p className="mt-1.5 text-[13px] text-[#5B616B]">Ega yoki menejerdan sizni xodimlar ro&apos;yxatiga qo&apos;shishini so&apos;rang.</p>
+          <form action={signOut} className="mt-4"><button className={btnCls.ghost}>Chiqish</button></form>
         </div>
       </main>
     );
@@ -119,26 +180,48 @@ export default async function OsLayout({ children }: { children: React.ReactNode
   const main = NAV_MAIN.filter((n) => can(me, n.module, "read"));
   const admin = NAV_ADMIN.filter((n) => can(me, n.module, "read"));
 
+  // Notifications: site booking requests and leads nobody has answered yet.
+  const db = (await osDb())!;
+  const seen = (await cookies()).get(OS_SEEN_COOKIE)?.value ?? "1970-01-01T00:00:00Z";
+  let bq = db.from("bookings").select("id, name, starts_at, created_at").eq("state", "requested").order("created_at", { ascending: false }).limit(30);
+  let lq = db.from("leads").select("id, name, created_at").eq("status", "new").is("first_response_at", null).order("created_at", { ascending: false }).limit(30);
+  if (branchId) { bq = bq.eq("branch_id", branchId); lq = lq.or(`branch_id.eq.${branchId},branch_id.is.null`); }
+  const [{ data: nb }, { data: nl }] = await Promise.all([
+    can(me, "bookings", "read") ? bq : Promise.resolve({ data: [] }),
+    can(me, "leads", "read") ? lq : Promise.resolve({ data: [] }),
+  ]);
+  const day = (iso: string | null) => (iso ? new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tashkent" }).format(new Date(iso)) : "");
+  const notes: Note[] = [
+    ...((nb ?? []) as { id: string; name: string; starts_at: string | null; created_at: string }[]).map((b) => ({
+      id: b.id, kind: "booking" as const, title: "Yangi bron", who: b.name, at: dayTime(b.created_at),
+      href: `/app/bronlar?${new URLSearchParams({ b: b.id, ...(b.starts_at ? { d: day(b.starts_at) } : {}) })}`, unread: b.created_at > seen,
+    })),
+    ...((nl ?? []) as { id: string; name: string; created_at: string }[]).map((l) => ({
+      id: l.id, kind: "lead" as const, title: "Yangi lid", who: l.name || "Ismsiz", at: dayTime(l.created_at),
+      href: "/app/lidlar?t=unanswered", unread: l.created_at > seen,
+    })),
+  ];
+
   return (
-    <div className={cn(osFont.className, "os-theme flex min-h-screen w-full bg-[#ECEDF1] text-[#0F1115] antialiased")}>
-      <aside className="sticky top-0 hidden h-screen w-[268px] shrink-0 overflow-y-auto bg-[#F8F8FA] px-4 py-5 md:block">
-        <Sidebar me={me} branchId={branchId} main={main} admin={admin} />
+    <div className={cn(osFont.className, "os-theme flex min-h-screen w-full bg-[#ECEDF1] text-[13px] text-[#0F1115] antialiased")}>
+      <aside className="sticky top-0 hidden h-screen w-[228px] shrink-0 overflow-y-auto bg-[#F8F8FA] px-3 py-3 md:block">
+        <Sidebar me={me} branchId={branchId} main={main} admin={admin} notes={notes} />
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col p-0 md:py-2 md:pr-2">
-        <div className="flex min-h-full flex-1 flex-col bg-white md:rounded-2xl md:border md:border-[#E3E5E9]">
-          <header className="flex h-14 items-center gap-3 border-b border-[#ECEEF1] px-4 md:px-6">
+      <div className="flex min-w-0 flex-1 flex-col md:py-1.5 md:pr-1.5">
+        <div className="flex min-h-full flex-1 flex-col bg-white md:rounded-xl md:border md:border-[#E3E5E9]">
+          <header className="flex h-11 items-center gap-2 border-b border-[#ECEEF1] px-3 md:px-5">
             <details className="relative md:hidden">
-              <summary className="cursor-pointer list-none rounded-lg border border-[#E3E5E9] p-2 [&::-webkit-details-marker]:hidden" aria-label="Menyu">
+              <summary className="cursor-pointer list-none rounded-md border border-[#E3E5E9] p-1.5 [&::-webkit-details-marker]:hidden" aria-label="Menyu">
                 <Menu className="size-4" />
               </summary>
-              <div className="absolute left-0 top-11 z-30 h-[80vh] w-72 overflow-y-auto rounded-2xl border border-[#E3E5E9] bg-[#F8F8FA] p-4 shadow-[0_12px_32px_rgba(16,24,40,0.14)]">
-                <Sidebar me={me} branchId={branchId} main={main} admin={admin} />
+              <div className="absolute left-0 top-9 z-30 h-[80vh] w-64 overflow-y-auto rounded-xl border border-[#E3E5E9] bg-[#F8F8FA] p-3 shadow-[0_12px_32px_rgba(16,24,40,0.14)]">
+                <Sidebar me={me} branchId={branchId} main={main} admin={admin} notes={notes} />
               </div>
             </details>
             <TopNav />
           </header>
-          <main className="flex-1 px-5 pb-10 pt-7 md:px-8">{children}</main>
+          <main className="flex-1 px-4 pb-8 pt-4 md:px-6">{children}</main>
         </div>
       </div>
     </div>

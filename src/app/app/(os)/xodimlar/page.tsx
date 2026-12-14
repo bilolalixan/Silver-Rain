@@ -70,7 +70,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
 
         {can(me, "staff", "create") && (
           <Card className="h-fit">
-            <h2 className="mb-4 flex items-center gap-2 text-[16px] font-semibold"><Icon name="plus" className="size-[18px] text-[#2E7CF6]" />Yangi xodim</h2>
+            <h2 className="mb-4 flex items-center gap-2 text-[14px] font-semibold"><Icon name="plus" className="size-3.5 text-[#2E7CF6]" />Yangi xodim</h2>
             <form action={addStaff} className="flex flex-col gap-3">
               <Field label="Ism familiya"><input name="full_name" required className={inputCls} /></Field>
               <Field label="Telefon"><input name="phone" className={inputCls} placeholder="+998" /></Field>

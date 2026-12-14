@@ -98,7 +98,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
             <input type="hidden" name="id" value={l.id} /><input type="hidden" name="status" value="lost" />
             <input type="hidden" name="tab" value={view} />
             <input name="note" required placeholder="Sabab: qimmat, vaqt yo'q..." className={inputCls} />
-            <SubmitButton variant="danger" className="h-9 text-[14px]">Saqlash</SubmitButton>
+            <SubmitButton variant="danger" className="h-9 text-[13px]">Saqlash</SubmitButton>
           </form>
         </details>
       </div>
@@ -117,12 +117,12 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
           <tr key={l.id} className={cn("hover:bg-[#FAFAFB]", overdue && "bg-[#FFF6F7]")}>
             <Td>
               <div className="font-medium">{l.name || "Ismsiz"}</div>
-              {l.phone && <a href={`tel:+${l.phone}`} className="text-[13px] tabular-nums text-[#8A8F98] hover:text-[#2E7CF6]">+{l.phone}</a>}
+              {l.phone && <a href={`tel:+${l.phone}`} className="text-[12px] tabular-nums text-[#8A8F98] hover:text-[#2E7CF6]">+{l.phone}</a>}
             </Td>
             <Td><Badge tone="gray">{SOURCE[l.source] ?? l.source}</Badge></Td>
             <Td muted>
               {l.message || "—"}
-              {l.lost_reason && <div className="text-[13px] text-[#E5484D]">Sabab: {l.lost_reason}</div>}
+              {l.lost_reason && <div className="text-[12px] text-[#E5484D]">Sabab: {l.lost_reason}</div>}
             </Td>
             <Td muted>{branchName(l.branch_id) ?? "Noma'lum"}</Td>
             <Td muted>
@@ -147,8 +147,8 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
       {showForm && (
         <Card className="mb-6">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-[17px] font-semibold"><Icon name="plus" className="size-[18px] text-[#2E7CF6]" /> Yangi lid</h2>
-            <Link href={`/app/lidlar?t=${view}`} className="text-[14px] text-[#5B616B] hover:text-[#0F1115]">Yopish</Link>
+            <h2 className="flex items-center gap-2 text-[14px] font-semibold"><Icon name="plus" className="size-3.5 text-[#2E7CF6]" /> Yangi lid</h2>
+            <Link href={`/app/lidlar?t=${view}`} className="text-[13px] text-[#5B616B] hover:text-[#0F1115]">Yopish</Link>
           </div>
           <form action={addLead} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Field label="Manba">
@@ -169,7 +169,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
             <Field label="Nima so'radi" className="sm:col-span-2 lg:col-span-3"><input name="message" className={inputCls} /></Field>
             <div className="flex items-end"><SubmitButton className="w-full">Qo&apos;shish</SubmitButton></div>
           </form>
-          <p className="mt-3 text-[13px] text-[#8A8F98]">Qo&apos;ng&apos;iroq yoki kelgan mijoz darhol &quot;Bog&apos;lanildi&quot; bo&apos;lib yoziladi.</p>
+          <p className="mt-3 text-[12px] text-[#8A8F98]">Qo&apos;ng&apos;iroq yoki kelgan mijoz darhol &quot;Bog&apos;lanildi&quot; bo&apos;lib yoziladi.</p>
         </Card>
       )}
 
@@ -197,23 +197,23 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
               const items = all.filter((l) => l.status === s);
               const st = STATUS[s];
               return (
-                <div key={s} className="w-[280px] shrink-0 rounded-2xl bg-[#F6F7F9] p-2">
-                  <div className={cn("mb-2 flex items-center gap-2 rounded-xl px-3 py-2.5", TONE[st.tone].bar)}>
-                    <Icon name={st.icon} className={cn("size-[17px]", TONE[st.tone].text)} />
-                    <span className="text-[15px] font-medium">{st.label}</span>
+                <div key={s} className="w-[240px] shrink-0 rounded-xl bg-[#F6F7F9] p-2">
+                  <div className={cn("mb-2 flex items-center gap-2 rounded-lg px-2.5 py-1.5", TONE[st.tone].bar)}>
+                    <Icon name={st.icon} className={cn("size-3.5", TONE[st.tone].text)} />
+                    <span className="text-[13px] font-medium">{st.label}</span>
                     <span className={cn("rounded-md px-1.5 text-[12px]", TONE[st.tone].badge)}>{items.length}</span>
                   </div>
                   <div className="flex max-h-[70vh] flex-col gap-2 overflow-y-auto">
-                    {items.length === 0 && <p className="px-3 py-4 text-[13px] text-[#A3A8B0]">Bo&apos;sh</p>}
+                    {items.length === 0 && <p className="px-3 py-4 text-[12px] text-[#A3A8B0]">Bo&apos;sh</p>}
                     {items.map((l) => (
                       <div key={l.id} className={cn("rounded-xl border bg-white p-3", isOverdue(l) ? "border-[#F6CDD3]" : "border-[#ECEEF1]")}>
                         <div className="flex items-center justify-between gap-2">
                           <Badge tone="gray">{SOURCE[l.source] ?? l.source}</Badge>
                           <span className="text-[12px] text-[#8A8F98]">{ago(l.created_at)}</span>
                         </div>
-                        <div className="mt-2 truncate text-[15px] font-medium">{l.name || "Ismsiz"}</div>
-                        {l.message && <div className="mt-0.5 line-clamp-2 text-[13px] text-[#5B616B]">{l.message}</div>}
-                        {l.phone && <a href={`tel:+${l.phone}`} className="mt-1 block text-[13px] tabular-nums text-[#8A8F98]">+{l.phone}</a>}
+                        <div className="mt-2 truncate text-[13px] font-medium">{l.name || "Ismsiz"}</div>
+                        {l.message && <div className="mt-0.5 line-clamp-2 text-[12px] text-[#5B616B]">{l.message}</div>}
+                        {l.phone && <a href={`tel:+${l.phone}`} className="mt-1 block text-[12px] tabular-nums text-[#8A8F98]">+{l.phone}</a>}
                         {isOverdue(l) && <div className="mt-2"><Badge tone="pink">{waiting(l)} daq. javobsiz</Badge></div>}
                         {canEdit && !["booked", "lost"].includes(l.status) && <div className="mt-3"><Actions l={l} /></div>}
                       </div>

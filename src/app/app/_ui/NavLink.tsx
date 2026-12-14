@@ -13,12 +13,12 @@ export function NavLink({ href, label, icon }: { href: string; label: string; ic
     <Link
       href={href}
       className={cn(
-        "relative flex items-center gap-3 rounded-xl px-3 py-2 text-[15px] transition-colors",
+        "relative flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] transition-colors",
         active ? "bg-[#E6F0FE] font-medium text-[#0F1115]" : "text-[#2B2F36] hover:bg-[#EEEFF2]",
       )}
     >
-      {active && <span className="absolute -left-3 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#2E7CF6]" />}
-      <Icon name={icon} className={cn("size-[18px]", active ? "text-[#2E7CF6]" : "text-[#5B616B]")} />
+      {active && <span className="absolute -left-3 top-1 bottom-1 w-[3px] rounded-r-full bg-[#2E7CF6]" />}
+      <Icon name={icon} className={cn("size-4", active ? "text-[#2E7CF6]" : "text-[#5B616B]")} />
       {label}
     </Link>
   );
@@ -29,17 +29,18 @@ export function TopNav({ current }: { current?: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const LABELS: Record<string, string> = {
-    "/app": "Bosh sahifa", "/app/bronlar": "Bronlar", "/app/lidlar": "Lidlar", "/app/kassa": "Kassa",
+    "/app": "Bosh sahifa", "/app/bronlar": "Bronlar", "/app/lidlar": "Lidlar", "/app/mijozlar": "Mijozlar", "/app/kassa": "Kassa",
     "/app/xodimlar": "Xodimlar", "/app/sozlamalar": "Sozlamalar",
   };
-  const title = current ?? LABELS[pathname] ?? "";
+  const key = Object.keys(LABELS).filter((k) => (k === "/app" ? pathname === "/app" : pathname.startsWith(k))).sort((a, b) => b.length - a.length)[0];
+  const title = current ?? (key ? LABELS[key] : "");
   return (
-    <div className="flex items-center gap-3 text-[15px]">
+    <div className="flex items-center gap-2 text-[13px]">
       <button type="button" onClick={() => router.back()} className="rounded-md p-1 text-[#5B616B] hover:bg-[#F1F2F4]" aria-label="Orqaga">
-        <ChevronLeft className="size-[18px]" />
+        <ChevronLeft className="size-4" />
       </button>
       <button type="button" onClick={() => router.forward()} className="rounded-md p-1 text-[#5B616B] hover:bg-[#F1F2F4]" aria-label="Oldinga">
-        <ChevronRight className="size-[18px]" />
+        <ChevronRight className="size-4" />
       </button>
       <span className="text-[#8A8F98]">Silver Rain OS /</span>
       <span className="text-[#0F1115]">{title}</span>

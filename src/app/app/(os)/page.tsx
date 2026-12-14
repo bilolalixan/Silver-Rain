@@ -14,7 +14,7 @@ export default async function Dashboard() {
     return (
       <>
         <PageHeader title={title} icon="home" tone="gray" />
-        <Card><p className="text-[15px] text-[#5B616B]">Chapdagi menyudan o&apos;z bo&apos;limingizni tanlang.</p></Card>
+        <Card><p className="text-[12px] text-[#5B616B]">Chapdagi menyudan o&apos;z bo&apos;limingizni tanlang.</p></Card>
       </>
     );
   }
@@ -57,7 +57,7 @@ export default async function Dashboard() {
 
       {rows.length > 1 && (
         <>
-          <h2 className="mb-3 flex items-center gap-2 text-[17px] font-semibold"><span className="text-[#8A8F98]">Filiallar bo&apos;yicha</span></h2>
+          <h2 className="mb-3 flex items-center gap-2 text-[13px] font-semibold"><span className="text-[#8A8F98]">Filiallar bo&apos;yicha</span></h2>
           <DataTable columns={[
             { label: "Filial", icon: "building" },
             ...(seesMoney ? [{ label: "Tushum", icon: "coins" as const }] : []),
