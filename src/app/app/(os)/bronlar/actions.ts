@@ -82,3 +82,75 @@ export async function setBookingState(formData: FormData) {
   const b = String(formData.get("b") ?? "");
   back(day, error ? osError(error) : "Holat yangilandi.", { v: VIEWS.includes(v) ? v : "", b });
 }
+
+/** Back to the booking panel the form came from. */
+function backTo(formData: FormData, msg: string): never {
+  const ret = String(formData.get("back") ?? "");
+  const u = new URL(ret.startsWith("/app/bronlar?") && !ret.includes("//") ? ret : "/app/bronlar", "https://os.local");
+  u.searchParams.set("m", msg);
+  redirect(`${u.pathname}?${u.searchParams}`);
+}
+const NOT_YET = (e: { code?: string } | null) => e?.code === "PGRST202" || e?.code === "42883" || e?.code === "42P01" || e?.code === "PGRST205";
+
+/** A line of the booking: package, extra guest, night surcharge, fine, discount. */
+export async function addBookingItem(formData: FormData) {
+  const db = await osDb();
+  if (!db) redirect("/app/login");
+  const pick = String(formData.get("pick") ?? "");
+  const [k, ref] = pick.split(":");
+  let kind = String(formData.get("kind") ?? "other");
+  let title = String(formData.get("title") ?? "").trim();
+  let price = parseSom(formData.get("price"));
+  if (ref) {
+    const { data } = await db.from(k === "p" ? "packages" : "services").select("name_uz, name_ru, price").eq("id", ref).maybeSingle();
+    const row = data as { name_uz: string | null; name_ru: string; price: number | null } | null;
+    if (row) {
+      kind = k === "p" ? "package" : "service";
+      title = title || row.name_uz || row.name_ru;
+      price = price || Number(row.price ?? 0);
+    }
+  }
+  if (!title) backTo(formData, "Qator nomini yozing yoki xizmatni tanlang.");
+  const { error } = await db.rpc("os_add_booking_item", {
+    p_booking_id: String(formData.get("booking") ?? ""), p_kind: kind, p_title: title,
+    p_qty: Number(formData.get("qty") ?? 1) || 1, p_price: price,
+    p_service_id: ref && k === "s" ? ref : null, p_package_id: ref && k === "p" ? ref : null,
+  });
+  revalidatePath("/app/bronlar");
+  backTo(formData, NOT_YET(error) ? "Xizmat qatorlari baza yangilangandan keyin ishlaydi." : error ? osError(error) : "Qator qo'shildi, summa yangilandi.");
+}
+
+export async function removeBookingItem(formData: FormData) {
+  const db = await osDb();
+  if (!db) redirect("/app/login");
+  const { error } = await db.rpc("os_remove_booking_item", { p_id: String(formData.get("id") ?? "") });
+  revalidatePath("/app/bronlar");
+  backTo(formData, error ? osError(error) : "Qator olib tashlandi, summa yangilandi.");
+}
+
+/** Move or change a booking: date, time, length, room, specialists, guests, name, note. */
+export async function updateBooking(formData: FormData) {
+  const db = await osDb();
+  if (!db) redirect("/app/login");
+  const day = String(formData.get("date") ?? "");
+  const time = String(formData.get("time") ?? "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !/^\d{1,2}:\d{2}$/.test(time)) backTo(formData, "Sana va vaqtni kiriting.");
+  const { error } = await db.rpc("os_update_booking", {
+    p_id: String(formData.get("id") ?? ""),
+    p_starts_at: `${day}T${time.padStart(5, "0")}:00+05:00`,
+    p_minutes: Number(formData.get("minutes") ?? 60),
+    p_room_id: String(formData.get("room") ?? "") || null,
+    p_staff_ids: formData.getAll("staff").map(String).filter(Boolean),
+    p_guests: Number(formData.get("guests") ?? 1) || 1,
+    p_message: String(formData.get("message") ?? ""),
+    p_name: String(formData.get("name") ?? ""),
+  });
+  revalidatePath("/app/bronlar");
+  if (!error) {
+    const u = new URL(String(formData.get("back") ?? "/app/bronlar"), "https://os.local");
+    u.searchParams.set("d", day);
+    u.searchParams.set("m", "Bron yangilandi.");
+    redirect(`/app/bronlar?${u.searchParams}`);
+  }
+  backTo(formData, NOT_YET(error) ? "Bronni o'zgartirish baza yangilangandan keyin ishlaydi." : osError(error));
+}
