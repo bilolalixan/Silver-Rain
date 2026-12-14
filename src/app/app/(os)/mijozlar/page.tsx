@@ -218,7 +218,7 @@ async function ClientPanel({ me, id, tab, close, here, seesMoney, onlyDebt }: {
                 <Link href={here({ c: c.id, ct: "visits", debt: "1" })} scroll={false} className={cn("rounded-md border px-2 py-0.5", onlyDebt ? "border-[#111318] bg-[#111318] text-white" : "border-[#E3E5E9]")}>Qarzli · {debtCount}</Link>
               </div>
               {(onlyDebt ? bookings.filter((b) => debtOf(b) > 0) : bookings).length === 0 ? <Empty>{onlyDebt ? "Qarzli tashrif yo'q." : "Bron yo'q."}</Empty> : (
-                <DataTable columns={[{ label: "Sana", icon: "calendar" }, { label: "Xizmat", icon: "sparkle" }, { label: "Filial", icon: "building" }, { label: "Summa", icon: "coins" }, { label: "Holat", icon: "dot" }]}>
+                <DataTable mIcon="calendar" columns={[{ label: "Sana", icon: "calendar", m: "title" }, { label: "Xizmat", icon: "sparkle", m: "sub" }, { label: "Filial", icon: "building", m: "hide" }, { label: "Summa", icon: "coins", m: "amount" }, { label: "Holat", icon: "dot", m: "status" }]}>
                   {(onlyDebt ? bookings.filter((b) => debtOf(b) > 0) : bookings).map((b) => (
                     <tr key={b.id} className="hover:bg-[#FAFAFB]">
                       <Td className="tabular-nums">{b.starts_at ? <Link href={`/app/bronlar?d=${tashkentDay(b.starts_at)}&b=${b.id}`} className="text-[#2E7CF6] hover:underline">{dayTime(b.starts_at)}</Link> : "—"}</Td>
@@ -416,21 +416,30 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
 
   return (
     <div className={cn(open && "lg:pr-[820px]")}>
-      <div className="-mx-4 -mt-4 mb-3 border-b border-[#ECEEF1] px-4 pb-3 pt-3 md:-mx-6 md:px-6">
+      <div className="-mx-4 -mt-4 mb-3 px-4 pb-3 pt-3 md:-mx-6 md:border-b md:border-[#ECEEF1] md:px-6">
         <div className="flex items-baseline gap-2">
-          <h1 className="text-[19px] font-semibold tracking-[-0.01em]">Mijozlar bazasi</h1>
-          <span className="text-[12px] text-[#8A8F98]">{all.length} ta mijoz · butun tarmoq</span>
+          <h1 className="text-[30px] font-semibold tracking-[-0.02em] md:text-[19px] md:tracking-[-0.01em]"><span className="md:hidden">Mijozlar</span><span className="max-md:hidden">Mijozlar bazasi</span></h1>
+          <span className="text-[14px] text-[#8A8F98] md:text-[12px]">{all.length} ta<span className="max-md:hidden"> mijoz · butun tarmoq</span></span>
         </div>
         {sp.m && !open && <div className="mt-2"><Notice tone={sp.m.includes("saqlandi") ? "green" : "red"}>{sp.m}</Notice></div>}
         <form className="mt-3">
           {seg && <input type="hidden" name="seg" value={seg} />}{fv && <input type="hidden" name="fv" value={fv} />}
           {fc && <input type="hidden" name="fc" value={fc} />}{fs && <input type="hidden" name="fs" value={fs} />}
           <label className="relative block">
-            <Search className="pointer-events-none absolute left-2.5 top-2 size-4 text-[#8A8F98]" />
-            <input name="q" defaultValue={sp.q ?? ""} placeholder="Qidirish (ism, telefon, email yoki karta raqami)" className={cn(inputCls, "pl-8")} />
+            <Search className="pointer-events-none absolute left-2.5 top-2 size-4 text-[#8A8F98] max-md:left-4 max-md:top-[15px]" />
+            <input name="q" type="search" defaultValue={sp.q ?? ""} placeholder="Qidirish (ism, telefon, email yoki karta raqami)" className={cn(inputCls, "pl-8 max-md:h-12 max-md:rounded-full max-md:border-[#ECEDF1] max-md:pl-11")} />
           </label>
         </form>
-        <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px]">
+        <div className="-mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:hidden">
+          <Link href={link({ seg: "", p: "" })} className={cn("shrink-0 rounded-full px-4 py-2 text-[13px]", !seg ? "bg-[#2E7CF6] text-white" : "bg-[#EBECF0] text-[#3B4049]")}>Hammasi</Link>
+          {SEGMENTS.map((s) => (
+            <Link key={s.id} href={link({ seg: seg === s.id ? "" : s.id, p: "" })}
+              className={cn("shrink-0 rounded-full px-4 py-2 text-[13px]", seg === s.id ? "bg-[#2E7CF6] text-white" : "bg-[#EBECF0] text-[#3B4049]")}>
+              {s.label} <span className={seg === s.id ? "text-white/70" : "text-[#8A8F98]"}>{counts[s.id]}</span>
+            </Link>
+          ))}
+        </div>
+        <div className="mt-2.5 hidden flex-wrap items-center gap-x-3 gap-y-1 text-[12px] md:flex">
           <span className="font-medium text-[#3F444B]">Segmentlar:</span>
           {SEGMENTS.map((s) => (
             <Link key={s.id} href={link({ seg: seg === s.id ? "" : s.id, p: "" })} title={s.hint}

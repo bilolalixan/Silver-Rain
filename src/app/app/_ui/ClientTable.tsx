@@ -28,7 +28,27 @@ export function ClientTable({ rows, showSold }: { rows: ClientRow[]; showSold: b
 
   const cell = "border-b border-[#ECEEF1] px-3 py-2";
   return (
-    <div className="overflow-x-auto rounded-lg border border-[#ECEEF1] bg-white">
+    <>
+    <ul className="flex flex-col gap-2 md:hidden">
+      {rows.map((r) => {
+        const name = [r.first, r.last].filter(Boolean).join(" ") || "Ismsiz";
+        const ini = name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+        return (
+          <li key={r.id}>
+            <Link href={r.href} scroll={false}
+              className={cn("flex items-center gap-3 rounded-xl border px-3 py-2.5 active:bg-[#F5F6F8]", r.active ? "border-[#BBD3FB] bg-[#EAF2FE]" : "border-[#ECEEF1] bg-white")}>
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#EEF1F5] text-[13px] font-semibold text-[#5B616B]">{ini}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[15px] font-medium text-[#0F1115]">{name}</span>
+                <span className="block truncate text-[13px] tabular-nums text-[#5B616B]">{r.phone || r.email || "—"}</span>
+              </span>
+              {showSold && r.sold && <span className="shrink-0 text-[13px] font-medium tabular-nums">{r.sold}</span>}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+    <div className="hidden overflow-x-auto rounded-lg border border-[#ECEEF1] bg-white md:block">
       {picked.size > 0 && (
         <div className="flex items-center gap-2 border-b border-[#ECEEF1] bg-[#F3F8FF] px-3 py-1.5 text-[12px]">
           <span>{picked.size} ta tanlandi</span>
@@ -63,5 +83,6 @@ export function ClientTable({ rows, showSold }: { rows: ClientRow[]; showSold: b
         </tbody>
       </table>
     </div>
+    </>
   );
 }

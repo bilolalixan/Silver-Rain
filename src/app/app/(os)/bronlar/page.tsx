@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Search, X } from "lucide-react";
 import { can, currentBranchId, getMe, osDb, type OsMe } from "@/lib/os/session";
 import { clientStats, EMPTY_STATS, phoneDigits } from "@/lib/os/clients";
 import { cn } from "@/lib/utils";
@@ -19,6 +19,7 @@ import { updateClient } from "../mijozlar/actions";
 import { seedZones } from "../sozlamalar/actions";
 import { addBookingItem, removeBookingItem, setBookingState, setClientConfirmed, returnSession, updateBooking, takeSession } from "./actions";
 import { NewBookingForm, type NbClient, type NbPackage, type NbPolicy } from "../../_ui/NewBookingForm";
+import { AgendaCard, dayShort, overlaps } from "../../_ui/MobileBits";
 
 export const metadata = { title: "Bronlar" };
 
@@ -526,13 +527,35 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
   let rq = db.from("bookings").select("id", { count: "exact", head: true }).eq("state", "requested");
   let roomQ = db.from("rooms").select("id, name, branch_id, kind").eq("active", true).order("order_index");
   if (branchId) { bq = bq.eq("branch_id", branchId); rq = rq.eq("branch_id", branchId); roomQ = roomQ.eq("branch_id", branchId); }
-  const [{ data: bData }, { count: requests }, { data: roomData }] = await Promise.all([bq, rq, roomQ]);
+  // Phone list: the 7 days from the picked day, as cards (desktop never shows it).
+  const mGrid = sp.m === "grid";
+  const aTo = shiftDay(day, 7);
+  let aq = db.from("bookings").select(B_COLS).gte("starts_at", `${day}T00:00:00+05:00`).lt("starts_at", `${aTo}T00:00:00+05:00`).order("starts_at").limit(400);
+  if (branchId) aq = aq.eq("branch_id", branchId);
+  const [{ data: bData }, { count: requests }, { data: roomData }, aRes] = await Promise.all([bq, rq, roomQ, mGrid ? Promise.resolve({ data: [], error: null }) : aq]);
   const bookings = (bData ?? []) as Booking[];
   const rooms = (roomData ?? []) as Room[];
   const stats = await clientStats(db, [...new Set(bookings.map((b) => b.client_id).filter((x): x is string => !!x))], false);
 
-  const base = `/app/bronlar?d=${day}&v=${view}`;
-  const href = (extra: Record<string, string>) => `/app/bronlar?${new URLSearchParams({ d: day, v: view, ...extra })}`;
+  const base = `/app/bronlar?d=${day}&v=${view}${mGrid ? "&m=grid" : ""}`;
+  const href = (extra: Record<string, string>) => `/app/bronlar?${new URLSearchParams({ d: day, v: view, ...(mGrid ? { m: "grid" } : {}), ...extra })}`;
+
+  const agendaAll = (aRes.data ?? []) as Booking[];
+  const aStaffIds = [...new Set(agendaAll.flatMap((b) => b.booking_resources.map((r) => r.staff_id).filter((x): x is string => !!x)))];
+  const aStaff = aStaffIds.length ? await db.from("staff").select("id, full_name").in("id", aStaffIds) : { data: [] };
+  const staffMap = new Map(((aStaff.data ?? []) as { id: string; full_name: string }[]).map((x) => [x.id, x.full_name]));
+  const roomMap = new Map(((roomData ?? []) as Room[]).map((r) => [r.id, r.name]));
+  const aClash = overlaps(agendaAll);
+  const CHIPS: [string, string, string[]][] = [["", "Hammasi", []], ["requested", "So'rovlar", ["requested"]], ["confirmed", "Tasdiqlangan", ["confirmed"]],
+    ["arrived", "Keldi", ["arrived", "in_progress"]], ["completed", "Yakunlangan", ["completed"]], ["clash", "Ustma-ust", []], ["cancelled", "Bekor", ["cancelled", "no_show"]]];
+  const chip = CHIPS.find((c) => c[0] === (sp.st ?? "")) ?? CHIPS[0];
+  const qq = (sp.q ?? "").trim().toLowerCase();
+  const qDigits = qq.replace(/\D/g, "");
+  const agenda = agendaAll.filter((b) => (chip[0] === "" ? !["cancelled", "no_show"].includes(b.state) : chip[0] === "clash" ? aClash.has(b.id) : chip[2].includes(b.state))
+    && (!qq || b.name.toLowerCase().includes(qq) || (qDigits.length >= 3 && b.phone.replace(/\D/g, "").includes(qDigits))));
+  const aDays = [...new Set(agenda.map((b) => tashkentDay(b.starts_at!)))];
+  const ahref = (extra: Record<string, string>) => `/app/bronlar?${new URLSearchParams({ d: day, ...(sp.st ? { st: sp.st } : {}), ...(sp.q ? { q: sp.q } : {}), ...extra })}`;
+  const count = (c: (typeof CHIPS)[number]) => c[0] === "" ? agendaAll.filter((b) => !["cancelled", "no_show"].includes(b.state)).length : c[0] === "clash" ? aClash.size : agendaAll.filter((b) => c[2].includes(b.state)).length;
   const roomOf = (b: Booking) => b.booking_resources.find((r) => r.active && r.room_id)?.room_id ?? null;
   const roomName = (id: string | null) => rooms.find((r) => r.id === id)?.name;
   const branchIdx = (id: string | null) => me!.branches.findIndex((b) => b.id === id);
@@ -585,6 +608,60 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
+      {!mGrid && (
+        <div className="md:hidden">
+          <div className="flex items-baseline gap-2.5">
+            <h1 className="text-[30px] font-semibold tracking-[-0.02em]">Bronlar</h1>
+            <span className="text-[14px] text-[#8A8F98]">{agenda.length} ta</span>
+          </div>
+          <form className="mt-3 flex h-12 items-center gap-2.5 rounded-full bg-white px-4 ring-1 ring-[#ECEDF1]">
+            <input type="hidden" name="d" value={day} />{sp.st && <input type="hidden" name="st" value={sp.st} />}
+            <Search className="size-[18px] shrink-0 text-[#8A8F98]" />
+            <input name="q" type="search" defaultValue={sp.q ?? ""} placeholder="Ism yoki telefon bo'yicha qidirish" enterKeyHint="search" className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-[#A3A8B0]" />
+          </form>
+          <div className="mt-3 flex items-center gap-2">
+            <Link href={ahref({ d: shiftDay(day, -7) })} className="grid size-9 place-items-center rounded-full bg-white ring-1 ring-[#E6E8EC]" aria-label="Oldingi hafta"><ChevronLeft className="size-4" /></Link>
+            <div className="min-w-0 flex-1 text-center text-[13px] text-[#5B616B]">{dayShort(day)} – {dayShort(shiftDay(day, 6))}{day !== today && <> · <Link href={ahref({ d: today })} className="text-[#2E7CF6]">Bugun</Link></>}</div>
+            <Link href={ahref({ d: shiftDay(day, 7) })} className="grid size-9 place-items-center rounded-full bg-white ring-1 ring-[#E6E8EC]" aria-label="Keyingi hafta"><ChevronRight className="size-4" /></Link>
+          </div>
+          <nav className="-mx-4 mt-3 flex items-center gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+            <Link href={`/app/bronlar?d=${day}&v=day&m=grid`} className="flex shrink-0 items-center gap-1 rounded-full bg-white px-3.5 py-2 text-[13px] ring-1 ring-[#E6E8EC]"><Icon name="grid" className="size-3.5" /> Timeline</Link>
+            <span className="mx-0.5 h-5 w-px shrink-0 bg-[#DADDE3]" />
+            {CHIPS.map((c) => {
+              const n = count(c);
+              if (c[0] && n === 0 && chip[0] !== c[0]) return null;
+              const on = chip[0] === c[0];
+              return (
+                <Link key={c[0] || "all"} href={`/app/bronlar?${new URLSearchParams({ d: day, ...(c[0] ? { st: c[0] } : {}), ...(sp.q ? { q: sp.q } : {}) })}`}
+                  className={cn("shrink-0 rounded-full px-4 py-2 text-[13px]", on ? "bg-[#2E7CF6] text-white" : "bg-[#EBECF0] text-[#3B4049]", c[0] === "clash" && !on && "text-[#C2333A]")}>
+                  {c[1]}{n > 0 && <span className={cn("ml-1", on ? "text-white/70" : "text-[#8A8F98]")}>{n}</span>}
+                </Link>
+              );
+            })}
+          </nav>
+          <div className="mt-3 flex flex-col gap-2.5">
+            {agenda.length === 0 && <div className="rounded-2xl bg-white px-4 py-8 text-center text-[13px] text-[#8A8F98] ring-1 ring-[#EDEEF2]">Bu kunlarda {chip[0] ? "bunday " : ""}bron yo&apos;q</div>}
+            {aDays.map((d) => (
+              <div key={d}>
+                <div className="mb-1.5 mt-1 px-1 text-[12px] font-medium uppercase tracking-wide text-[#8A8F98]">{d === today ? "Bugun" : d === shiftDay(today, 1) ? "Ertaga" : dayLabel(d)}</div>
+                <div className="flex flex-col gap-2.5">
+                  {agenda.filter((b) => tashkentDay(b.starts_at!) === d).map((b) => {
+                    const st = +new Date(b.starts_at!), en = b.ends_at ? +new Date(b.ends_at) : st + 3600e3;
+                    return <AgendaCard key={b.id} b={b} href={ahref({ b: b.id })} rooms={roomMap} staff={staffMap} clash={aClash.has(b.id)} now={st <= Date.now() && Date.now() < en} />;
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      {mGrid && (
+        <div className="-mt-1 mb-3 flex gap-1.5 md:hidden">
+          <Link href={`/app/bronlar?d=${day}`} className="flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[13px] ring-1 ring-[#E6E8EC]"><Icon name="list" className="size-3.5" /> Ro&apos;yxat</Link>
+          <span className="flex items-center gap-1 rounded-full bg-[#111318] px-3 py-1.5 text-[13px] text-white"><Icon name="grid" className="size-3.5" /> Timeline</span>
+        </div>
+      )}
+      <div className={cn(!mGrid && "max-md:hidden")}>
       {/* toolbar */}
       <div className="-mx-4 -mt-4 mb-3 flex flex-wrap items-center gap-2 border-b border-[#ECEEF1] px-4 py-2 md:-mx-6 md:px-6">
         <Link href={href({ d: today })} className={btnCls.ghost}>Bugun</Link>
@@ -649,9 +726,9 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
           const rows = bookings.filter((b) => g.states.includes(b.state));
           return (
             <StatusGroup key={g.title} title={g.title} icon={g.icon} tone={g.tone} count={rows.length} open={g.open && rows.length > 0} empty="Bu kunda bunday bron yo'q.">
-              <DataTable columns={[
-                { label: "Vaqt", icon: "clock" }, { label: "Mijoz", icon: "user" }, { label: "Xizmat", icon: "sparkle" },
-                { label: "Xona", icon: "door" }, { label: "Filial", icon: "building" }, { label: "Summa", icon: "coins" }, { label: "Holat", icon: "dot" },
+              <DataTable mIcon="calendar" columns={[
+                { label: "Vaqt", icon: "clock", m: "date" }, { label: "Mijoz", icon: "user", m: "title" }, { label: "Xizmat", icon: "sparkle", m: "sub" },
+                { label: "Xona", icon: "door", m: "meta" }, { label: "Filial", icon: "building", m: "hide" }, { label: "Summa", icon: "coins", m: "amount" }, { label: "Holat", icon: "dot", m: "status" },
               ]}>
                 {rows.map((b) => (
                   <tr key={b.id} className="hover:bg-[#FAFAFB]">
@@ -670,7 +747,9 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
         })
       )}
 
-      {sp.b && <BookingPanel me={me!} id={sp.b} close={base} back={href({ b: sp.b })} />}
+      </div>
+
+      {sp.b && <BookingPanel me={me!} id={sp.b} close={mGrid ? base : ahref({})} back={mGrid ? href({ b: sp.b }) : ahref({ b: sp.b })} />}
       {!sp.b && sp.yangi === "1" && canCreate && <NewBookingPanel me={me!} sp={sp} branchId={branchId} close={base} view={view} day={day} />}
     </>
   );

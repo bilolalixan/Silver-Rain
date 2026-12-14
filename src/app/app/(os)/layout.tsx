@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { Suspense } from "react";
-import { Bell, Check, ChevronsUpDown, LogOut, Plus } from "lucide-react";
+import { Bell, Check, ChevronsUpDown, LogOut, Plus, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { can, currentBranchId, getMe, hasRole, osDb, OS_SEEN_COOKIE, type OsMe } from "@/lib/os/session";
 import { NAV_ADMIN, NAV_MAIN, type NavItem } from "../_ui/nav";
@@ -10,7 +10,7 @@ import { NavLink, TopNav } from "../_ui/NavLink";
 import { markSeen, pickBranch, signOut } from "../actions";
 import { BRANCH_BG as BRANCH_TONES, btnCls, dayTime, initials } from "../_ui/kit";
 import { Flyout } from "../_ui/Flyout";
-import { MobileMenu } from "../_ui/MobileMenu";
+import { MobileTabs, MoreTile } from "../_ui/MobileTabs";
 import { Icon } from "../_ui/icons";
 import { osFont } from "../_ui/font";
 
@@ -34,7 +34,7 @@ function branchLetter(name: string) {
 }
 
 /** Network name at the top of the menu; opens the branch list ("All branches", each branch, add). */
-function BranchSwitcher({ me, branchId }: { me: OsMe; branchId: string | null }) {
+function BranchSwitcher({ me, branchId, pill }: { me: OsMe; branchId: string | null; pill?: boolean }) {
   const current = me.branches.find((b) => b.id === branchId);
   const idx = current ? me.branches.indexOf(current) : -1;
   const label = current?.name ?? (me.branches.length > 1 ? "Barcha filiallar" : me.branches[0]?.name ?? "Filial yo'q");
@@ -42,9 +42,9 @@ function BranchSwitcher({ me, branchId }: { me: OsMe; branchId: string | null })
   return (
     <div className="min-w-0 flex-1">
     <Flyout label="Filialni tanlash" matchWidth className={cn(osFont.className, "p-1")}
-      triggerClassName="flex w-full cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1 text-left hover:bg-[#EEEFF2]"
+      triggerClassName={pill ? "flex w-full max-w-[240px] cursor-pointer items-center gap-2 rounded-full bg-white py-1 pl-1 pr-3 text-left ring-1 ring-[#E6E8EC]" : "flex w-full cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1 text-left hover:bg-[#EEEFF2]"}
       trigger={<>
-        <span className={cn("grid size-7 shrink-0 place-items-center rounded-md text-white", current ? BRANCH_TONES[idx % BRANCH_TONES.length] : "bg-[#111318]")}>
+        <span className={cn("grid size-7 shrink-0 place-items-center text-white", pill ? "size-8 rounded-full" : "rounded-md", current ? BRANCH_TONES[idx % BRANCH_TONES.length] : "bg-[#111318]")}>
           {current ? <span className="text-[12px] font-semibold">{branchLetter(current.name)}</span> : <Icon name="flower" className="size-4" />}
         </span>
         <span className="min-w-0 flex-1">
@@ -88,7 +88,7 @@ function BranchSwitcher({ me, branchId }: { me: OsMe; branchId: string | null })
 }
 
 /** Bell with new bookings from the site and unanswered leads; "read all" is kept per device. */
-function Notifications({ notes }: { notes: Note[] }) {
+function Notifications({ notes, triggerCls = "relative grid size-7 shrink-0 cursor-pointer place-items-center rounded-md text-[#5B616B] hover:bg-[#EEEFF2]" }: { notes: Note[]; triggerCls?: string }) {
   const unread = notes.filter((n) => n.unread).length;
   const groups = [
     { title: "Yangi bronlar", items: notes.filter((n) => n.kind === "booking") },
@@ -97,7 +97,7 @@ function Notifications({ notes }: { notes: Note[] }) {
   ];
   return (
     <Flyout label="Bildirishnomalar" width={340} className={cn(osFont.className, "p-3")}
-      triggerClassName="relative grid size-7 shrink-0 cursor-pointer place-items-center rounded-md text-[#5B616B] hover:bg-[#EEEFF2]"
+      triggerClassName={triggerCls}
       trigger={<>
         <Bell className="size-4" />
         {unread > 0 && <span className="absolute -right-0.5 -top-0.5 min-w-4 rounded-full bg-[#E5484D] px-1 text-center text-[10px] font-semibold leading-4 text-white">{unread > 99 ? "99+" : unread}</span>}
@@ -185,6 +185,11 @@ export default async function OsLayout({ children }: { children: React.ReactNode
   const sees = (m: string) => can(me, m, "read") || (hasRole(me, "owner") && (m === "products" || m === "warehouse"));
   const main = NAV_MAIN.filter((n) => sees(n.module));
   const admin = NAV_ADMIN.filter((n) => sees(n.module));
+  // Phone tab bar: the four sections staff open most, the rest sit under "Ko'proq".
+  const PRIORITY = ["/app", "/app/bronlar", "/app/mijozlar", "/app/lidlar", "/app/kassa"];
+  const tabs = PRIORITY.map((h) => main.find((n) => n.href === h)).filter((n): n is NavItem => !!n).slice(0, 4)
+    .map((n) => ({ href: n.href, icon: n.icon, label: n.href === "/app" ? "Asosiy" : n.label }));
+  const more = [...main, ...admin].filter((n) => !tabs.some((t) => t.href === n.href));
 
   // Notifications: site booking requests and leads nobody has answered yet.
   const db = (await osDb())!;
@@ -223,18 +228,35 @@ export default async function OsLayout({ children }: { children: React.ReactNode
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col md:py-1.5 md:pr-1.5">
-        <div className="flex min-h-full flex-1 flex-col bg-white md:rounded-xl md:border md:border-[#E3E5E9]">
-          <header className="sticky top-0 z-30 flex h-11 items-center gap-2 border-b border-[#ECEEF1] bg-white px-3 md:static md:rounded-t-xl md:px-5">
-            <Suspense fallback={<span className="size-8 md:hidden" />}>
-              <MobileMenu unread={notes.filter((n) => n.unread).length}>
-                <Sidebar me={me} branchId={branchId} main={main} admin={admin} notes={notes} />
-              </MobileMenu>
-            </Suspense>
-            <TopNav />
+        <div className="flex min-h-full flex-1 flex-col bg-white max-md:bg-[#F4F5F8] max-md:bg-[image:linear-gradient(165deg,#E2F4EE_0%,#E5EEFC_40%,rgba(244,245,248,0)_340px)] max-md:bg-no-repeat md:rounded-xl md:border md:border-[#E3E5E9]">
+          <header className="sticky top-0 z-30 flex h-14 items-center gap-2 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-md [box-sizing:content-box] max-md:bg-[#F4F5F8]/70 md:static md:border-b md:border-[#ECEEF1] md:[box-sizing:border-box] md:h-11 md:gap-2 md:rounded-t-xl md:bg-white md:px-5 md:pt-0 md:backdrop-blur-none">
+            <div className="flex min-w-0 flex-1 items-center gap-2 md:hidden">
+              <BranchSwitcher me={me} branchId={branchId} pill />
+              <Link href="/app/mijozlar" aria-label="Mijoz qidirish" className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-[#2B2F36] ring-1 ring-[#E6E8EC]"><Search className="size-[18px]" /></Link>
+              <Notifications notes={notes} triggerCls="relative grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-[#2B2F36] ring-1 ring-[#E6E8EC]" />
+            </div>
+            <div className="hidden min-w-0 flex-1 md:flex"><TopNav /></div>
           </header>
-          <main className="min-w-0 flex-1 px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-4 md:px-6">{children}</main>
+          <main className="min-w-0 flex-1 px-4 pb-[calc(84px+env(safe-area-inset-bottom))] pt-4 md:px-6 md:pb-8">{children}</main>
         </div>
       </div>
+      <Suspense fallback={null}>
+        <MobileTabs tabs={tabs} moreActive={more.map((n) => n.href)} fab={can(me, "bookings", "create") ? "/app/bronlar?yangi=1" : null}>
+          <div className="grid grid-cols-3 gap-2">
+            {[...main, ...admin].map((n) => <MoreTile key={n.href} href={n.href} label={n.label} icon={n.icon} />)}
+          </div>
+          <div className="mt-4 flex items-center gap-3 rounded-xl border border-[#E9EAEE] bg-white px-3 py-2.5">
+            <span className="grid size-9 place-items-center rounded-full bg-[#DCE9FE] text-[12px] font-semibold text-[#2E7CF6]">{initials(me.full_name)}</span>
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-[14px] font-medium">{me.full_name}</div>
+              <div className="truncate text-[12px] text-[#8A8F98]">{[...new Set(me.roles.map((r) => ROLE_LABEL[r.role] ?? r.role))].join(", ")}</div>
+            </div>
+            <form action={signOut}>
+              <button className="flex h-9 items-center gap-1.5 rounded-lg border border-[#E3E5E9] px-3 text-[13px] text-[#C2333A]"><LogOut className="size-4" /> Chiqish</button>
+            </form>
+          </div>
+        </MobileTabs>
+      </Suspense>
     </div>
   );
 }

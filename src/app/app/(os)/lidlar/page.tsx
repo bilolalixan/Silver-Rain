@@ -480,9 +480,9 @@ export default async function LeadsPage({ searchParams }: {
   );
 
   const Table = ({ rows }: { rows: Lead[] }) => (
-    <DataTable columns={[
-      { label: "Mijoz", icon: "user" }, { label: "Manba", icon: "message" }, { label: "Nima so'radi", icon: "file" },
-      { label: "Mas'ul", icon: "user" }, { label: "Keyingi qadam", icon: "target" }, { label: "Keldi", icon: "clock" },
+    <DataTable mIcon="inbox" columns={[
+      { label: "Mijoz", icon: "user", m: "title" }, { label: "Manba", icon: "message", m: "status" }, { label: "Nima so'radi", icon: "file", m: "sub" },
+      { label: "Mas'ul", icon: "user", m: "meta" }, { label: "Keyingi qadam", icon: "target" }, { label: "Keldi", icon: "clock", m: "date" },
       ...(canEdit ? [{ label: "", className: "w-[1%]" }] : []),
     ]}>
       {rows.map((l) => {
@@ -542,7 +542,7 @@ export default async function LeadsPage({ searchParams }: {
 
   return (
     <div className={cn(openId && "lg:pr-[760px]")}>
-      <PageHeader title="Lidlar" icon="inbox" tone="pink" tabs={tabs}
+      <PageHeader title="Lidlar" icon="inbox" tone="pink" tabs={tabs} count={`${shown.length} ta`}
         sub={`Sayt, Telegram, Instagram va qo'ng'iroqlar bitta joyda${overdueCount ? ` · ${overdueCount} tasi 15 daqiqadan beri javobsiz` : ""}${lateCount ? ` · ${lateCount} ta keyingi qadam vaqti o'tgan` : ""}`}>
         {canAdd && <Link href={link({ yangi: "1" })} className={btnCls.primary}><Plus className="size-4" /> Yangi lid</Link>}
       </PageHeader>
@@ -588,9 +588,9 @@ export default async function LeadsPage({ searchParams }: {
       {view !== "calls" && (
         <form className="mb-3 flex flex-wrap items-center gap-2 text-[12px]">
           {view !== "list" && <input type="hidden" name="t" value={view} />}
-          <label className="relative w-full max-w-xs">
-            <Search className="pointer-events-none absolute left-2.5 top-2 size-4 text-[#8A8F98]" />
-            <input name="q" defaultValue={sp.q ?? ""} placeholder="Ism, telefon yoki so'rov" className={cn(inputCls, "pl-8")} />
+          <label className="relative w-full md:max-w-xs">
+            <Search className="pointer-events-none absolute left-2.5 top-2 size-4 text-[#8A8F98] max-md:left-4 max-md:top-[15px]" />
+            <input name="q" type="search" defaultValue={sp.q ?? ""} placeholder="Ism, telefon yoki so'rov" className={cn(inputCls, "pl-8 max-md:h-12 max-md:rounded-full max-md:border-[#ECEDF1] max-md:pl-11")} />
           </label>
           <select name="src" defaultValue={src} className={cn(inputCls, "h-8 w-36")}>
             <option value="">Barcha manbalar</option>
@@ -707,7 +707,7 @@ export default async function LeadsPage({ searchParams }: {
               <span className="text-[#8A8F98]">So&apos;nggi 7 kun · {callRows.length} ta</span>
             </form>
             {callRows.length === 0 ? <Empty>Qo&apos;ng&apos;iroq yo&apos;q.</Empty> : (
-              <DataTable columns={[{ label: "Vaqt", icon: "clock" }, { label: "Kim", icon: "phone" }, { label: "Natija" }, { label: "Davomiyligi" }, { label: "Xodim", icon: "user" }, { label: "Izoh", icon: "file" }]}>
+              <DataTable mIcon="phone" columns={[{ label: "Vaqt", icon: "clock", m: "date" }, { label: "Kim", icon: "phone", m: "title" }, { label: "Natija", m: "status" }, { label: "Davomiyligi", m: "meta" }, { label: "Xodim", icon: "user" }, { label: "Izoh", icon: "file", m: "sub" }]}>
                 {callRows.map((c) => (
                   <tr key={c.id} className="hover:bg-[#FAFAFB]">
                     <Td muted className="tabular-nums">{dayTime(c.started_at)}<div className="text-[11px]">{c.direction === "in" ? "Kiruvchi" : "Chiquvchi"}{c.provider !== "manual" ? ` · ${c.provider}` : ""}</div></Td>

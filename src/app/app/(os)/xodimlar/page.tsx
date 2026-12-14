@@ -32,8 +32,8 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
       <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
         <div className="min-w-0">
           {rows.length === 0 ? <Empty>Hali xodim yo&apos;q. O&apos;ngdagi forma bilan qo&apos;shing.</Empty> : (
-            <DataTable columns={[
-              { label: "Xodim", icon: "user" }, { label: "Rol va filial", icon: "tag" }, { label: "Telefon", icon: "phone" }, { label: "Holat", icon: "dot" },
+            <DataTable mIcon="user" columns={[
+              { label: "Xodim", icon: "user", m: "title" }, { label: "Rol va filial", icon: "tag", m: "sub" }, { label: "Telefon", icon: "phone", m: "meta" }, { label: "Holat", icon: "dot", m: "status" },
               ...(can(me, "staff", "update") ? [{ label: "", className: "w-[1%]" }] : []),
             ]}>
               {rows.map((r) => (

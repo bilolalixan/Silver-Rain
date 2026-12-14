@@ -73,9 +73,9 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
       <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
         <div className="min-w-0">
           <StatusGroup title="Bugungi to'lovlar" icon="card" tone="green" count={payments.length} empty="Hali to'lov yo'q.">
-            <DataTable columns={[
-              { label: "Vaqt", icon: "clock" }, { label: "Mijoz", icon: "user" }, { label: "Turi", icon: "card" },
-              { label: "Izoh", icon: "file" }, { label: "Summa", icon: "coins" },
+            <DataTable mIcon="card" columns={[
+              { label: "Vaqt", icon: "clock", m: "date" }, { label: "Mijoz", icon: "user", m: "title" }, { label: "Turi", icon: "card", m: "status" },
+              { label: "Izoh", icon: "file", m: "sub" }, { label: "Summa", icon: "coins", m: "amount" },
             ]}>
               {payments.map((p) => (
                 <tr key={p.id} className="hover:bg-[#FAFAFB]">
@@ -90,7 +90,7 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
           </StatusGroup>
 
           <StatusGroup title="Bugungi xarajatlar" icon="receipt" tone="amber" count={expenses.length} empty="Xarajat yo'q.">
-            <DataTable columns={[{ label: "Turi", icon: "tag" }, { label: "Qayerdan", icon: "card" }, { label: "Izoh", icon: "file" }, { label: "Summa", icon: "coins" }]}>
+            <DataTable mIcon="receipt" columns={[{ label: "Turi", icon: "tag", m: "title" }, { label: "Qayerdan", icon: "card", m: "status" }, { label: "Izoh", icon: "file", m: "sub" }, { label: "Summa", icon: "coins", m: "amount" }]}>
               {expenses.map((e) => (
                 <tr key={e.id} className="hover:bg-[#FAFAFB]">
                   <Td className="font-medium">{e.expense_categories?.name ?? "Xarajat"}</Td>

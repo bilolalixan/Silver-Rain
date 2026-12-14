@@ -2,6 +2,7 @@ import Link from "next/link";
 import { can, currentBranchId, getMe, osDb } from "@/lib/os/session";
 import { cn } from "@/lib/utils";
 import { btnCls, Card, inputCls, PageHeader, som, Stat, todayTashkent } from "../_ui/kit";
+import { MobileHome } from "../_ui/MobileBits";
 import { BarLineChart, Donut, Funnel, Heatmap, PALETTE, RankList } from "../_ui/charts";
 import { shiftDay, tashkentDay, tashkentMinutes, WD_SHORT, weekdayIndex } from "../_ui/dates";
 
@@ -231,7 +232,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <PageHeader title={title} icon="home" tone="gray"
+      <MobileHome me={me} branchId={branchId} />
+      <PageHeader title={title} icon="home" tone="gray" mobileTitle={false}
         sub={`${branchId ? branchesShown[0]?.name : "Barcha filiallar"} · Bugun ${todayTashkent().split("-").reverse().join(".")} · ${period === "custom" ? "Davr" : PERIODS[period]}: ${from === to ? from.split("-").reverse().join(".") : `${from.split("-").reverse().slice(0, from.slice(0, 4) === to.slice(0, 4) ? 2 : 3).join(".")} – ${to.split("-").reverse().join(".")}`}`}>
         <div className="flex max-w-full overflow-x-auto rounded-lg border border-[#E3E5E9] p-0.5">
           {Object.entries(PERIODS).filter(([k]) => k !== "custom").map(([k, l]) => (
@@ -285,7 +287,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           {topStaff.length === 0 ? <p className="py-2 text-[12px] text-[#A3A8B0]">OS orqali kiritilgan bron yoki to&apos;lov hali yo&apos;q</p> : (
             <div className="space-y-1">
               {topStaff.map(([id, v], i) => (
-                <div key={id} className="flex items-center gap-2 rounded-md px-2 py-1 text-[12px] odd:bg-[#FAFAFB]">
+                <div key={id} className="flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-md px-2 py-1 text-[12px] odd:bg-[#FAFAFB]">
                   <span className="w-4 text-right text-[#8A8F98]">{i + 1}</span>
                   <span className="min-w-0 flex-1 truncate font-medium">{staffName.get(id) ?? "Xodim"}</span>
                   <span className="tabular-nums text-[#5B616B]" title="Kiritgan bronlari">{v.bookings} bron</span>

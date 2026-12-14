@@ -1,6 +1,7 @@
 // Building blocks of Silver Rain OS screens (server-friendly, Tailwind only).
 // Look: light grey page, white rounded panels, 1px soft borders, a blue accent,
 // tinted status groups (blue / amber / pink / green / grey).
+import React from "react";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -24,44 +25,46 @@ export type Tab = { href: string; label: string; icon: IconName; active?: boolea
 
 /** Title with a coloured icon tile, a muted line under it, optional tabs and actions. */
 export function PageHeader({
-  title, sub, icon = "sparkle", tone = "blue", tabs, children,
-}: { title: string; sub?: string; icon?: IconName; tone?: Tone; tabs?: Tab[]; children?: React.ReactNode }) {
+  title, sub, icon = "sparkle", tone = "blue", tabs, children, mobileTitle = true, count,
+}: { title: string; sub?: string; icon?: IconName; tone?: Tone; tabs?: Tab[]; children?: React.ReactNode; mobileTitle?: boolean; count?: string }) {
   return (
-    <div className="-mx-4 mb-4 border-b border-[#ECEEF1] px-4 md:-mx-6 md:px-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
+    <div className="-mx-4 mb-4 px-4 md:-mx-6 md:border-b md:border-[#ECEEF1] md:px-6">
+      <div className="flex flex-wrap items-start justify-between gap-3 md:gap-4">
+        <div className={cn("min-w-0", !mobileTitle && "max-md:hidden")}>
           <div className="flex items-center gap-3">
-            <span className={cn("grid size-6 place-items-center rounded-md", TONE[tone].tile)}>
+            <span className={cn("grid size-6 place-items-center rounded-md max-md:hidden", TONE[tone].tile)}>
               <Icon name={icon} className="size-3.5" />
             </span>
-            <h1 className="text-[19px] font-semibold leading-tight tracking-[-0.01em] text-[#0F1115]">{title}</h1>
+            <h1 className="text-[30px] font-semibold leading-tight tracking-[-0.02em] text-[#0F1115] md:text-[19px] md:tracking-[-0.01em]">{title}</h1>
+            {count && <span className="mt-2 text-[14px] text-[#8A8F98] md:hidden">{count}</span>}
           </div>
-          {sub && <p className="mt-1 text-[13px] text-[#5B616B]">{sub}</p>}
+          {sub && <p className="mt-1 text-[13px] text-[#5B616B] max-md:hidden">{sub}</p>}
         </div>
-        {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
+        {children && <div className="flex w-full flex-wrap items-center gap-2 md:w-auto">{children}</div>}
       </div>
       {tabs && tabs.length > 0 ? (
-        <nav className="mt-3 flex gap-0.5 overflow-x-auto">
+        <nav className="-mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:gap-0.5 md:px-0">
           {tabs.map((t) => (
             <Link key={t.href} href={t.href}
-              className={cn("relative mb-[-1px] flex items-center gap-1.5 whitespace-nowrap px-0.5 pb-2 text-[13px]",
+              className={cn("relative flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[13px] md:mb-[-1px] md:px-0.5 md:pb-2",
                 t.active ? "text-[#0F1115]" : "text-[#5B616B] hover:text-[#0F1115]")}>
-              <span className={cn("flex items-center gap-1.5 rounded-md border border-transparent px-2 py-1", t.active && "border-[#E3E5E9] bg-white")}>
+              <span className={cn("flex items-center gap-1.5 rounded-full border px-4 py-2 md:rounded-md md:px-2 md:py-1",
+                t.active ? "border-[#2E7CF6] bg-[#2E7CF6] text-white md:border-[#E3E5E9] md:bg-white md:text-[#0F1115]" : "border-transparent bg-[#EBECF0] md:border-transparent md:bg-transparent")}>
                 <Icon name={t.icon} className="size-3.5" /> {t.label}
               </span>
-              {t.active && <span className="absolute inset-x-1 bottom-0 h-[2px] rounded-full bg-[#2E7CF6]" />}
+              {t.active && <span className="absolute inset-x-1 bottom-0 hidden h-[2px] rounded-full bg-[#2E7CF6] md:block" />}
             </Link>
           ))}
         </nav>
       ) : (
-        <div className="h-4" />
+        <div className="h-1 md:h-4" />
       )}
     </div>
   );
 }
 
 export function Card({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <div className={cn("rounded-xl border border-[#ECEEF1] bg-white p-4", className)}>{children}</div>;
+  return <div className={cn("min-w-0 rounded-xl border border-[#ECEEF1] bg-white p-4 max-md:rounded-2xl max-md:border-[#EDEEF2]", className)}>{children}</div>;
 }
 
 export function SectionTitle({ children, count }: { children: React.ReactNode; count?: number }) {
@@ -108,14 +111,49 @@ export function StatusGroup({
   );
 }
 
-export type Column = { label: string; icon?: IconName; className?: string };
+/** m: where the cell goes in the phone card (title, sub line, amount top-right, bottom row: meta / status / date; hide). */
+export type MRole = "title" | "sub" | "amount" | "meta" | "status" | "date" | "hide";
+export type Column = { label: string; icon?: IconName; className?: string; m?: MRole };
 
-/** Light table: icon + label headers, thin borders, roomy rows. */
-export function DataTable({ columns, children }: { columns: Column[]; children: React.ReactNode }) {
+/** Light table: icon + label headers, thin borders, roomy rows.
+ *  On a phone each row turns into a card: the first cell is its title and every other
+ *  cell shows its column name on the left (labels are added to the Td cells here). */
+export function DataTable({ columns, children, mIcon }: { columns: Column[]; children: React.ReactNode; mIcon?: IconName }) {
+  const rich = columns.some((c) => c.m);
+  const label = (row: React.ReactNode): React.ReactNode => {
+    if (!React.isValidElement(row)) return row;
+    if (row.type === React.Fragment) {
+      const fp = row.props as { children?: React.ReactNode };
+      return React.cloneElement(row, undefined, React.Children.map(fp.children, label));
+    }
+    if (row.type !== "tr") return row;
+    let i = 0;
+    const rp = row.props as { children?: React.ReactNode; className?: string };
+    const cells = React.Children.map(rp.children, (cell) => {
+      if (!React.isValidElement(cell)) return cell;
+      const idx = i++;
+      const col = columns[idx];
+      const lab = col?.label ?? "";
+      const first = !rich && idx === 0;
+      if (cell.type === Td) return React.cloneElement(cell as React.ReactElement<TdProps>, { label: lab, first, m: col?.m });
+      if (cell.type === "td") {
+        const cp = cell.props as { className?: string; colSpan?: number };
+        return React.cloneElement(cell as React.ReactElement<React.TdHTMLAttributes<HTMLTableCellElement> & { "data-label"?: string; "data-m"?: string }>,
+          { "data-label": first || col?.m ? undefined : lab, "data-m": col?.m, className: cn(cp.className, first ? "os-td-first" : "os-td") });
+      }
+      return cell;
+    }) ?? [];
+    const single = cells.filter((c) => React.isValidElement(c)).length === 1;
+    const extra = rich && !single ? [
+      <td key="__m_icon" data-m="icon" className="hidden">{mIcon ? <Icon name={mIcon} className="size-[18px]" /> : null}</td>,
+      <td key="__m_line" data-m="line" className="hidden" />,
+    ] : [];
+    return React.cloneElement(row as React.ReactElement<{ className?: string }>, { className: cn(rp.className, rich && !single && "os-rich") }, [...extra, ...cells]);
+  };
   return (
-    <div className="overflow-x-auto rounded-lg border border-[#ECEEF1]">
-      <table className="w-full min-w-[720px] border-collapse text-[13px]">
-        <thead>
+    <div className="os-table overflow-x-auto rounded-lg border border-[#ECEEF1] max-md:overflow-visible max-md:rounded-none max-md:border-0">
+      <table className="w-full border-collapse text-[13px] md:min-w-[720px]">
+        <thead className="max-md:hidden">
           <tr className="border-b border-[#ECEEF1]">
             {columns.map((c, i) => (
               <th key={i} className={cn("border-r border-[#ECEEF1] px-3 py-1.5 text-left text-[12px] font-normal text-[#5B616B] last:border-r-0", c.className)}>
@@ -124,17 +162,20 @@ export function DataTable({ columns, children }: { columns: Column[]; children: 
             ))}
           </tr>
         </thead>
-        <tbody className="[&>tr:first-child>td]:border-t-0">{children}</tbody>
+        <tbody className="[&>tr:first-child>td]:border-t-0">{React.Children.map(children, label)}</tbody>
       </table>
     </div>
   );
 }
 
-export function Td({ children, className, muted, wrap }: { children?: React.ReactNode; className?: string; muted?: boolean; wrap?: boolean }) {
+type TdProps = { children?: React.ReactNode; className?: string; muted?: boolean; wrap?: boolean; label?: string; first?: boolean; colSpan?: number; m?: MRole };
+
+export function Td({ children, className, muted, wrap, label, first, colSpan, m }: TdProps) {
   return (
-    <td className={cn("border-r border-t border-[#ECEEF1] px-3 py-2 align-middle last:border-r-0",
+    <td colSpan={colSpan} data-label={first || m ? undefined : label || undefined} data-m={m}
+      className={cn("border-r border-t border-[#ECEEF1] px-3 py-2 align-middle last:border-r-0",
       wrap ? "whitespace-normal" : "max-w-[280px] truncate",
-      muted ? "text-[#5B616B]" : "text-[#0F1115]", className)}>
+      muted ? "text-[#5B616B]" : "text-[#0F1115]", first ? "os-td-first" : "os-td", className)}>
       {children}
     </td>
   );
@@ -167,7 +208,7 @@ const ALIAS: Record<string, Tone> = { yellow: "amber", red: "pink" };
 
 export function Badge({ tone = "gray", children }: { tone?: Tone | "yellow" | "red"; children: React.ReactNode }) {
   const t = TONE[ALIAS[tone] ?? (tone as Tone)] ?? TONE.gray;
-  return <span className={cn("inline-flex items-center rounded px-1.5 py-px text-[11px]", t.badge)}>{children}</span>;
+  return <span className={cn("inline-flex items-center rounded px-1.5 py-px text-[11px] max-md:rounded-full max-md:px-2.5 max-md:py-0.5 max-md:text-[12px] max-md:ring-1 max-md:ring-current/15", t.badge)}>{children}</span>;
 }
 
 export function Notice({ tone = "gray", children }: { tone?: "gray" | "red" | "green"; children: React.ReactNode }) {

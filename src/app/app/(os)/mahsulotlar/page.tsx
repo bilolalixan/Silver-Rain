@@ -71,8 +71,8 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
             <button className={btnCls.ghost}>Topish</button>
           </form>
           {rows.length === 0 ? <Empty>Mahsulot topilmadi.</Empty> : (
-            <DataTable columns={[
-              { label: "Nomi", icon: "tag" }, ...(cat ? [] : [{ label: "Kategoriya", icon: "list" as IconName }]), { label: "Narxi", icon: "coins" },
+            <DataTable mIcon="tag" columns={[
+              { label: "Nomi", icon: "tag", m: "title" }, ...(cat ? [] : [{ label: "Kategoriya", icon: "list" as IconName, m: "sub" as const }]), { label: "Narxi", icon: "coins", m: "amount" },
               { label: "Birlik", icon: "hash" }, { label: "Davomiylik", icon: "clock" }, ...(seesStock ? [{ label: "Omborda", icon: "receipt" as IconName }] : []),
               { label: "Izoh", icon: "file" }, ...(canEdit ? [{ label: "", className: "w-[1%]" }] : []),
             ]}>

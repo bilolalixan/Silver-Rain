@@ -32,7 +32,10 @@ export function CalendarGrid({ columns, blocks, createBase, today, nowMin, colWi
     on(); mq.addEventListener("change", on);
     return () => mq.removeEventListener("change", on);
   }, []);
-  const width = narrow ? Math.min(colWidth, 124) : colWidth;
+  const [only, setOnly] = useState<string | null>(null);
+  const pick = narrow && only && columns.some((c) => c.key === only) ? only : null;
+  const shown = pick ? columns.filter((c) => c.key === pick) : columns;
+  const width = pick ? 0 : narrow ? Math.min(colWidth, 124) : colWidth;
 
   // Open the day at 10:00, or one hour before now when "now" is on screen.
   useEffect(() => {
@@ -63,6 +66,15 @@ export function CalendarGrid({ columns, blocks, createBase, today, nowMin, colWi
   }
 
   return (
+    <>
+    {narrow && columns.length > 1 && (
+      <div className="-mx-4 mb-2 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+        <button type="button" onClick={() => setOnly(null)} className={cn("shrink-0 rounded-full px-3.5 py-1.5 text-[13px]", !pick ? "bg-[#2E7CF6] text-white" : "bg-[#EBECF0] text-[#3B4049]")}>Hammasi</button>
+        {columns.map((c) => (
+          <button key={c.key} type="button" onClick={() => setOnly(c.key)} className={cn("shrink-0 rounded-full px-3.5 py-1.5 text-[13px]", pick === c.key ? "bg-[#2E7CF6] text-white" : "bg-[#EBECF0] text-[#3B4049]")}>{c.label}</button>
+        ))}
+      </div>
+    )}
     <div ref={scroller} className="relative h-[calc(100dvh-170px)] min-h-[380px] overflow-auto overscroll-contain rounded-lg border border-[#ECEEF1] select-none md:h-[calc(100vh-150px)] md:min-h-[420px]">
       <div className="flex w-full min-w-max">
         {/* hours */}
@@ -77,7 +89,7 @@ export function CalendarGrid({ columns, blocks, createBase, today, nowMin, colWi
           ))}
         </div>
 
-        {columns.map((col) => {
+        {shown.map((col) => {
           const items = blocks.filter((b) => b.col === col.key);
           return (
             <div key={col.key} style={{ minWidth: width }} className="flex-1 border-r border-[#F1F2F4] last:border-r-0">
@@ -140,5 +152,6 @@ export function CalendarGrid({ columns, blocks, createBase, today, nowMin, colWi
         })}
       </div>
     </div>
+    </>
   );
 }

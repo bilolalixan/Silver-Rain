@@ -276,7 +276,7 @@ export default async function FinancePage({ searchParams }: {
           <button className={cn(btnCls.small, "h-8")}>Qo&apos;llash</button>
         </form>
         {rows.length === 0 ? <Empty>Bu davrda xarajat yo&apos;q.</Empty> : (
-          <DataTable columns={[{ label: "Sana", icon: "clock" }, { label: "Turi", icon: "tag" }, { label: "Filial", icon: "building" }, { label: "Usul", icon: "card" }, { label: "Izoh", icon: "file" }, { label: "Summa", icon: "coins" }, ...(canDelete ? [{ label: "", className: "w-[1%]" }] : [])]}>
+          <DataTable mIcon="receipt" columns={[{ label: "Sana", icon: "clock", m: "date" }, { label: "Turi", icon: "tag", m: "title" }, { label: "Filial", icon: "building", m: "hide" }, { label: "Usul", icon: "card", m: "status" }, { label: "Izoh", icon: "file", m: "sub" }, { label: "Summa", icon: "coins", m: "amount" }, ...(canDelete ? [{ label: "", className: "w-[1%]" }] : [])]}>
             {rows.map((r) => (
               <tr key={r.id} className="hover:bg-[#FAFAFB]">
                 <Td muted className="tabular-nums">{ru(r.spent_on)}</Td>
@@ -383,7 +383,7 @@ export default async function FinancePage({ searchParams }: {
           <div>
             <h2 className="mb-2 text-[13px] font-semibold">Mijozlar qarzi</h2>
             {owed.length === 0 ? <Empty>Qarzdor mijoz yo&apos;q.</Empty> : (
-              <DataTable columns={[{ label: "Mijoz", icon: "user" }, { label: "Bron", icon: "calendar" }, { label: "Qoldiq", icon: "coins" }, ...(canTake ? [{ label: "", className: "w-[1%]" }] : [])]}>
+              <DataTable mIcon="user" columns={[{ label: "Mijoz", icon: "user", m: "title" }, { label: "Bron", icon: "calendar", m: "sub" }, { label: "Qoldiq", icon: "coins", m: "amount" }, ...(canTake ? [{ label: "", className: "w-[1%]" }] : [])]}>
                 {owed.slice(0, 200).map((b) => (
                   <tr key={b.id} className="hover:bg-[#FAFAFB]">
                     <Td>{b.client_id ? <Link href={`/app/mijozlar?c=${b.client_id}`} className="font-medium hover:text-[#2E7CF6]">{b.name || "Ismsiz"}</Link> : <span className="font-medium">{b.name || "Ismsiz"}</span>}{b.phone && <div className="text-[12px] tabular-nums text-[#8A8F98]">+{b.phone}</div>}</Td>
@@ -412,7 +412,7 @@ export default async function FinancePage({ searchParams }: {
             {!ready ? <Empty>Baza yangilanishi (10) qo&apos;llangandan keyin ishlaydi.</Empty> : (
               <>
                 {open.length === 0 ? <Empty>Ochiq qarz yo&apos;q.</Empty> : (
-                  <DataTable columns={[{ label: "Kimga", icon: "building" }, { label: "Muddat", icon: "clock" }, { label: "Qoldiq", icon: "coins" }, ...(canAdd ? [{ label: "", className: "w-[1%]" }] : [])]}>
+                  <DataTable mIcon="building" columns={[{ label: "Kimga", icon: "building", m: "title" }, { label: "Muddat", icon: "clock", m: "date" }, { label: "Qoldiq", icon: "coins", m: "amount" }, ...(canAdd ? [{ label: "", className: "w-[1%]" }] : [])]}>
                     {open.map((b) => (
                       <tr key={b.id} className={cn("hover:bg-[#FAFAFB]", b.due_on && b.due_on < today && "bg-[#FFF6F7]")}>
                         <Td><span className="font-medium">{b.supplier_name}</span><div className="text-[11px] text-[#8A8F98]">{[b.note, branchId ? null : bName(b.branch_id)].filter(Boolean).join(" · ")}</div></Td>
@@ -501,7 +501,7 @@ export default async function FinancePage({ searchParams }: {
         <Stat label="Farqli smenalar" icon="x" tone="amber" value={shifts.filter((x) => (x.difference ?? 0) !== 0).length} />
       </div>
       {shifts.length === 0 ? <Empty>Bu davrda smena yo&apos;q. Smena Kassa bo&apos;limida ochiladi.</Empty> : (
-        <DataTable columns={[{ label: "Smena", icon: "clock" }, { label: "Kim", icon: "user" }, { label: "To'lov turlari bo'yicha", icon: "card" }, { label: "Naqd: kutilgan / sanalgan", icon: "cash" }, { label: "Farq", icon: "alert" }]}>
+        <DataTable mIcon="wallet" columns={[{ label: "Smena", icon: "clock", m: "title" }, { label: "Kim", icon: "user", m: "sub" }, { label: "To'lov turlari bo'yicha", icon: "card" }, { label: "Naqd: kutilgan / sanalgan", icon: "cash" }, { label: "Farq", icon: "alert", m: "amount" }]}>
           {shifts.map((x) => {
             const m = byShift.get(x.id) ?? new Map<string, number>();
             return (
