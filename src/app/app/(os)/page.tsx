@@ -82,7 +82,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     rq,
     db.from("staff").select("id, full_name"),
     db.from("booking_items").select("booking_id, title, qty, price, kind, product_id").limit(50000),
-    can(me, "leads", "read") ? cq : Promise.resolve({ data: [] }),   // calls journal comes with database update 09
+    can(me, "leads", "read") ? cq : Promise.resolve({ data: [], error: null }),   // calls journal comes with database update 09
   ]);
   const callsCur = cRes.error ? [] : ((cRes.data ?? []) as { staff_id: string | null; direction: string; result: string; duration_sec: number }[]);
   const allB = (bRes.data ?? []) as unknown as B[];
