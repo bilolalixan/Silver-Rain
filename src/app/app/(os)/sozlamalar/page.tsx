@@ -3,7 +3,8 @@ import { can, getMe, hasRole, osDb } from "@/lib/os/session";
 import { cn } from "@/lib/utils";
 import { Badge, BRANCH_BG, btnCls, Card, DataTable, Empty, Field, inputCls, Notice, PageHeader, StatusGroup, SubmitButton, Td, type Tone } from "../../_ui/kit";
 import { Icon } from "../../_ui/icons";
-import { addBranch, addRoom, addRooms, runReminderDryRun, setPaymentPolicy, setReminderSettings, setReminderTemplate, toggleRoom } from "./actions";
+import { addBranch, addRoom, addRooms, runReminderDryRun, setCallScript, setPaymentPolicy, setReminderSettings, setReminderTemplate, testIntake, toggleRoom } from "./actions";
+import { PROVIDERS } from "@/lib/os/telephony";
 
 const BRANCH_TONES: Tone[] = ["blue", "pink", "green", "amber", "violet"];
 
@@ -17,7 +18,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const me = await getMe();
   if (!can(me, "settings", "read")) notFound();
   const { m, t } = await searchParams;
-  const tab = t === "filiallar" ? "filiallar" : t === "tolov" ? "tolov" : t === "eslatma" ? "eslatma" : "xonalar";
+  const tab = t === "filiallar" ? "filiallar" : t === "tolov" ? "tolov" : t === "eslatma" ? "eslatma" : t === "lidlar" ? "lidlar" : "xonalar";
   const db = (await osDb())!;
   const [{ data }, { data: brData }] = await Promise.all([
     db.from("rooms").select("id, name, kind, capacity, active, branch_id, order_index").order("order_index"),
@@ -33,7 +34,78 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     { href: "/app/sozlamalar?t=filiallar", label: "Filiallar", icon: "building" as const, active: tab === "filiallar" },
     { href: "/app/sozlamalar?t=tolov", label: "To'lov siyosati", icon: "card" as const, active: tab === "tolov" },
     { href: "/app/sozlamalar?t=eslatma", label: "Eslatmalar", icon: "message" as const, active: tab === "eslatma" },
+    { href: "/app/sozlamalar?t=lidlar", label: "Lid manbalari", icon: "inbox" as const, active: tab === "lidlar" },
   ];
+
+  if (tab === "lidlar") {
+    const scr = await db.from("call_scripts").select("id, title, body, kind, sort, active").order("sort").order("title");
+    const ready = !scr.error;
+    const scripts = (scr.data ?? []) as { id: string; title: string; body: string; kind: string; sort: number; active: boolean }[];
+    const env = (k: string) => !!process.env[k];
+    const live = process.env.OS_INTAKE_LIVE === "1";
+    const tel = process.env.OS_TELEPHONY_PROVIDER ?? "";
+    const SOURCES: { name: string; on: boolean; how: string; path: string }[] = [
+      { name: "Sayt formasi", on: true, how: "Ishlayapti: saytdagi har bir bron so'rovi lid bo'lib tushadi.", path: "" },
+      { name: "Boshqa ilovalar (ChatPlace va h.k.)", on: env("OS_LEADS_WEBHOOK_SECRET"), how: "Maxfiy kalit bilan JSON yuboriladi.", path: "/api/os/leads" },
+      { name: "Instagram Direct va izohlar", on: live && env("OS_META_APP_SECRET") && env("OS_META_VERIFY_TOKEN"), how: "Meta ilovasi shu manzilga ulanadi. Faqat lid yozadi, javob yubormaydi.", path: "/api/os/intake/instagram" },
+      { name: "Telegram bot (mijozlar uchun)", on: live && env("OS_TG_INTAKE_SECRET"), how: "Botning webhook'i shu manzilga qo'yiladi. Faqat lid yozadi, javob yubormaydi.", path: "/api/os/intake/telegram" },
+      { name: "IP-telefoniya", on: !!tel && env("OS_TELEPHONY_SECRET"), how: tel ? `Provayder: ${PROVIDERS[tel]?.label ?? tel}` : "Provayder tanlanmagan.", path: `/api/os/telephony/${tel || "<provayder>"}` },
+    ];
+    return (
+      <>
+        <PageHeader title="Sozlamalar" icon="settings" tone="gray" sub="Lidlar qayerdan tushadi va operatorlar uchun suhbat skriptlari" tabs={tabs} />
+        {m && <Notice tone={/saqlandi/.test(m) && !m.includes("keyin") ? "green" : "gray"}>{m}</Notice>}
+        <Notice>Instagram, Telegram va IP-telefoniya hozircha sinov rejimida: manzillar tayyor, lekin hech qaysi hisobga ulanmagan va hech kimga xabar yuborilmaydi. Ulash sizning alohida roziligingiz bilan bo&apos;ladi.</Notice>
+        <div className="mb-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {SOURCES.map((x) => (
+            <Card key={x.name}>
+              <div className="mb-1.5 flex items-center justify-between gap-2"><h2 className="text-[13px] font-semibold">{x.name}</h2><Badge tone={x.on ? "green" : "gray"}>{x.on ? "Ulangan" : "Ulanmagan"}</Badge></div>
+              <p className="text-[12px] text-[#5B616B]">{x.how}</p>
+              {x.path && <code className="mt-2 block truncate rounded bg-[#F5F6F8] px-2 py-1 text-[11px] text-[#3F444B]">{x.path}</code>}
+            </Card>
+          ))}
+        </div>
+
+        {canEdit && (
+          <Card className="mb-4">
+            <h2 className="mb-1 text-[13px] font-semibold">Sinov: xabar qanday lidga aylanadi</h2>
+            <p className="mb-3 text-[12px] text-[#5B616B]">Instagram, Telegram yoki telefoniya yuboradigan JSON&apos;ni qo&apos;ying. Tizim natijani ko&apos;rsatadi, lekin hech narsa saqlamaydi.</p>
+            <form action={testIntake} className="grid gap-2 md:grid-cols-[200px_1fr_auto]">
+              <select name="kind" className={inputCls} defaultValue="instagram">
+                <option value="instagram">Instagram webhook</option><option value="telegram">Telegram update</option>
+                {Object.entries(PROVIDERS).map(([k, p]) => <option key={k} value={k}>Telefoniya: {p.label}{p.mapped ? "" : " (hali yozilmagan)"}</option>)}
+              </select>
+              <textarea name="body" rows={3} required placeholder='{"object":"instagram","entry":[...]}' className={cn(inputCls, "h-auto py-1.5 font-mono text-[12px]")} />
+              <button className={btnCls.ghost}>Tekshirish</button>
+            </form>
+          </Card>
+        )}
+
+        <h2 className="mb-2 text-[13px] font-semibold">Suhbat skriptlari</h2>
+        {!ready ? <Empty>Skriptlar baza yangilangandan (09) keyin ishlaydi.</Empty> : (
+          <div className="grid gap-3 md:grid-cols-2">
+            {[...scripts, ...(canEdit ? [{ id: "", title: "", body: "", kind: "any", sort: scripts.length + 1, active: true }] : [])].map((x) => (
+              <form key={x.id || "new"} action={setCallScript} className="rounded-lg border border-[#ECEEF1] bg-white p-3">
+                <input type="hidden" name="id" value={x.id} />
+                <div className="mb-1.5 flex items-center gap-2">
+                  <input name="title" defaultValue={x.title} placeholder="Yangi skript nomi" disabled={!canEdit} className={cn(inputCls, "font-medium")} />
+                  <select name="kind" defaultValue={x.kind} disabled={!canEdit} className={cn(inputCls, "w-32")}><option value="any">Har qanday</option><option value="in">Kiruvchi</option><option value="out">Chiquvchi</option></select>
+                  <input name="sort" type="number" defaultValue={x.sort} disabled={!canEdit} className={cn(inputCls, "w-14")} title="Tartib" />
+                </div>
+                <textarea name="body" rows={5} defaultValue={x.body} disabled={!canEdit} placeholder="1. Salomlashing..." className={cn(inputCls, "h-auto py-1.5")} />
+                {canEdit && (
+                  <div className="mt-1.5 flex items-center gap-3">
+                    <label className="flex items-center gap-1.5 text-[12px]"><input type="checkbox" name="active" defaultChecked={x.active} className="accent-[#2E7CF6]" />Ko&apos;rsatilsin</label>
+                    <button className={btnCls.small}>{x.id ? "Saqlash" : "Qo'shish"}</button>
+                  </div>
+                )}
+              </form>
+            ))}
+          </div>
+        )}
+      </>
+    );
+  }
 
   if (tab === "eslatma") {
     const [setRes, tplRes, logRes] = await Promise.all([

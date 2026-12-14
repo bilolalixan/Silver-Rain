@@ -146,3 +146,45 @@ export async function runReminderDryRun(formData: FormData) {
   revalidatePath("/app/sozlamalar");
   back(NOT_YET(error) ? "Eslatmalar baza yangilangandan (08) keyin ishlaydi." : error ? "Hisoblanmadi: ruxsatingizni tekshiring." : `Sinov tugadi: ${Number(data ?? 0)} ta eslatma jurnalga yozildi, hech kimga yuborilmadi.`, "eslatma");
 }
+
+/** Add or change a call script for operators. */
+export async function setCallScript(formData: FormData) {
+  const db = await osDb();
+  if (!db) redirect("/app/login");
+  const { error } = await db.rpc("os_set_call_script", {
+    p_id: String(formData.get("id") ?? "") || null, p_title: String(formData.get("title") ?? ""),
+    p_body: String(formData.get("body") ?? ""), p_kind: String(formData.get("kind") ?? "any"),
+    p_active: formData.get("active") === "on", p_sort: Number(formData.get("sort")) || 0,
+  });
+  revalidatePath("/app/sozlamalar");
+  revalidatePath("/app/lidlar");
+  back(NOT_YET(error) ? "Skriptlar baza yangilangandan (09) keyin saqlanadi." : error ? "Saqlanmadi: nom va matn kerak yoki ruxsat yo'q." : "Skript saqlandi.", "lidlar");
+}
+
+/**
+ * Test a webhook body: shows which lead or call it would make. Nothing is
+ * saved and nothing is sent anywhere.
+ */
+export async function testIntake(formData: FormData) {
+  if (!(await osDb())) redirect("/app/login");
+  const { mapInstagram, mapTelegram } = await import("@/lib/os/intake");
+  const { mapCall } = await import("@/lib/os/telephony");
+  const kind = String(formData.get("kind") ?? "");
+  let body: unknown;
+  try { body = JSON.parse(String(formData.get("body") ?? "")); } catch { back("Sinov: JSON o'qilmadi. Matnni tekshiring.", "lidlar"); }
+  const ph = (p: string) => (p ? `+${p}` : "telefon yo'q");
+  let msg: string;
+  if (kind === "instagram") {
+    const list = mapInstagram(body);
+    msg = list.length
+      ? `Sinov: ${list.length} ta lid bo'lardi. ` + list.slice(0, 3).map((d) => `Instagram ${d.channel === "dm" ? "Direct" : "izoh"} · ${d.name || d.channel_ref} · ${ph(d.phone)} · "${d.message.slice(0, 60)}"`).join("; ")
+      : "Sinov: bu xabardan lid chiqmaydi (o'zimizning xabar yoki matn yo'q).";
+  } else if (kind === "telegram") {
+    const d = mapTelegram(body);
+    msg = d ? `Sinov: lid bo'lardi. Telegram · ${d.name || d.channel_ref} · ${ph(d.phone)} · "${d.message.slice(0, 80)}"` : "Sinov: bu yangilanishdan lid chiqmaydi (bot, guruh yoki matn yo'q).";
+  } else {
+    const c = mapCall(kind || "generic", body);
+    msg = c ? `Sinov: qo'ng'iroq yozilardi. ${c.direction === "in" ? "Kiruvchi" : "Chiquvchi"} · +${c.phone} · ${c.result} · ${c.duration_sec} son${c.recording_url ? " · yozuv bor" : ""}` : "Sinov: bu formatdan qo'ng'iroq o'qilmadi.";
+  }
+  back(`${msg} Hech narsa saqlanmadi.`, "lidlar");
+}

@@ -72,7 +72,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   let eq = db.from("expenses").select("amount, branch_id, spent_on, expense_categories(name)").gte("spent_on", pFrom).lte("spent_on", to).limit(20000);
   let rq = db.from("rooms").select("id, name, branch_id").eq("active", true).order("order_index");
   if (branchId) { bq = bq.eq("branch_id", branchId); pq = pq.eq("branch_id", branchId); eq = eq.eq("branch_id", branchId); rq = rq.eq("branch_id", branchId); }
-  const [bRes, pRes, eRes, lRes, rRes, sRes, iRes] = await Promise.all([
+  let cq = db.from("calls").select("staff_id, direction, result, duration_sec, branch_id").gte("started_at", tMid).lt("started_at", t1).limit(20000);
+  if (branchId) cq = cq.or(`branch_id.eq.${branchId},branch_id.is.null`);
+  const [bRes, pRes, eRes, lRes, rRes, sRes, iRes, cRes] = await Promise.all([
     bq,
     seesMoney ? pq : Promise.resolve({ data: [] }),
     seesMoney ? eq : Promise.resolve({ data: [] }),
@@ -80,7 +82,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     rq,
     db.from("staff").select("id, full_name"),
     db.from("booking_items").select("booking_id, title, qty, price, kind, product_id").limit(50000),
+    can(me, "leads", "read") ? cq : Promise.resolve({ data: [] }),   // calls journal comes with database update 09
   ]);
+  const callsCur = cRes.error ? [] : ((cRes.data ?? []) as { staff_id: string | null; direction: string; result: string; duration_sec: number }[]);
   const allB = (bRes.data ?? []) as unknown as B[];
   const cur = allB.filter((b) => b.starts_at >= tMid);
   const prev = allB.filter((b) => b.starts_at < tMid);
@@ -147,11 +151,12 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const clientName = new Map(((cNames ?? []) as { id: string; full_name: string | null; phone: string }[]).map((c) => [c.id, c.full_name || `+${c.phone}`]));
 
   // Managers: bookings they entered, their sum, payments they took, leads they closed
-  const byStaff = new Map<string, { bookings: number; sum: number; taken: number; won: number; leads: number }>();
-  const st = (id: string) => byStaff.get(id) ?? { bookings: 0, sum: 0, taken: 0, won: 0, leads: 0 };
+  const byStaff = new Map<string, { bookings: number; sum: number; taken: number; won: number; leads: number; calls: number }>();
+  const st = (id: string) => byStaff.get(id) ?? { bookings: 0, sum: 0, taken: 0, won: 0, leads: 0, calls: 0 };
   for (const b of cur) if (b.created_by && !OFF.includes(b.state)) { const s = st(b.created_by); s.bookings++; s.sum += b.total; byStaff.set(b.created_by, s); }
   for (const p of payCur) if (p.created_by) { const s = st(p.created_by); s.taken += p.is_refund ? -p.amount : p.amount; byStaff.set(p.created_by, s); }
   for (const l of leads) if (l.assigned_to) { const s = st(l.assigned_to); s.leads++; if (l.status === "booked") s.won++; byStaff.set(l.assigned_to, s); }
+  for (const c of callsCur) if (c.staff_id) { const s = st(c.staff_id); s.calls++; byStaff.set(c.staff_id, s); }
   const topStaff = top(byStaff, (v) => v.sum + v.taken);
 
   // Occupancy: booked minutes per room over the 11:00–23:00 working day; heatmap by weekday × hour.
@@ -167,7 +172,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   }
   const capacity = len * 12 * 60;
 
-  // Leads
+  // Leads: minutes from arrival to the first answer
+  const answeredLeads = leads.filter((l) => l.first_response_at)
+    .map((l) => Math.max(0, Math.round((new Date(l.first_response_at!).getTime() - new Date(l.created_at).getTime()) / 60000))).sort((a, b) => a - b);
+  const respMedian = answeredLeads.length ? answeredLeads[Math.floor(answeredLeads.length / 2)] : null;
   const lCount = (s: string[]) => leads.filter((l) => s.includes(l.status)).length;
   const funnel = [
     { label: "Murojaat", value: leads.length },
@@ -270,6 +278,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                   <span className="min-w-0 flex-1 truncate font-medium">{staffName.get(id) ?? "Xodim"}</span>
                   <span className="tabular-nums text-[#5B616B]" title="Kiritgan bronlari">{v.bookings} bron</span>
                   <span className="tabular-nums text-[#5B616B]" title="Lid → bron">{v.leads ? `${Math.round((v.won / v.leads) * 100)}% lid` : ""}</span>
+                  {v.calls > 0 && <span className="tabular-nums text-[#5B616B]" title="Yozilgan qo'ng'iroqlar">{v.calls} qo&apos;ng&apos;iroq</span>}
                   <span className="w-16 text-right font-semibold tabular-nums">{som(v.sum).replace(" so'm", "")}</span>
                 </div>
               ))}
@@ -288,6 +297,21 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         </Panel>
 
         <Panel title="Lidlar voronkasi"><Funnel stages={funnel} /></Panel>
+        <Panel title="Javob tezligi va qo'ng'iroqlar">
+          <div className="grid grid-cols-2 gap-2 text-[12px]">
+            {[
+              ["Lidga birinchi javob (median)", respMedian === null ? "—" : respMedian < 60 ? `${respMedian} daq` : `${Math.round(respMedian / 60)} soat`],
+              ["15 daqiqada javob berilgan", answeredLeads.length ? `${Math.round((answeredLeads.filter((m) => m <= 15).length / answeredLeads.length) * 100)}%` : "—"],
+              ["Kiruvchi qo'ng'iroqlar", String(callsCur.filter((c) => c.direction === "in").length)],
+              ["Chiquvchi qo'ng'iroqlar", String(callsCur.filter((c) => c.direction === "out").length)],
+              ["O'tkazib yuborilgan", String(callsCur.filter((c) => c.result === "missed").length)],
+              ["Gaplashilgan vaqt", `${Math.round(sum(callsCur.map((c) => c.duration_sec)) / 60)} daq`],
+            ].map(([k, v]) => (
+              <div key={k} className="rounded-lg border border-[#ECEEF1] px-3 py-2"><div className="text-[11px] text-[#8A8F98]">{k}</div><div className="text-[15px] font-semibold tabular-nums">{v}</div></div>
+            ))}
+          </div>
+          <Link href="/app/lidlar?t=calls" className="mt-2 inline-block text-[12px] text-[#2E7CF6] hover:underline">Qo&apos;ng&apos;iroqlar jurnali</Link>
+        </Panel>
         <Panel title="Lid manbalari">
           <Donut parts={[...bySource.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: SOURCE[k] ?? k, value: v }))} sub="lid" />
         </Panel>

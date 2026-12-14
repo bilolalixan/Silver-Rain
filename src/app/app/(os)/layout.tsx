@@ -25,7 +25,7 @@ const ROLE_LABEL: Record<string, string> = {
   specialist: "Mutaxassis", accountant: "Buxgalter", hr: "HR", storekeeper: "Omborchi",
 };
 
-type Note = { id: string; kind: "booking" | "lead"; title: string; who: string; at: string; href: string; unread: boolean };
+type Note = { id: string; kind: "booking" | "lead" | "followup"; title: string; who: string; at: string; href: string; unread: boolean };
 
 function branchLetter(name: string) {
   return name.replace(/^Silver Rain\s*/i, "").trim().charAt(0).toUpperCase() || "S";
@@ -91,6 +91,7 @@ function Notifications({ notes }: { notes: Note[] }) {
   const groups = [
     { title: "Yangi bronlar", items: notes.filter((n) => n.kind === "booking") },
     { title: "Javobsiz lidlar", items: notes.filter((n) => n.kind === "lead") },
+    { title: "Qayta aloqa vaqti o'tgan", items: notes.filter((n) => n.kind === "followup") },
   ];
   return (
     <Flyout label="Bildirishnomalar" width={340} className={cn(osFont.className, "p-3")}
@@ -114,7 +115,7 @@ function Notifications({ notes }: { notes: Note[] }) {
             <div className="flex max-h-56 flex-col gap-0.5 overflow-y-auto">
               {g.items.slice(0, 15).map((n) => (
                 <Link key={n.id} href={n.href} className={cn("flex items-center gap-2 rounded-md px-2 py-1.5 text-[12px]", n.unread ? "bg-[#F3F8FF]" : "hover:bg-[#F5F6F8]")}>
-                  <Icon name={n.kind === "booking" ? "calendar" : "inbox"} className="size-3.5 shrink-0 text-[#2E7CF6]" />
+                  <Icon name={n.kind === "booking" ? "calendar" : n.kind === "followup" ? "clock" : "inbox"} className="size-3.5 shrink-0 text-[#2E7CF6]" />
                   <span className="min-w-0 flex-1 truncate"><span className="font-medium">{n.title}</span> · {n.who}</span>
                   <span className="shrink-0 text-[11px] text-[#8A8F98]">{n.at}</span>
                   {n.unread && <span className="size-1.5 shrink-0 rounded-full bg-[#F59E0B]" />}
@@ -188,10 +189,14 @@ export default async function OsLayout({ children }: { children: React.ReactNode
   const seen = (await cookies()).get(OS_SEEN_COOKIE)?.value ?? "1970-01-01T00:00:00Z";
   let bq = db.from("bookings").select("id, name, starts_at, created_at").eq("state", "requested").order("created_at", { ascending: false }).limit(30);
   let lq = db.from("leads").select("id, name, created_at").eq("status", "new").is("first_response_at", null).order("created_at", { ascending: false }).limit(30);
-  if (branchId) { bq = bq.eq("branch_id", branchId); lq = lq.or(`branch_id.eq.${branchId},branch_id.is.null`); }
-  const [{ data: nb }, { data: nl }] = await Promise.all([
+  // Follow-ups whose time has passed (database update 09; before it the query just returns nothing).
+  let fq = db.from("leads").select("id, name, next_action, next_action_at").in("status", ["new", "contacted", "offered"])
+    .lt("next_action_at", new Date().toISOString()).order("next_action_at", { ascending: true }).limit(30);
+  if (branchId) { bq = bq.eq("branch_id", branchId); lq = lq.or(`branch_id.eq.${branchId},branch_id.is.null`); fq = fq.or(`branch_id.eq.${branchId},branch_id.is.null`); }
+  const [{ data: nb }, { data: nl }, { data: nf }] = await Promise.all([
     can(me, "bookings", "read") ? bq : Promise.resolve({ data: [] }),
     can(me, "leads", "read") ? lq : Promise.resolve({ data: [] }),
+    can(me, "leads", "read") ? fq : Promise.resolve({ data: [] }),
   ]);
   const day = (iso: string | null) => (iso ? new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tashkent" }).format(new Date(iso)) : "");
   const notes: Note[] = [
@@ -202,6 +207,10 @@ export default async function OsLayout({ children }: { children: React.ReactNode
     ...((nl ?? []) as { id: string; name: string; created_at: string }[]).map((l) => ({
       id: l.id, kind: "lead" as const, title: "Yangi lid", who: l.name || "Ismsiz", at: dayTime(l.created_at),
       href: "/app/lidlar?t=unanswered", unread: l.created_at > seen,
+    })),
+    ...((nf ?? []) as { id: string; name: string; next_action: string | null; next_action_at: string }[]).map((l) => ({
+      id: `f-${l.id}`, kind: "followup" as const, title: l.next_action || "Qayta bog'lanish", who: l.name || "Ismsiz", at: dayTime(l.next_action_at),
+      href: `/app/lidlar?t=queue&l=${l.id}`, unread: l.next_action_at > seen,
     })),
   ];
 
