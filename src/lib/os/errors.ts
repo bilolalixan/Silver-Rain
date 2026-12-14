@@ -14,6 +14,10 @@ const MESSAGES: Record<string, string> = {
   bad_amount: "Summani to'g'ri kiriting.",
   booking_not_in_branch: "Tanlangan zona bu filialga tegishli emas.",
   bad_kind: "Turini tanlang.",
+  sessions_required: "Bu abonementga seanslar soni yozilmagan. Mahsulotlar bo'limida kiriting.",
+  subscription_not_active: "Abonement faol emas: muddati o'tgan, seanslar tugagan yoki to'xtatilgan.",
+  already_used: "Bu bron uchun shu abonementdan seans allaqachon yechilgan.",
+  booking_closed: "Bekor qilingan yoki kelmagan bronga seans yechib bo'lmaydi.",
 };
 
 export function osError(err: { message?: string } | null | undefined): string {

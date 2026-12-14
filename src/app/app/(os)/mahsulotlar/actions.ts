@@ -19,6 +19,9 @@ function fields(formData: FormData) {
     track_stock: formData.get("track") === "1",
     min_qty: Math.max(0, Number(formData.get("min_qty") ?? 0) || 0),
     comment: String(formData.get("comment") ?? "").trim() || null,
+    // Subscriptions only (database update 08): how many sessions and for how many days.
+    ...(formData.has("sessions") ? { sessions: Number(formData.get("sessions")) > 0 ? Math.min(500, Number(formData.get("sessions"))) : null } : {}),
+    ...(formData.has("valid_days") ? { valid_days: Number(formData.get("valid_days")) > 0 ? Math.min(3650, Number(formData.get("valid_days"))) : null } : {}),
   };
 }
 

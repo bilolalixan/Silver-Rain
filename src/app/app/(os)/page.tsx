@@ -191,6 +191,24 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const dRev = delta(revenue, revenuePrev), dBook = delta(live.length, livePrev.length);
   const hint = (d: number | null) => (d === null ? "oldingi davr bilan solishtirib bo'lmaydi" : `${d >= 0 ? "+" : ""}${d}% oldingi davrga nisbatan`);
 
+  // Subscriptions (database update 08): active, ending soon, sold and used in the period.
+  const [subRes, useRes] = await Promise.all([
+    db.from("client_subscriptions_v").select("id, price, state, sessions_left, expires_on, created_at, branch_id").limit(20000),
+    db.from("subscription_uses").select("used_at").gte("used_at", tMid).lt("used_at", t1).limit(20000),
+  ]);
+  const subsReady = !subRes.error;
+  const subRows = ((subRes.data ?? []) as { price: number; state: string; sessions_left: number; expires_on: string | null; created_at: string; branch_id: string | null }[])
+    .filter((x) => !branchId || !x.branch_id || x.branch_id === branchId);
+  const soon = shiftDay(todayTashkent(), 14);
+  const [msFrom, msTo] = [new Date(tMid).getTime(), new Date(t1).getTime()];
+  const soldNow = subRows.filter((x) => { const t = new Date(x.created_at).getTime(); return t >= msFrom && t < msTo; });
+  const subStats = {
+    active: subRows.filter((x) => x.state === "active").length,
+    ending: subRows.filter((x) => x.state === "active" && (x.sessions_left <= 2 || (!!x.expires_on && x.expires_on <= soon))).length,
+    sold: soldNow.length, sum: sum(soldNow.map((x) => Number(x.price))), used: (useRes.data ?? []).length,
+    left: sum(subRows.filter((x) => x.state === "active").map((x) => x.sessions_left)),
+  };
+
   return (
     <>
       <PageHeader title={title} icon="home" tone="gray"
@@ -280,6 +298,15 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         <Panel title="Yangi va qayta kelgan mijozlar">
           <Donut parts={[{ label: "Yangi", value: newClients, color: "#2E7CF6" }, { label: "Qayta kelgan", value: clientIds.length - newClients, color: "#16A34A" }]} sub="mijoz" />
         </Panel>
+        {subsReady && (
+          <Panel title="Abonementlar" right={<Link href="/app/mijozlar?seg=sub" className="text-[11px] text-[#2E7CF6] hover:underline">tugayotganlar</Link>}>
+            <div className="grid grid-cols-2 gap-2">
+              {[["Faol", String(subStats.active)], ["Tugayapti", String(subStats.ending)], ["Davrda sotilgan", String(subStats.sold)], ["Sotuv summasi", som(subStats.sum)], ["Davrda ishlatilgan seans", String(subStats.used)], ["Qolgan seanslar", String(subStats.left)]].map(([k, v]) => (
+                <div key={k} className="rounded-lg border border-[#ECEEF1] px-2.5 py-1.5"><div className="text-[11px] text-[#8A8F98]">{k}</div><div className="text-[14px] font-semibold tabular-nums">{v}</div></div>
+              ))}
+            </div>
+          </Panel>
+        )}
         {seesMoney && (
           <>
             <Panel title="To'lov turlari"><Donut money parts={[...byMethod.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: METHOD[k] ?? k, value: v }))} /></Panel>

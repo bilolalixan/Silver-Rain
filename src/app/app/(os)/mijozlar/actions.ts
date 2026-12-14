@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { osDb } from "@/lib/os/session";
+import { osError } from "@/lib/os/errors";
 
 const MISSING_COL = (e: { code?: string } | null) => e?.code === "PGRST204" || e?.code === "42703";
 
@@ -58,4 +59,39 @@ export async function updateClient(formData: FormData) {
     : "Saqlanmadi: ruxsatingizni tekshiring.";
   u.searchParams.set("m", msg);
   redirect(`${u.pathname}?${u.searchParams}`);
+}
+
+function backWith(formData: FormData, msg: string): never {
+  const ret = String(formData.get("back") ?? "");
+  const u = new URL(ret.startsWith("/app/") && !ret.includes("//") ? ret : "/app/mijozlar", "https://os.local");
+  u.searchParams.set("m", msg);
+  redirect(`${u.pathname}?${u.searchParams}`);
+}
+
+/** Sells a subscription (course of sessions) to a client. */
+export async function sellSubscription(formData: FormData) {
+  const db = await osDb();
+  if (!db) redirect("/app/login");
+  const s = (k: string) => String(formData.get(k) ?? "").trim();
+  const price = s("price").replace(/[^\d]/g, "");
+  const { error } = await db.rpc("os_sell_subscription", {
+    p_client_id: s("client"), p_product_id: s("product"), p_branch_id: s("branch") || null,
+    p_starts_on: /^\d{4}-\d{2}-\d{2}$/.test(s("starts_on")) ? s("starts_on") : null,
+    p_price: price ? Number(price) : null, p_note: s("note") || null, p_booking_id: s("booking") || null,
+  });
+  revalidatePath("/app/mijozlar");
+  revalidatePath("/app/bronlar");
+  backWith(formData, error ? osError(error) : "Abonement sotildi va saqlandi.");
+}
+
+/** Freezes, unfreezes or cancels a subscription, or moves its end date. */
+export async function updateSubscription(formData: FormData) {
+  const db = await osDb();
+  if (!db) redirect("/app/login");
+  const s = (k: string) => String(formData.get(k) ?? "").trim();
+  const { error } = await db.rpc("os_update_subscription", {
+    p_id: s("id"), p_status: s("status"), p_expires_on: /^\d{4}-\d{2}-\d{2}$/.test(s("expires_on")) ? s("expires_on") : null, p_note: s("note") || null,
+  });
+  revalidatePath("/app/mijozlar");
+  backWith(formData, error ? osError(error) : "Abonement saqlandi.");
 }

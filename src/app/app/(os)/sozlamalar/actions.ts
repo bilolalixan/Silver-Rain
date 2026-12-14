@@ -110,3 +110,39 @@ export async function setPaymentPolicy(formData: FormData) {
   const notYet = error?.code === "PGRST202" || error?.code === "42883";
   back(notYet ? "To'lov siyosati baza yangilangandan keyin saqlanadi." : error ? "Saqlanmadi: ruxsat yoki ma'lumotni tekshiring." : "To'lov siyosati saqlandi.", "tolov");
 }
+
+const NOT_YET = (e: { code?: string } | null) => e?.code === "PGRST202" || e?.code === "42883" || e?.code === "PGRST205" || e?.code === "42P01";
+
+/** Reminder settings of a branch. Sending stays in dry-run mode. */
+export async function setReminderSettings(formData: FormData) {
+  const db = await osDb();
+  if (!db) redirect("/app/login");
+  const on = (k: string) => formData.get(k) === "on";
+  const n = (k: string, d: number) => Number(formData.get(k) ?? d) || d;
+  const { error } = await db.rpc("os_set_reminder_settings", {
+    p_branch_id: String(formData.get("branch") ?? ""), p_enabled: on("enabled"), p_confirm_on: on("confirm_on"), p_before_on: on("before_on"),
+    p_before_hours: Math.min(72, Math.max(1, n("before_hours", 3))), p_noshow_on: on("noshow_on"), p_sub_on: on("sub_on"),
+    p_sub_days_before: Math.min(60, Math.max(1, n("sub_days_before", 7))), p_sub_sessions_left: Math.min(20, Math.max(0, Number(formData.get("sub_sessions_left") ?? 1))),
+  });
+  revalidatePath("/app/sozlamalar");
+  back(NOT_YET(error) ? "Eslatmalar baza yangilangandan (08) keyin saqlanadi." : error ? "Saqlanmadi: ruxsatingizni tekshiring." : "Eslatma sozlamalari saqlandi.", "eslatma");
+}
+
+export async function setReminderTemplate(formData: FormData) {
+  const db = await osDb();
+  if (!db) redirect("/app/login");
+  const { error } = await db.rpc("os_set_reminder_template", {
+    p_kind: String(formData.get("kind") ?? ""), p_locale: String(formData.get("locale") ?? ""), p_body: String(formData.get("body") ?? ""),
+  });
+  revalidatePath("/app/sozlamalar");
+  back(NOT_YET(error) ? "Shablonlar baza yangilangandan (08) keyin saqlanadi." : error ? "Saqlanmadi: matn bo'sh yoki ruxsat yo'q." : "Shablon saqlandi.", "eslatma");
+}
+
+/** Works out which reminders are due now and writes them to the log. Sends nothing. */
+export async function runReminderDryRun(formData: FormData) {
+  const db = await osDb();
+  if (!db) redirect("/app/login");
+  const { data, error } = await db.rpc("os_reminders_dry_run", { p_branch_id: String(formData.get("branch") ?? "") });
+  revalidatePath("/app/sozlamalar");
+  back(NOT_YET(error) ? "Eslatmalar baza yangilangandan (08) keyin ishlaydi." : error ? "Hisoblanmadi: ruxsatingizni tekshiring." : `Sinov tugadi: ${Number(data ?? 0)} ta eslatma jurnalga yozildi, hech kimga yuborilmadi.`, "eslatma");
+}

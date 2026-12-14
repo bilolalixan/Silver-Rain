@@ -20,11 +20,15 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   const sp = await searchParams;
   const db = (await osDb())!;
   const branchId = await currentBranchId(me!);
-  const [{ data: cData, error }, { data: pData }, { data: mData }] = await Promise.all([
+  const [{ data: cData, error }, { data: pData }, { data: mData }, subRes] = await Promise.all([
     db.from("product_categories").select("id, slug, name, kind").eq("active", true).order("order_index"),
     db.from("products").select("id, category_id, name, price, unit, duration_min, track_stock, min_qty, comment, active").order("name"),
     (() => { let q = db.from("stock_movements").select("product_id, qty").limit(50000); if (branchId) q = q.eq("branch_id", branchId); return q; })(),
+    db.from("products").select("id, sessions, valid_days"),
   ]);
+  // Sessions and validity of subscriptions come with database update 08.
+  const subReady = !subRes.error;
+  const subOf = new Map(((subRes.data ?? []) as { id: string; sessions: number | null; valid_days: number | null }[]).map((x) => [x.id, x]));
   if (error) {
     return (
       <>
@@ -44,6 +48,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   const canEdit = can(me, "products", "update");
   const seesStock = can(me, "warehouse", "read");
   const catName = (id: string) => cats.find((c) => c.id === id)?.name ?? "—";
+  const catKind = (id: string) => cats.find((c) => c.id === id)?.kind ?? "";
   const tabs = [
     { href: "/app/mahsulotlar", label: `Hammasi · ${all.filter((p) => p.active).length}`, icon: "list" as IconName, active: !cat },
     ...cats.map((c) => ({ href: `/app/mahsulotlar?c=${c.slug}`, label: `${c.name} · ${all.filter((p) => p.active && p.category_id === c.id).length}`, icon: KIND_ICON[c.kind] ?? "tag", active: cat?.id === c.id })),
@@ -79,7 +84,9 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                     {!cat && <Td muted>{catName(p.category_id)}</Td>}
                     <Td className="tabular-nums">{som(p.price)}</Td>
                     <Td muted>{p.unit}</Td>
-                    <Td muted>{p.duration_min ? durationLabel(p.duration_min) : "—"}</Td>
+                    <Td muted>{catKind(p.category_id) === "subscription" && subOf.get(p.id)?.sessions
+                      ? `${subOf.get(p.id)!.sessions} seans${subOf.get(p.id)!.valid_days ? ` · ${subOf.get(p.id)!.valid_days} kun` : " · muddatsiz"}`
+                      : p.duration_min ? durationLabel(p.duration_min) : "—"}</Td>
                     {seesStock && (
                       <Td>{p.track_stock
                         ? <Badge tone={left <= 0 ? "pink" : left <= p.min_qty ? "amber" : "green"}>{left} {p.unit}</Badge>
@@ -97,6 +104,10 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                             <Field label="Birlik"><input name="unit" defaultValue={p.unit} className={inputCls} /></Field>
                             <Field label="Davomiylik (daq.)"><input name="duration" type="number" min={0} defaultValue={p.duration_min ?? 0} className={inputCls} /></Field>
                             <Field label="Kam qoldiq chegarasi"><input name="min_qty" type="number" min={0} defaultValue={p.min_qty} className={inputCls} /></Field>
+                            {subReady && catKind(p.category_id) === "subscription" && <>
+                              <Field label="Seanslar soni"><input name="sessions" type="number" min={1} max={500} defaultValue={subOf.get(p.id)?.sessions ?? ""} className={inputCls} /></Field>
+                              <Field label="Amal qilish (kun, bo'sh = muddatsiz)"><input name="valid_days" type="number" min={1} max={3650} defaultValue={subOf.get(p.id)?.valid_days ?? ""} className={inputCls} /></Field>
+                            </>}
                             <label className="col-span-2 flex items-center gap-1.5 text-[12px]"><input type="checkbox" name="track" value="1" defaultChecked={p.track_stock} className="accent-[#2E7CF6]" /> Omborda hisoblanadi</label>
                             <Field label="Izoh" className="col-span-2"><input name="comment" defaultValue={p.comment ?? ""} className={inputCls} /></Field>
                             <SubmitButton className="h-7 text-[12px]">Saqlash</SubmitButton>

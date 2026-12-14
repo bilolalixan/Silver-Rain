@@ -17,7 +17,7 @@ import {
 import { takePayment } from "../kassa/actions";
 import { updateClient } from "../mijozlar/actions";
 import { seedZones } from "../sozlamalar/actions";
-import { addBookingItem, removeBookingItem, setBookingState, setClientConfirmed, updateBooking } from "./actions";
+import { addBookingItem, removeBookingItem, setBookingState, setClientConfirmed, returnSession, updateBooking, takeSession } from "./actions";
 import { NewBookingForm, type NbClient, type NbPackage, type NbPolicy } from "../../_ui/NewBookingForm";
 
 export const metadata = { title: "Bronlar" };
@@ -156,6 +156,12 @@ async function BookingPanel({ me, id, close, back }: { me: OsMe; id: string; clo
   // Fields of database update 07 (who took it, client confirmation, another visitor, card guarantee).
   const extraRes = await db.from("bookings").select("responsible_id, client_confirmed, visitor_name, visitor_phone, card_guarantee, remind").eq("id", b.id).maybeSingle();
   const ex = extraRes.error ? null : (extraRes.data as { responsible_id: string | null; client_confirmed: boolean; visitor_name: string | null; visitor_phone: string | null; card_guarantee: boolean; remind: boolean } | null);
+  // Subscriptions of the client (database update 08): active ones, and sessions this booking took.
+  type Sub = { id: string; title: string; sessions_left: number; sessions_total: number; expires_on: string | null; state: string; branch_id: string | null };
+  const subsRes = b.client_id ? await db.from("client_subscriptions_v").select("id, title, sessions_left, sessions_total, expires_on, state, branch_id").eq("client_id", b.client_id).order("created_at", { ascending: false }) : null;
+  const subs = (subsRes && !subsRes.error ? subsRes.data ?? [] : []) as Sub[];
+  const usesRes = subs.length ? await db.from("subscription_uses").select("id, subscription_id").eq("booking_id", b.id) : null;
+  const uses = (usesRes?.data ?? []) as { id: string; subscription_id: string }[];
   const { data: resp } = ex?.responsible_id && ex.responsible_id !== b.created_by
     ? await db.from("staff").select("full_name").eq("id", ex.responsible_id).maybeSingle() : { data: null };
   const items = (itemsRes.data ?? []) as { id: string; kind: string; title: string; qty: number; price: number }[];
@@ -338,6 +344,31 @@ async function BookingPanel({ me, id, close, back }: { me: OsMe; id: string; clo
               <div className="px-3 py-1.5"><div className="text-[#8A8F98]">Qoldiq</div><div className={cn("font-semibold tabular-nums", due > 0 && "text-[#E5484D]")}>{som(due)}</div></div>
             </div>
           </div>
+
+          {subs.length > 0 && (
+            <>
+              <h3 className="mb-1.5 text-[12px] font-medium text-[#8A8F98]">Abonementlar</h3>
+              <div className="mb-4 rounded-lg border border-[#ECEEF1]">
+                {subs.filter((x) => x.state === "active" || uses.some((u) => u.subscription_id === x.id)).map((x) => {
+                  const use = uses.find((u) => u.subscription_id === x.id);
+                  return (
+                    <div key={x.id} className="flex items-center gap-2 border-b border-[#ECEEF1] px-3 py-1.5 text-[13px] last:border-b-0">
+                      <span className="min-w-0 flex-1 truncate">{x.title}</span>
+                      <span className="text-[12px] tabular-nums text-[#5B616B]">{x.sessions_left}/{x.sessions_total} qoldi{x.expires_on ? ` · ${x.expires_on.split("-").reverse().join(".")} gacha` : ""}</span>
+                      {canEdit && (use ? (
+                        <form action={returnSession}><input type="hidden" name="use" value={use.id} /><input type="hidden" name="back" value={back} />
+                          <button className={cn(btnCls.small, "border-[#16A34A] bg-[#E9F8EF] text-[#15803D]")} title="Seansni qaytarish">✓ Yechildi</button></form>
+                      ) : !["cancelled", "no_show"].includes(b.state) && (
+                        <form action={takeSession}><input type="hidden" name="sub" value={x.id} /><input type="hidden" name="booking" value={b.id} /><input type="hidden" name="back" value={back} />
+                          <button className={btnCls.small}>Seans yechish</button></form>
+                      ))}
+                    </div>
+                  );
+                })}
+                {subs.every((x) => x.state !== "active" && !uses.some((u) => u.subscription_id === x.id)) && <p className="px-3 py-2 text-[12px] text-[#8A8F98]">Faol abonement yo&apos;q.</p>}
+              </div>
+            </>
+          )}
 
           {seesMoney && (
             <>
@@ -577,7 +608,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
           {canCreate && <Link href={href({ yangi: "1" })} className={btnCls.primary}><Plus className="size-4" /> Yangi bron</Link>}
         </div>
       </div>
-      {sp.m && <Notice tone={/saqlandi|yangilandi|yozildi/.test(sp.m) ? "green" : "red"}>{sp.m}</Notice>}
+      {sp.m && <Notice tone={/saqlandi|yangilandi|yozildi|yechildi|qaytarildi|qo'shildi|olib tashlandi|sotildi/.test(sp.m) ? "green" : "red"}>{sp.m}</Notice>}
 
       {view !== "list" && branches.filter((br) => !rooms.some((r) => r.branch_id === br.id)).map((br) => (
         <div key={br.id} className="mb-3 flex flex-wrap items-center gap-3 rounded-lg border border-[#DCE9FE] bg-[#F3F8FF] px-3 py-2 text-[13px]">

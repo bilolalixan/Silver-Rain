@@ -218,3 +218,19 @@ export async function setClientConfirmed(formData: FormData) {
   revalidatePath("/app/bronlar");
   backTo(formData, NOT_YET(error) ? "Mijoz tasdig'i baza yangilangandan keyin ishlaydi." : error ? osError(error) : "Holat yangilandi.");
 }
+
+/** Takes one session from the client's subscription for this booking, or gives it back. */
+export async function takeSession(formData: FormData) {
+  const db = await osDb();
+  if (!db) redirect("/app/login");
+  const { error } = await db.rpc("os_use_subscription", { p_subscription_id: String(formData.get("sub") ?? ""), p_booking_id: String(formData.get("booking") ?? "") });
+  revalidatePath("/app/bronlar");
+  backTo(formData, error ? osError(error) : "Seans abonementdan yechildi.");
+}
+export async function returnSession(formData: FormData) {
+  const db = await osDb();
+  if (!db) redirect("/app/login");
+  const { error } = await db.rpc("os_unuse_subscription", { p_use_id: String(formData.get("use") ?? "") });
+  revalidatePath("/app/bronlar");
+  backTo(formData, error ? osError(error) : "Seans abonementga qaytarildi.");
+}

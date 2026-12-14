@@ -9,7 +9,7 @@ import { Icon, type IconName } from "../../_ui/icons";
 import { tashkentDay } from "../../_ui/dates";
 import { ClientTable, type ClientRow } from "../../_ui/ClientTable";
 import { EscClose, PhoneField, PhotoField } from "../../_ui/ClientBits";
-import { updateClient } from "./actions";
+import { sellSubscription, updateClient, updateSubscription } from "./actions";
 
 export const metadata = { title: "Mijozlar" };
 
@@ -17,7 +17,7 @@ const SEGMENTS: { id: string; label: string; hint: string }[] = [
   { id: "new", label: "Yangi", hint: "bitta tashrif yoki hali kelmagan" },
   { id: "repeat", label: "Qayta keluvchi", hint: "2 va undan ko'p tashrif" },
   { id: "lost", label: "Yo'qolgan", hint: "90 kundan beri kelmagan" },
-  { id: "sub", label: "Abonementi tugayapti", hint: "abonementlar hisobi keyingi bosqichda ulanadi" },
+  { id: "sub", label: "Abonementi tugayapti", hint: "2 tadan kam seans qolgan yoki 14 kun ichida muddati tugaydi" },
 ];
 const F_VISITS: Record<string, string> = { "0": "Hali kelmagan", "1": "1 ta tashrif", "2-4": "2–4 tashrif", "5": "5 va ko'p" };
 const F_CLIENTS: Record<string, string> = { month: "Bu oy qo'shilgan", bday: "Shu oy tug'ilgan", debt: "Qarzdorlar", blocked: "Onlayn yozilish taqiqlangan" };
@@ -31,7 +31,7 @@ const SOURCES: Record<string, string> = { call: "Qo'ng'iroq", instagram: "Instag
 const TABS: { id: string; label: string; icon: IconName }[] = [
   { id: "card", label: "Mijoz kartasi", icon: "user" }, { id: "visits", label: "Tashriflar tarixi", icon: "file" },
   { id: "stats", label: "Statistika", icon: "trend" }, { id: "msgs", label: "Xabarlar va qo'ng'iroqlar", icon: "phone" },
-  { id: "loyalty", label: "Sodiqlik", icon: "sparkle" }, { id: "notify", label: "Eslatmalar", icon: "message" },
+  { id: "loyalty", label: "Sodiqlik va abonementlar", icon: "sparkle" }, { id: "notify", label: "Eslatmalar", icon: "message" },
 ];
 const PER_PAGE = 25;
 const OFF = ["cancelled", "no_show", "requested"];
@@ -99,6 +99,23 @@ async function ClientPanel({ me, id, tab, close, here, seesMoney, onlyDebt }: {
   for (const b of done) if (b.service) services.set(b.service, (services.get(b.service) ?? 0) + 1);
   const favourite = [...services.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
   const debtCount = bookings.filter((b) => debtOf(b) > 0).length;
+  // Subscriptions and the reminder log come with database update 08.
+  type Sub = { id: string; title: string; sessions_total: number; sessions_used: number; sessions_left: number; starts_on: string; expires_on: string | null; price: number; state: string; note: string | null; branch_id: string | null };
+  const [subsRes, prodRes, logRes] = await Promise.all([
+    db.from("client_subscriptions_v").select("id, title, sessions_total, sessions_used, sessions_left, starts_on, expires_on, price, state, note, branch_id").eq("client_id", c.id).order("created_at", { ascending: false }),
+    db.from("products").select("id, name, price, sessions, valid_days, product_categories!inner(kind)").eq("active", true).eq("product_categories.kind", "subscription"),
+    db.from("reminder_log").select("id, kind, channel, status, body, created_at").eq("client_id", c.id).order("created_at", { ascending: false }).limit(30),
+  ]);
+  const subsReady = !subsRes.error;
+  const subs = (subsRes.data ?? []) as Sub[];
+  const subProducts = (prodRes.data ?? []) as unknown as { id: string; name: string; price: number; sessions: number | null; valid_days: number | null }[];
+  const logs = (logRes.data ?? []) as { id: string; kind: string; channel: string; status: string; body: string; created_at: string }[];
+  const SUB_STATE: Record<string, { label: string; tone: Tone }> = {
+    active: { label: "Faol", tone: "green" }, frozen: { label: "To'xtatilgan", tone: "amber" }, cancelled: { label: "Bekor", tone: "gray" },
+    expired: { label: "Muddati o'tgan", tone: "pink" }, used_up: { label: "Seanslar tugagan", tone: "gray" },
+  };
+  const KIND: Record<string, string> = { confirm: "Bron tasdig'i", before: "Tashrif oldidan", noshow: "Kelmaganga", sub_ending: "Abonement tugayapti" };
+  const ymd = (d: string | null) => (d ? d.split("-").reverse().join(".") : "muddatsiz");
 
   return (
     <aside className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[820px] flex-col border-l border-[#E3E5E9] bg-white shadow-[-12px_0_40px_rgba(16,24,40,0.12)]">
@@ -253,13 +270,68 @@ async function ClientPanel({ me, id, tab, close, here, seesMoney, onlyDebt }: {
           )}
 
           {tab === "loyalty" && (
-            <div className="grid gap-2 sm:grid-cols-2">
-              <Tile k="Chegirma" v={`${c.discount ?? 0}%`} />
-              <Tile k="Karta raqami" v={c.card_number || "—"} />
-              <Tile k="Kategoriya" v={c.category || "—"} />
-              <Tile k="Muhimlik darajasi" v={c.importance ? c.importance.toUpperCase() : "Darajasiz"} />
-              <p className="text-[11px] text-[#8A8F98] sm:col-span-2">Chegirma va kartani &quot;Mijoz kartasi&quot; bo&apos;limida o&apos;zgartirasiz. Bonus va keshbek dasturi keyingi bosqichda ulanadi.</p>
-            </div>
+            <>
+              <div className="grid gap-2 sm:grid-cols-4">
+                <Tile k="Chegirma" v={`${c.discount ?? 0}%`} />
+                <Tile k="Karta raqami" v={c.card_number || "—"} />
+                <Tile k="Kategoriya" v={c.category || "—"} />
+                <Tile k="Muhimlik darajasi" v={c.importance ? c.importance.toUpperCase() : "Darajasiz"} />
+              </div>
+              <h3 className="mb-1.5 mt-4 text-[13px] font-semibold">Abonementlar</h3>
+              {!subsReady ? <Empty>Abonementlar hisobi baza yangilangandan (08) keyin ishlaydi.</Empty> : (
+                <>
+                  {subs.length === 0 && <p className="mb-2 text-[12px] text-[#8A8F98]">Bu mijozda abonement yo&apos;q.</p>}
+                  {subs.map((x) => (
+                    <div key={x.id} className="mb-2 rounded-lg border border-[#ECEEF1] px-3 py-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-medium">{x.title}</span>
+                        <Badge tone={SUB_STATE[x.state]?.tone}>{SUB_STATE[x.state]?.label ?? x.state}</Badge>
+                        <span className="ml-auto text-[12px] tabular-nums text-[#5B616B]">{som(x.price)}</span>
+                      </div>
+                      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#F1F2F4]"><div className="h-full rounded-full bg-[#2E7CF6]" style={{ width: `${Math.min(100, (x.sessions_used / x.sessions_total) * 100)}%` }} /></div>
+                      <div className="mt-1 flex flex-wrap gap-x-3 text-[12px] text-[#5B616B]">
+                        <span><b className="text-[#0F1115]">{x.sessions_left}</b> / {x.sessions_total} seans qoldi</span>
+                        <span>{ymd(x.starts_on)} – {ymd(x.expires_on)}</span>
+                        {x.branch_id && <span>{me.branches.find((br) => br.id === x.branch_id)?.name}</span>}
+                        {x.note && <span>· {x.note}</span>}
+                      </div>
+                      {canEdit && (
+                        <details className="mt-1.5">
+                          <summary className="cursor-pointer list-none text-[12px] text-[#2E7CF6] hover:underline [&::-webkit-details-marker]:hidden">O&apos;zgartirish</summary>
+                          <form action={updateSubscription} className="mt-1.5 flex flex-wrap items-end gap-1.5">
+                            <input type="hidden" name="id" value={x.id} /><input type="hidden" name="back" value={here({ c: c.id, ct: "loyalty" })} />
+                            <label className="text-[11px] text-[#8A8F98]">Holati<select name="status" defaultValue={["active", "frozen", "cancelled"].includes(x.state) ? x.state : "active"} className={cn(inputCls, "mt-0.5 w-36")}>
+                              <option value="active">Faol</option><option value="frozen">To&apos;xtatilgan</option><option value="cancelled">Bekor qilingan</option></select></label>
+                            <label className="text-[11px] text-[#8A8F98]">Tugash sanasi<input name="expires_on" type="date" defaultValue={x.expires_on ?? ""} className={cn(inputCls, "mt-0.5 w-40")} /></label>
+                            <label className="text-[11px] text-[#8A8F98]">Izoh<input name="note" defaultValue={x.note ?? ""} className={cn(inputCls, "mt-0.5 w-48")} /></label>
+                            <button className={btnCls.small}>Saqlash</button>
+                          </form>
+                        </details>
+                      )}
+                    </div>
+                  ))}
+                  {canEdit && (subProducts.length > 0 ? (
+                    <form action={sellSubscription} className="mt-3 grid gap-2 rounded-lg bg-[#F8F8FA] p-3 sm:grid-cols-4">
+                      <input type="hidden" name="client" value={c.id} /><input type="hidden" name="back" value={here({ c: c.id, ct: "loyalty" })} />
+                      <label className="text-[11px] text-[#8A8F98] sm:col-span-2">Abonement
+                        <select name="product" required className={cn(inputCls, "mt-0.5")}>
+                          {subProducts.map((p) => <option key={p.id} value={p.id} disabled={!p.sessions}>{p.name} · {som(p.price)}{p.sessions ? ` · ${p.sessions} seans` : " · seanslar yozilmagan"}{p.valid_days ? ` · ${p.valid_days} kun` : ""}</option>)}
+                        </select>
+                      </label>
+                      <label className="text-[11px] text-[#8A8F98]">Boshlanishi<input name="starts_on" type="date" className={cn(inputCls, "mt-0.5")} /></label>
+                      <label className="text-[11px] text-[#8A8F98]">Narxi (bo&apos;sh = katalogdagi)<input name="price" inputMode="numeric" className={cn(inputCls, "mt-0.5")} /></label>
+                      <label className="text-[11px] text-[#8A8F98]">Filial
+                        <select name="branch" className={cn(inputCls, "mt-0.5")}><option value="">Barcha filiallar</option>{me.branches.map((br) => <option key={br.id} value={br.id}>{br.name}</option>)}</select>
+                      </label>
+                      <label className="text-[11px] text-[#8A8F98] sm:col-span-2">Izoh<input name="note" className={cn(inputCls, "mt-0.5")} /></label>
+                      <div className="flex items-end"><button className={btnCls.primary}>Abonement sotish</button></div>
+                      <p className="text-[11px] text-[#8A8F98] sm:col-span-4">Pulni kassada yoki bron oynasida qabul qilasiz. Seans bronda &quot;Seans yechish&quot; bilan ayiriladi.</p>
+                    </form>
+                  ) : <p className="mt-2 text-[12px] text-[#8A8F98]">Mahsulotlar bo&apos;limida &quot;Abonementlar&quot; toifasiga mahsulot qo&apos;shing.</p>)}
+                </>
+              )}
+              <p className="mt-3 text-[11px] text-[#8A8F98]">Bonus va keshbek dasturi keyingi bosqichda ulanadi.</p>
+            </>
           )}
 
           {tab === "notify" && (
@@ -271,7 +343,15 @@ async function ClientPanel({ me, id, tab, close, here, seesMoney, onlyDebt }: {
                   <span className="tabular-nums">{dayTime(b.starts_at)}</span><span className="text-[#5B616B]">{b.service ?? "—"}</span>
                 </div>
               ))}
-              <p className="mt-3 text-[11px] text-[#8A8F98]">Bronda &quot;Tashrif eslatmalari&quot; belgilanadi. SMS va Telegram orqali yuborish keyingi bosqichda ulanadi.</p>
+              <h3 className="mb-1.5 mt-4 text-[12px] font-medium text-[#8A8F98]">Eslatmalar jurnali · {logs.length}</h3>
+              {logs.length === 0 && <p className="text-[12px] text-[#8A8F98]">Hali eslatma yozilmagan.</p>}
+              {logs.map((l) => (
+                <div key={l.id} className="border-b border-[#ECEEF1] py-1.5 text-[12px]">
+                  <div className="flex items-center gap-2"><span className="font-medium">{KIND[l.kind] ?? l.kind}</span><Badge tone={l.status === "sent" ? "green" : l.status === "failed" ? "pink" : "gray"}>{l.status === "dry_run" ? "sinov, yuborilmadi" : l.status === "sent" ? "yuborildi" : l.status === "failed" ? "xato" : "o'tkazildi"}</Badge><span className="text-[#8A8F98]">{l.channel === "telegram" ? "Telegram" : "SMS"}</span><span className="ml-auto tabular-nums text-[#8A8F98]">{dayTime(l.created_at)}</span></div>
+                  <p className="mt-0.5 text-[#5B616B]">{l.body}</p>
+                </div>
+              ))}
+              <p className="mt-3 text-[11px] text-[#8A8F98]">Eslatmalar hozir sinov rejimida: matn tayyorlanadi va shu yerga yoziladi, mijozga hech narsa yuborilmaydi.</p>
             </>
           )}
         </div>
@@ -295,6 +375,11 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
     return { ...c, s, seg: segmentOf(s), debt: seesMoney ? Math.max(0, s.sold - (s.paid ?? 0)) : 0 };
   });
 
+  // Clients whose subscription is ending: 2 sessions or fewer left, or it ends within 14 days (database update 08).
+  const endSoon = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+  const subQ = await db.from("client_subscriptions_v").select("client_id, sessions_left, expires_on, state").eq("state", "active");
+  const ending = new Set(((subQ.data ?? []) as { client_id: string; sessions_left: number; expires_on: string | null }[])
+    .filter((x) => x.sessions_left <= 2 || (x.expires_on && x.expires_on <= endSoon)).map((x) => x.client_id));
   const q = (sp.q ?? "").trim().toLowerCase();
   const qd = phoneDigits(q);
   const seg = SEGMENTS.some((s) => s.id === sp.seg) ? sp.seg! : "";
@@ -304,7 +389,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
   const rows = all.filter((c) =>
     (!q || (c.full_name ?? "").toLowerCase().includes(q) || (qd.length >= 3 && c.phone.includes(qd))
       || (c.email ?? "").toLowerCase().includes(q) || (!!c.card_number && !!qCard && c.card_number.replace(/\s/g, "").includes(qCard)))
-    && (!seg || (seg !== "sub" && c.seg === seg))
+    && (!seg || (seg === "sub" ? ending.has(c.id) : c.seg === seg))
     && (!fv || (fv === "0" ? c.s.visits === 0 : fv === "1" ? c.s.visits === 1 : fv === "2-4" ? c.s.visits >= 2 && c.s.visits <= 4 : c.s.visits >= 5))
     && (!fc || (fc === "month" ? tashkentDay(c.created_at).slice(0, 7) === month : fc === "bday" ? c.birthday?.slice(5, 7) === month.slice(5, 7) : fc === "debt" ? c.debt > 0 : !!c.block_online))
     && (!fs || (fs === "0" ? c.s.sold === 0 : fs === "lt1" ? c.s.sold > 0 && c.s.sold < 1_000_000 : fs === "1-5" ? c.s.sold >= 1_000_000 && c.s.sold <= 5_000_000 : c.s.sold > 5_000_000)))
@@ -312,7 +397,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
   const pages = Math.max(1, Math.ceil(rows.length / PER_PAGE));
   const page = Math.min(pages, Math.max(1, Number(sp.p) || 1));
   const shown = rows.slice((page - 1) * PER_PAGE, page * PER_PAGE);
-  const counts = Object.fromEntries(SEGMENTS.map((s) => [s.id, all.filter((c) => c.seg === s.id).length]));
+  const counts = Object.fromEntries(SEGMENTS.map((s) => [s.id, s.id === "sub" ? all.filter((c) => ending.has(c.id)).length : all.filter((c) => c.seg === s.id).length]));
   const keep: Record<string, string> = { q: sp.q ?? "", seg, fv, fc, fs, p: page > 1 ? String(page) : "" };
   const link = (extra: Record<string, string>) => {
     const p = new URLSearchParams();
@@ -350,7 +435,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
           {SEGMENTS.map((s) => (
             <Link key={s.id} href={link({ seg: seg === s.id ? "" : s.id, p: "" })} title={s.hint}
               className={cn("border-b border-dashed", seg === s.id ? "border-[#0F1115] font-medium text-[#0F1115]" : "border-[#2E7CF6] text-[#2E7CF6]")}>
-              {s.label}{s.id !== "sub" ? ` · ${counts[s.id]}` : ""}
+              {s.label} · {counts[s.id]}
             </Link>
           ))}
         </div>
@@ -363,7 +448,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
           <button className={cn(btnCls.small, "h-7")}>Qo&apos;llash</button>
           {filtered && <Link href="/app/mijozlar" className="grid size-7 place-items-center rounded-md border border-[#E3E5E9] text-[#5B616B] hover:bg-[#F5F6F8]" title="Tozalash" aria-label="Filtrlarni tozalash"><Trash2 className="size-3.5" /></Link>}
         </form>
-        {seg === "sub" && <p className="mt-2 text-[12px] text-[#8A8F98]">Abonementlar hisobi keyingi bosqichda ulanadi, hozircha bu segment bo&apos;sh.</p>}
+        {seg === "sub" && subQ.error && <p className="mt-2 text-[12px] text-[#8A8F98]">Abonementlar hisobi baza yangilangandan (08) keyin ishlaydi.</p>}
       </div>
 
       {shown.length === 0 ? <Empty>Bunday mijoz topilmadi.</Empty> : <ClientTable rows={tableRows} showSold />}
