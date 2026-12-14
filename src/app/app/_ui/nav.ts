@@ -9,6 +9,7 @@ export const NAV_MAIN: NavItem[] = [
   { href: "/app/lidlar", label: "Lidlar", module: "leads", icon: "inbox" },
   { href: "/app/mijozlar", label: "Mijozlar", module: "clients", icon: "users" },
   { href: "/app/kassa", label: "Kassa", module: "cash", icon: "wallet" },
+  { href: "/app/moliya", label: "Moliya", module: "finance", icon: "coins" },
   { href: "/app/mahsulotlar", label: "Mahsulotlar", module: "products", icon: "tag" },
   { href: "/app/ombor", label: "Ombor", module: "warehouse", icon: "receipt" },
 ];

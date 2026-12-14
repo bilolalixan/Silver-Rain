@@ -11,7 +11,7 @@ const PERIODS: Record<string, string> = { today: "Bugun", "7d": "7 kun", "30d": 
 const STATE_LABEL: Record<string, string> = { requested: "So'rov", confirmed: "Tasdiqlangan", arrived: "Keldi", in_progress: "Jarayonda", completed: "Yakunlandi", no_show: "Kelmadi", cancelled: "Bekor" };
 const STATE_COLOR: Record<string, string> = { requested: "#EC4899", confirmed: "#2E7CF6", arrived: "#F59E0B", in_progress: "#7C5CFC", completed: "#16A34A", no_show: "#64748B", cancelled: "#CBD5E1" };
 const SOURCE: Record<string, string> = { site: "Sayt", telegram: "Telegram", instagram: "Instagram", call: "Qo'ng'iroq", walk_in: "O'zi keldi", whatsapp: "WhatsApp", other: "Boshqa", admin: "Admin" };
-const METHOD: Record<string, string> = { cash: "Naqd", card: "Terminal", click: "Click", payme: "Payme", transfer: "O'tkazma", certificate: "Sertifikat", deposit: "Depozit" };
+const METHOD: Record<string, string> = { cash: "Naqd", card: "Terminal", click: "Click", payme: "Payme", uzum: "Uzum", transfer: "O'tkazma", certificate: "Sertifikat", deposit: "Depozit" };
 const OFF = ["cancelled", "no_show"];
 
 type B = { id: string; starts_at: string; ends_at: string | null; state: string; total: number; paid: number; branch_id: string | null; client_id: string | null; created_by: string | null; source: string | null; service: string | null; booking_resources: { room_id: string | null; active: boolean }[] };
@@ -72,6 +72,18 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   let eq = db.from("expenses").select("amount, branch_id, spent_on, expense_categories(name)").gte("spent_on", pFrom).lte("spent_on", to).limit(20000);
   let rq = db.from("rooms").select("id, name, branch_id").eq("active", true).order("order_index");
   if (branchId) { bq = bq.eq("branch_id", branchId); pq = pq.eq("branch_id", branchId); eq = eq.eq("branch_id", branchId); rq = rq.eq("branch_id", branchId); }
+  // Debts for the finance panel: clients owe on past bookings, we owe suppliers (database update 10).
+  let dq = db.from("bookings").select("total, paid").lt("starts_at", new Date().toISOString()).not("state", "in", "(cancelled,no_show,requested)").limit(20000);
+  let sbq = db.from("supplier_bills_v").select("left_to_pay, due_on").gt("left_to_pay", 0).limit(2000);
+  if (branchId) { dq = dq.eq("branch_id", branchId); sbq = sbq.eq("branch_id", branchId); }
+  const [dRes, sbRes] = await Promise.all([
+    seesMoney ? dq : Promise.resolve({ data: [], error: null }),
+    can(me, "finance", "read") ? sbq : Promise.resolve({ data: [], error: null }),
+  ]);
+  const clientDebt = ((dRes.data ?? []) as { total: number; paid: number }[]).reduce((t, b) => t + Math.max(0, b.total - b.paid), 0);
+  const supplierBills = sbRes.error ? null : ((sbRes.data ?? []) as { left_to_pay: number; due_on: string | null }[]);
+  const supplierDebt = supplierBills ? supplierBills.reduce((t, b) => t + b.left_to_pay, 0) : null;
+  const supplierLate = supplierBills ? supplierBills.filter((b) => b.due_on && b.due_on < todayTashkent()).length : 0;
   let cq = db.from("calls").select("staff_id, direction, result, duration_sec, branch_id").gte("started_at", tMid).lt("started_at", t1).limit(20000);
   if (branchId) cq = cq.or(`branch_id.eq.${branchId},branch_id.is.null`);
   const [bRes, pRes, eRes, lRes, rRes, sRes, iRes, cRes] = await Promise.all([
@@ -296,6 +308,20 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <Heatmap rows={WD_SHORT} cols={Array.from({ length: 24 }, (_, h) => String(h).padStart(2, "0"))} values={heat} unit="bron" />
         </Panel>
 
+        {seesMoney && (
+          <Panel title="Moliya" right={can(me, "finance", "read") ? <Link href="/app/moliya" className="text-[11px] text-[#2E7CF6] hover:underline">Foyda va zarar</Link> : undefined}>
+            <div className="grid grid-cols-2 gap-2 text-[12px]">
+              {[
+                ["Foyda (taxminan)", som(revenue - expenses)],
+                ["Xarajat", som(expenses)],
+                ["Mijozlar qarzi", som(clientDebt)],
+                ["Yetkazib beruvchilarga qarz", supplierDebt === null ? "—" : `${som(supplierDebt)}${supplierLate ? ` · ${supplierLate} ta muddati o'tgan` : ""}`],
+              ].map(([k, v]) => (
+                <div key={k} className="rounded-lg border border-[#ECEEF1] px-3 py-2"><div className="text-[11px] text-[#8A8F98]">{k}</div><div className="text-[14px] font-semibold tabular-nums">{v}</div></div>
+              ))}
+            </div>
+          </Panel>
+        )}
         <Panel title="Lidlar voronkasi"><Funnel stages={funnel} /></Panel>
         <Panel title="Javob tezligi va qo'ng'iroqlar">
           <div className="grid grid-cols-2 gap-2 text-[12px]">

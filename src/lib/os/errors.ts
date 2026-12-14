@@ -12,6 +12,7 @@ const MESSAGES: Record<string, string> = {
   shift_not_open: "Smena ochiq emas.",
   refund_needs_manager: "Pulni qaytarishni faqat menejer yoki ega qila oladi.",
   bad_amount: "Summani to'g'ri kiriting.",
+  already_exists: "Bunday nom bilan yozuv allaqachon bor.",
   booking_not_in_branch: "Tanlangan zona bu filialga tegishli emas.",
   bad_kind: "Turini tanlang.",
   sessions_required: "Bu abonementga seanslar soni yozilmagan. Mahsulotlar bo'limida kiriting.",

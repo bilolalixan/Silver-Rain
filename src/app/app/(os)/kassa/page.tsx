@@ -11,7 +11,7 @@ import { addExpense, closeShift, openShift, takePayment } from "./actions";
 export const metadata = { title: "Kassa" };
 
 const METHOD: Record<string, string> = {
-  cash: "Naqd", card: "Terminal (karta)", click: "Click", payme: "Payme", transfer: "O'tkazma", certificate: "Sertifikat", deposit: "Depozit",
+  cash: "Naqd", card: "Terminal (karta)", click: "Click", payme: "Payme", uzum: "Uzum", transfer: "O'tkazma", certificate: "Sertifikat", deposit: "Depozit",
 };
 
 type Shift = { id: string; opened_at: string; opening_cash: number };
