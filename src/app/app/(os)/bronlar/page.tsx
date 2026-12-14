@@ -17,7 +17,8 @@ import {
 import { takePayment } from "../kassa/actions";
 import { updateClient } from "../mijozlar/actions";
 import { seedZones } from "../sozlamalar/actions";
-import { addBookingItem, createBooking, removeBookingItem, setBookingState, updateBooking } from "./actions";
+import { addBookingItem, removeBookingItem, setBookingState, setClientConfirmed, updateBooking } from "./actions";
+import { NewBookingForm, type NbClient, type NbPackage, type NbPolicy } from "../../_ui/NewBookingForm";
 
 export const metadata = { title: "Bronlar" };
 
@@ -58,13 +59,14 @@ type Booking = {
 type Room = { id: string; name: string; branch_id: string; kind: string };
 type ProductGroup = { name: string; items: { id: string; name: string; price: number; duration_min: number | null }[] };
 
-/** Product catalogue grouped by category; empty and not ready until database update 06 is applied. */
+/** Products a booking can hold: only packages and gift certificates (bar and cosmetics are sold in the warehouse). */
 async function loadProducts(db: NonNullable<Awaited<ReturnType<typeof osDb>>>): Promise<{ ready: boolean; groups: ProductGroup[] }> {
   const { data, error } = await db.from("products")
-    .select("id, name, price, duration_min, product_categories(name, order_index)").eq("active", true).order("name");
+    .select("id, name, price, duration_min, product_categories(name, order_index, kind)").eq("active", true).order("name");
   if (error) return { ready: false, groups: [] };
   const map = new Map<string, ProductGroup & { order: number }>();
-  for (const p of (data ?? []) as unknown as { id: string; name: string; price: number; duration_min: number | null; product_categories: { name: string; order_index: number } | null }[]) {
+  for (const p of (data ?? []) as unknown as { id: string; name: string; price: number; duration_min: number | null; product_categories: { name: string; order_index: number; kind: string } | null }[]) {
+    if (p.product_categories?.kind !== "package") continue;
     const c = p.product_categories?.name ?? "Boshqa";
     const g = map.get(c) ?? { name: c, items: [], order: p.product_categories?.order_index ?? 99 };
     g.items.push({ id: p.id, name: p.name, price: Number(p.price), duration_min: p.duration_min });
@@ -73,17 +75,6 @@ async function loadProducts(db: NonNullable<Awaited<ReturnType<typeof osDb>>>): 
   return { ready: true, groups: [...map.values()].sort((a, b) => a.order - b.order) };
 }
 
-function ProductOptions({ groups }: { groups: ProductGroup[] }) {
-  return (
-    <>
-      {groups.map((g) => (
-        <optgroup key={g.name} label={g.name}>
-          {g.items.map((x) => <option key={x.id} value={x.id}>{x.name} · {som(x.price)}</option>)}
-        </optgroup>
-      ))}
-    </>
-  );
-}
 const B_COLS = "id, name, phone, service, starts_at, ends_at, state, guests, total, paid, branch_id, client_id, source, message, created_by, created_at, booking_resources(room_id, staff_id, active)";
 
 function MiniMonth({ day, view, today }: { day: string; view: View; today: string }) {
@@ -116,11 +107,11 @@ function MiniMonth({ day, view, today }: { day: string; view: View; today: strin
   );
 }
 
-function Panel({ close, children, wide }: { close: string; children: React.ReactNode; wide?: boolean }) {
+function Panel({ close, children, wide, xl }: { close: string; children: React.ReactNode; wide?: boolean; xl?: boolean }) {
   return (
     <>
       <Link href={close} scroll={false} aria-label="Yopish" className="fixed inset-0 z-40 bg-[#0F1115]/25" />
-      <aside className={cn("fixed inset-y-0 right-0 z-50 flex w-full flex-col overflow-y-auto border-l border-[#E3E5E9] bg-white shadow-[-12px_0_40px_rgba(16,24,40,0.16)]", wide ? "max-w-[780px]" : "max-w-[440px]")}>
+      <aside className={cn("fixed inset-y-0 right-0 z-50 flex w-full flex-col overflow-y-auto border-l border-[#E3E5E9] bg-white shadow-[-12px_0_40px_rgba(16,24,40,0.16)]", xl ? "max-w-[1120px] bg-[#F5F6F8]" : wide ? "max-w-[780px]" : "max-w-[440px]")}>
         {children}
       </aside>
     </>
@@ -162,9 +153,14 @@ async function BookingPanel({ me, id, close, back }: { me: OsMe; id: string; clo
   ]);
   const itemsReady = !itemsRes.error;
   const catalog = itemsReady ? await loadProducts(db) : { ready: false, groups: [] as ProductGroup[] };
+  // Fields of database update 07 (who took it, client confirmation, another visitor, card guarantee).
+  const extraRes = await db.from("bookings").select("responsible_id, client_confirmed, visitor_name, visitor_phone, card_guarantee, remind").eq("id", b.id).maybeSingle();
+  const ex = extraRes.error ? null : (extraRes.data as { responsible_id: string | null; client_confirmed: boolean; visitor_name: string | null; visitor_phone: string | null; card_guarantee: boolean; remind: boolean } | null);
+  const { data: resp } = ex?.responsible_id && ex.responsible_id !== b.created_by
+    ? await db.from("staff").select("full_name").eq("id", ex.responsible_id).maybeSingle() : { data: null };
   const items = (itemsRes.data ?? []) as { id: string; kind: string; title: string; qty: number; price: number }[];
   const roomList = (rooms ?? []) as { id: string; name: string; active: boolean }[];
-  const curRoom = b.booking_resources.find((r) => r.active && r.room_id)?.room_id ?? "";
+  const curRooms = b.booking_resources.filter((r) => r.room_id && (r.active || ["cancelled", "no_show"].includes(b.state))).map((r) => r.room_id as string);
   const curStaff = b.booking_resources.filter((r) => r.active && r.staff_id).map((r) => r.staff_id);
   const c = client as { id: string; full_name: string | null; phone: string; notes: string | null; created_at: string } | null;
   const st = (b.client_id && (stats as Map<string, typeof EMPTY_STATS>).get(b.client_id)) || EMPTY_STATS;
@@ -213,6 +209,12 @@ async function BookingPanel({ me, id, close, back }: { me: OsMe; id: string; clo
               {(NEXT[b.state] ?? []).includes("no_show") && (
                 <form action={setBookingState}>{keepFields("no_show")}<button className={btnCls.small}>Kelmadi</button></form>
               )}
+              {ex && !["cancelled", "no_show", "completed"].includes(b.state) && (
+                <form action={setClientConfirmed}>
+                  <input type="hidden" name="id" value={b.id} /><input type="hidden" name="back" value={back} /><input type="hidden" name="value" value={ex.client_confirmed ? "0" : "1"} />
+                  <button className={cn(btnCls.small, ex.client_confirmed && "border-[#16A34A] bg-[#E9F8EF] text-[#15803D]")}>{ex.client_confirmed ? "✓ Mijoz tasdiqladi" : "Mijoz tasdiqladi"}</button>
+                </form>
+              )}
               {!["cancelled", "no_show", "completed"].includes(b.state) && (
                 <details className="w-full">
                   <summary className="mt-1 inline-flex cursor-pointer list-none text-[12px] text-[#C2333A] hover:underline [&::-webkit-details-marker]:hidden">Bronni bekor qilish</summary>
@@ -229,30 +231,38 @@ async function BookingPanel({ me, id, close, back }: { me: OsMe; id: string; clo
           <div className="mb-4 rounded-lg bg-[#F8F8FA] px-3 py-1">
             <Row icon="calendar" label="Sana">{b.starts_at ? dayLabel(tashkentDay(b.starts_at)) : "—"}</Row>
             <Row icon="clock" label="Vaqt">{hhmm(b.starts_at)}–{hhmm(b.ends_at)}{minutes ? <span className="text-[#8A8F98]"> · {durationLabel(minutes)}</span> : null}</Row>
-            <Row icon="door" label="Xona">{roomNames.length ? roomNames.join(", ") : <span className="text-[#8A8F98]">berilmagan</span>}</Row>
+            <Row icon="door" label="Zona">{roomNames.length ? roomNames.join(", ") : <span className="text-[#8A8F98]">berilmagan</span>}</Row>
+            {ex?.visitor_name && <Row icon="users" label="Mehmon">{ex.visitor_name}{ex.visitor_phone ? <span className="text-[#8A8F98]"> · +{ex.visitor_phone}</span> : null}</Row>}
+            {(ex?.card_guarantee || ex?.remind) && <Row icon="check" label="Belgilar">{[ex.card_guarantee && "karta kafolati", ex.remind && "tashrif eslatmasi"].filter(Boolean).join(", ")}</Row>}
             {specNames.length > 0 && <Row icon="user" label="Mutaxassis">{specNames.join(", ")}</Row>}
             <Row icon="building" label="Filial">{branchName}</Row>
             <Row icon="users" label="Mehmonlar">{b.guests} kishi</Row>
-            <Row icon="message" label="Manba">{SOURCES[b.source ?? ""] ?? b.source ?? "—"}{(author as { full_name: string } | null)?.full_name ? <span className="text-[#8A8F98]"> · yozdi: {(author as { full_name: string }).full_name}</span> : null}</Row>
+            <Row icon="message" label="Manba">{SOURCES[b.source ?? ""] ?? b.source ?? "—"}{(author as { full_name: string } | null)?.full_name ? <span className="text-[#8A8F98]"> · yozdi: {(author as { full_name: string }).full_name}</span> : null}{(resp as { full_name: string } | null)?.full_name ? <span className="text-[#8A8F98]"> · xodim: {(resp as { full_name: string }).full_name}</span> : null}</Row>
             {b.message && <Row icon="file" label="Izoh"><span className="whitespace-pre-wrap">{b.message}</span></Row>}
           </div>
 
           {canEdit && b.starts_at && b.branch_id && (
-            <details className="mb-4 rounded-lg border border-[#ECEEF1]">
+            <details open={!digits} className="mb-4 rounded-lg border border-[#ECEEF1]">
               <summary className="cursor-pointer list-none px-3 py-1.5 text-[12px] text-[#2E7CF6] hover:bg-[#F3F8FF] [&::-webkit-details-marker]:hidden">Vaqt, xona yoki ma&apos;lumotni o&apos;zgartirish</summary>
               <form action={updateBooking} className="grid grid-cols-6 items-end gap-1.5 border-t border-[#ECEEF1] bg-[#FAFAFB] px-3 py-2">
                 <input type="hidden" name="id" value={b.id} /><input type="hidden" name="back" value={back} />
                 <Field label="Sana" className="col-span-2"><input name="date" type="date" required defaultValue={tashkentDay(b.starts_at)} className={inputCls} /></Field>
                 <Field label="Vaqt" className="col-span-2"><input name="time" type="time" step={900} required defaultValue={hhmm(b.starts_at)} className={inputCls} /></Field>
                 <Field label="Daqiqa" className="col-span-2"><input name="minutes" type="number" min={15} step={15} required defaultValue={minutes ?? 60} className={inputCls} /></Field>
-                <Field label="Xona" className="col-span-3">
-                  <select name="room" defaultValue={curRoom} className={inputCls}>
-                    <option value="">Xonasiz</option>
-                    {roomList.filter((r) => r.active || r.id === curRoom).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
-                  </select>
-                </Field>
-                <Field label="Mehmonlar" className="col-span-1"><input name="guests" type="number" min={1} max={20} defaultValue={b.guests} className={inputCls} /></Field>
-                <Field label="Ism" className="col-span-2"><input name="name" defaultValue={b.name} className={inputCls} /></Field>
+                <fieldset className="col-span-6">
+                  <legend className="mb-1 text-[12px] text-[#5B616B]">Zonalar</legend>
+                  <div className="flex flex-wrap gap-1">
+                    {roomList.filter((r) => r.active || curRooms.includes(r.id)).map((r) => (
+                      <label key={r.id} className="flex cursor-pointer items-center gap-1 rounded-md border border-[#E3E5E9] bg-white px-1.5 py-0.5 text-[12px] has-[:checked]:border-[#2E7CF6] has-[:checked]:bg-[#F3F8FF]">
+                        <input type="checkbox" name="rooms" value={r.id} defaultChecked={curRooms.includes(r.id)} className="accent-[#2E7CF6]" /> {r.name}
+                      </label>
+                    ))}
+                    {roomList.length === 0 && <span className="text-[12px] text-[#8A8F98]">Bu filialda zonalar yo&apos;q</span>}
+                  </div>
+                </fieldset>
+                <Field label="Mehmonlar" className="col-span-2"><input name="guests" type="number" min={1} max={20} defaultValue={b.guests} className={inputCls} /></Field>
+                <Field label="Ism" className={digits ? "col-span-4" : "col-span-2"}><input name="name" defaultValue={b.name} className={inputCls} /></Field>
+                {!digits && <Field label="Mijoz telefoni" className="col-span-2"><input name="phone" inputMode="tel" placeholder="+998" className={inputCls} /></Field>}
                 {((specs.data ?? []) as { id: string; full_name: string }[]).length > 0 && (
                   <div className="col-span-6 flex flex-wrap gap-1">
                     {((specs.data ?? []) as { id: string; full_name: string }[]).map((x) => (
@@ -290,18 +300,20 @@ async function BookingPanel({ me, id, close, back }: { me: OsMe; id: string; clo
             ))}
             {canEdit && (
               <details className="border-t border-[#ECEEF1]">
-                <summary className="cursor-pointer list-none px-3 py-1.5 text-[12px] text-[#2E7CF6] hover:bg-[#F3F8FF] [&::-webkit-details-marker]:hidden">+ Qator qo&apos;shish (paket, qo&apos;shimcha mehmon, tungi to&apos;lov, jarima, chegirma)</summary>
+                <summary className="cursor-pointer list-none px-3 py-1.5 text-[12px] text-[#2E7CF6] hover:bg-[#F3F8FF] [&::-webkit-details-marker]:hidden">+ Qator qo&apos;shish (paket, sertifikat, qo&apos;shimcha mehmon, tungi to&apos;lov, jarima, chegirma)</summary>
                 {itemsReady ? (
                   <form action={addBookingItem} className="grid grid-cols-6 items-end gap-1.5 bg-[#FAFAFB] px-3 py-2">
                     <input type="hidden" name="booking" value={b.id} /><input type="hidden" name="back" value={back} />
-                    <Field label="Mahsulot yoki xizmat" className="col-span-6">
+                    <Field label="Paket yoki sertifikat" className="col-span-6">
                       <select name="pick" className={inputCls}>
-                        <option value="">— o&apos;zim yozaman —</option>
+                        <option value="">— o&apos;zim yozaman (qo&apos;shimcha mehmon, tungi to&apos;lov, jarima, chegirma) —</option>
                         {catalog.groups.map((g) => (
                           <optgroup key={g.name} label={g.name}>{g.items.map((x) => <option key={x.id} value={`x:${x.id}`}>{x.name} · {som(x.price)}</option>)}</optgroup>
                         ))}
-                        <optgroup label="Sayt paketlari">{((pkgData ?? []) as Svc[]).map((x) => <option key={x.id} value={`p:${x.id}`}>{x.name_uz || x.name_ru}{x.price ? ` · ${som(x.price)}` : ""}</option>)}</optgroup>
-                        <optgroup label="Sayt xizmatlari">{((svcData ?? []) as Svc[]).map((x) => <option key={x.id} value={`s:${x.id}`}>{x.name_uz || x.name_ru}{x.price ? ` · ${som(x.price)}` : ""}</option>)}</optgroup>
+                        {catalog.groups.length === 0 && <>
+                          <optgroup label="Sayt paketlari">{((pkgData ?? []) as Svc[]).map((x) => <option key={x.id} value={`p:${x.id}`}>{x.name_uz || x.name_ru}{x.price ? ` · ${som(x.price)}` : ""}</option>)}</optgroup>
+                          <optgroup label="Sayt xizmatlari">{((svcData ?? []) as Svc[]).map((x) => <option key={x.id} value={`s:${x.id}`}>{x.name_uz || x.name_ru}{x.price ? ` · ${som(x.price)}` : ""}</option>)}</optgroup>
+                        </>}
                       </select>
                     </Field>
                     <Field label="Turi (o'zim yozsam)" className="col-span-2">
@@ -378,15 +390,16 @@ async function BookingPanel({ me, id, close, back }: { me: OsMe; id: string; clo
             <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#DCE9FE] text-[12px] font-semibold text-[#2E7CF6]">{initials(c?.full_name || b.name)}</span>
             <div className="min-w-0">
               <div className="truncate text-[14px] font-semibold">{c?.full_name || b.name}</div>
-              <a href={`tel:+${digits}`} className="text-[12px] tabular-nums text-[#5B616B] hover:text-[#2E7CF6]">+{digits}</a>
+              {digits && <a href={`tel:+${digits}`} className="text-[12px] tabular-nums text-[#5B616B] hover:text-[#2E7CF6]">+{digits}</a>}
             </div>
           </div>
-          {isNewClient && <div className="mt-2"><Badge tone="blue">Yangi mijoz</Badge></div>}
-          <div className="mt-3 grid grid-cols-3 gap-1.5">
+          {!digits && <p className="mt-2 text-[12px] text-[#8A8F98]">Bo&apos;sh bron: mijoz hali biriktirilmagan. Telefonni &quot;O&apos;zgartirish&quot; bo&apos;limida kiriting.</p>}
+          {digits && isNewClient && <div className="mt-2"><Badge tone="blue">Yangi mijoz</Badge></div>}
+          {digits && <div className="mt-3 grid grid-cols-3 gap-1.5">
             <a href={`https://wa.me/${digits}`} target="_blank" rel="noreferrer" className={cn(btnCls.small, "w-full")}>WhatsApp</a>
             <a href={`https://t.me/+${digits}`} target="_blank" rel="noreferrer" className={cn(btnCls.small, "w-full")}>Telegram</a>
             <a href={`tel:+${digits}`} className={cn(btnCls.small, "w-full")}>Qo&apos;ng&apos;iroq</a>
-          </div>
+          </div>}
 
           <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-2 text-[12px]">
             <div><div className="text-[#8A8F98]">Oxirgi tashrif</div><div className="tabular-nums">{st.last ? dayTime(st.last) : "—"}</div></div>
@@ -422,105 +435,44 @@ async function NewBookingPanel({ me, sp, branchId, close, view, day }: {
   const br = sp.br && me.branches.some((b) => b.id === sp.br) ? sp.br : branchId;
   let roomQ = db.from("rooms").select("id, name, branch_id, kind").eq("active", true).order("order_index");
   if (br) roomQ = roomQ.eq("branch_id", br);
-  const [{ data: roomData }, { data: svcData }, { data: pkgData }, specs] = await Promise.all([
+  let recentQ = db.from("bookings").select("name, phone, created_at").neq("phone", "").order("created_at", { ascending: false }).limit(400);
+  if (br) recentQ = recentQ.eq("branch_id", br);
+  const [{ data: roomData }, specs, staffRes, polRes, { data: recent }, catalog] = await Promise.all([
     roomQ,
-    db.from("services").select("id, name_uz, name_ru, price").eq("active", true).order("order_index"),
-    db.from("packages").select("id, name_uz, name_ru, price").eq("active", true).order("order_index"),
     br ? db.rpc("os_specialists", { p_branch_id: br }) : Promise.resolve({ data: [] }),
+    br ? db.rpc("os_branch_staff", { p_branch_id: br }) : Promise.resolve({ data: null, error: null }),
+    br ? db.from("branches").select("payment_policy").eq("id", br).maybeSingle() : db.from("branches").select("payment_policy").limit(1).maybeSingle(),
+    recentQ,
+    loadProducts(db),
   ]);
-  const rooms = (roomData ?? []) as Room[];
-  const specialists = (specs.data ?? []) as { id: string; full_name: string }[];
-  type Svc = { id: string; name_uz: string | null; name_ru: string; price: number | null };
-  const catalog = await loadProducts(db);
-  const minutes = Number(sp.min) > 0 ? Number(sp.min) : catalog.ready ? 0 : 90;
-  const durations = [...new Set([30, 45, 60, 90, 120, 150, 180, 240, ...(minutes ? [minutes] : [])])].sort((a, b) => a - b);
+  const ready = !polRes.error;   // database update 07 applied
+  const policy = (br && polRes.data ? (polRes.data as { payment_policy: NbPolicy }).payment_policy : null) ?? null;
+  const meRow = { id: me.id, full_name: me.full_name || "Men" };
+  const staffList = ((staffRes.data ?? []) as { id: string; full_name: string }[]);
+  const staff = staffList.some((x) => x.id === me.id) ? staffList : [meRow, ...staffList];
+  // Recent clients, newest first, one row per phone.
+  const seen = new Set<string>();
+  const clients: NbClient[] = [];
+  for (const r of (recent ?? []) as { name: string; phone: string }[]) {
+    const ph = phoneDigits(r.phone);
+    if (!ph || seen.has(ph)) continue;
+    seen.add(ph);
+    clients.push({ name: r.name, phone: ph });
+  }
+  const packages: NbPackage[] = catalog.groups.flatMap((g) => g.items);
   const date = sp.d && /^\d{4}-\d{2}-\d{2}$/.test(sp.d) ? sp.d : day;
+  const time = sp.t && /^\d{1,2}:\d{2}$/.test(sp.t) ? sp.t.padStart(5, "0") : "12:00";
 
   return (
-    <Panel close={close}>
-      <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-[#ECEEF1] bg-white px-4 py-2.5">
-        <Icon name="plus" className="size-4 text-[#2E7CF6]" />
-        <span className="text-[14px] font-semibold">Yangi bron</span>
-        <Link href={close} scroll={false} className="ml-auto rounded-md p-1.5 text-[#5B616B] hover:bg-[#F1F2F4]" aria-label="Yopish"><X className="size-4" /></Link>
-      </div>
-      <form action={createBooking} className="grid grid-cols-2 gap-3 p-4">
-        <input type="hidden" name="lead" value={sp.lead ?? ""} /><input type="hidden" name="v" value={view} />
-        <Field label="Telefon" className="col-span-2"><input name="phone" required inputMode="tel" autoFocus defaultValue={sp.tel ? `+${sp.tel.replace(/^\+/, "")}` : ""} placeholder="+998" className={inputCls} /></Field>
-        <Field label="Mijoz ismi" className="col-span-2"><input name="name" defaultValue={sp.ism ?? ""} className={inputCls} /></Field>
-        <Field label="Sana"><input name="date" type="date" required defaultValue={date} className={inputCls} /></Field>
-        <Field label="Vaqt"><input name="time" type="time" required step={900} defaultValue={sp.t ?? "12:00"} className={inputCls} /></Field>
-        <Field label="Davomiyligi">
-          <select name="minutes" defaultValue={String(minutes)} className={inputCls}>
-            {catalog.ready && <option value="0">Paket bo&apos;yicha</option>}
-            {durations.map((n) => <option key={n} value={n}>{durationLabel(n)}</option>)}
-          </select>
-        </Field>
-        {br ? (
-          <Field label="Filial"><input type="hidden" name="branch" value={br} /><div className="flex h-8 items-center truncate text-[13px]">{me.branches.find((b) => b.id === br)?.name}</div></Field>
-        ) : (
-          <Field label="Filial">
-            <select name="branch" required className={inputCls}><option value="">Tanlang</option>{me.branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select>
-          </Field>
-        )}
-        <Field label="Xona" className="col-span-2">
-          <select name="room" defaultValue={sp.room ?? ""} className={inputCls}>
-            <option value="">Xonasiz</option>
-            {rooms.map((r) => <option key={r.id} value={r.id}>{r.name}{br ? "" : ` · ${me.branches.find((b) => b.id === r.branch_id)?.name ?? ""}`}</option>)}
-          </select>
-        </Field>
-        {catalog.ready ? (
-          <fieldset className="col-span-2 rounded-lg border border-[#ECEEF1] p-2">
-            <legend className="px-1 text-[12px] text-[#5B616B]">Mahsulotlar (paket, bar, kosmetika)</legend>
-            <div className="flex flex-col gap-1.5">
-              {[1, 2, 3, 4].map((n) => (
-                <div key={n} className="flex gap-1.5">
-                  <select name={`prod${n}`} className={inputCls} defaultValue="">
-                    <option value="">{n === 1 ? "Asosiy paket yoki xizmat" : "Qo'shimcha mahsulot"}</option>
-                    <ProductOptions groups={catalog.groups} />
-                  </select>
-                  <input name={`qty${n}`} type="number" min={1} max={100} defaultValue={1} aria-label="Soni" className={cn(inputCls, "w-16")} />
-                </div>
-              ))}
-            </div>
-            <p className="mt-1.5 text-[11px] text-[#8A8F98]">Summa mahsulotlar narxidan o&apos;zi hisoblanadi. Bar va kosmetika ombordan avtomatik chiqadi.</p>
-          </fieldset>
-        ) : (
-          <>
-        <Field label="Xizmat yoki paket" className="col-span-2">
-          <select name="service" className={inputCls}>
-            <option value="">—</option>
-            <optgroup label="Paketlar">{((pkgData ?? []) as Svc[]).map((s) => <option key={s.id} value={`p:${s.id}`}>{s.name_uz || s.name_ru}{s.price ? ` · ${som(s.price)}` : ""}</option>)}</optgroup>
-            <optgroup label="Xizmatlar">{((svcData ?? []) as Svc[]).map((s) => <option key={s.id} value={`s:${s.id}`}>{s.name_uz || s.name_ru}{s.price ? ` · ${som(s.price)}` : ""}</option>)}</optgroup>
-          </select>
-        </Field>
-        <Field label="Mehmonlar"><input name="guests" type="number" min={1} max={20} defaultValue={1} className={inputCls} /></Field>
-        <Field label="Summa (bo'sh qolsa narxdan)"><input name="total" inputMode="numeric" placeholder="avtomatik" className={inputCls} /></Field>
-          </>
-        )}
-        <Field label="Izoh uchun xizmat nomi" className="col-span-2"><input name="service_label" placeholder="masalan, Signature + qo'shimcha mehmon" className={inputCls} /></Field>
-        <Field label="Manba">
-          <select name="source" defaultValue={sp.lead ? "instagram" : "call"} className={inputCls}>{Object.entries(SOURCES).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
-        </Field>
-        <div />
-        {specialists.length > 0 && (
-          <fieldset className="col-span-2">
-            <legend className="mb-1 text-[12px] text-[#5B616B]">Mutaxassis(lar)</legend>
-            <div className="flex flex-wrap gap-1.5">
-              {specialists.map((s) => (
-                <label key={s.id} className="flex cursor-pointer items-center gap-1.5 rounded-md border border-[#E3E5E9] px-2 py-1 text-[12px] has-[:checked]:border-[#2E7CF6] has-[:checked]:bg-[#F3F8FF]">
-                  <input type="checkbox" name="staff" value={s.id} className="accent-[#2E7CF6]" /> {s.full_name}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        )}
-        <Field label="Izoh" className="col-span-2"><textarea name="message" rows={2} className={cn(inputCls, "h-auto py-1.5")} /></Field>
-        <div className="col-span-2 flex items-center gap-2 border-t border-[#ECEEF1] pt-3">
-          <SubmitButton>Saqlash</SubmitButton>
-          <Link href={close} className={btnCls.ghost}>Bekor</Link>
-          <span className="ml-auto text-[11px] text-[#8A8F98]">Xona band bo&apos;lsa saqlanmaydi · +15 daq. tozalash</span>
-        </div>
-      </form>
+    <Panel close={close} xl>
+      <NewBookingForm
+        close={close} view={view} lead={sp.lead ?? ""}
+        branches={me.branches.map((b) => ({ id: b.id, name: b.name }))} branchId={br}
+        rooms={(roomData ?? []) as Room[]} room={sp.room ?? ""} date={date} time={time} minutes={Number(sp.min) > 0 ? Number(sp.min) : 0}
+        staff={staff} meId={me.id} specialists={(specs.data ?? []) as { id: string; full_name: string }[]}
+        packages={packages} clients={clients} policy={policy} ready={ready} canSetup={can(me, "settings", "update")}
+        tel={sp.tel ?? ""} name={sp.ism ?? ""} source={sp.lead ? "instagram" : "call"}
+      />
     </Panel>
   );
 }
@@ -571,17 +523,22 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
       return { key: d, label: `${WD_SHORT[i]}, ${shortDay(d)}`, date: d, branchId: branchId ?? undefined, dot: d === today ? "bg-[#2E7CF6]" : undefined };
     });
   }
-  const blocks: GridBlock[] = bookings.filter((b) => b.starts_at).map((b) => {
+  // A booking that holds several zones shows in each of their columns.
+  const roomsOf = (b: Booking) => b.booking_resources.filter((r) => r.room_id && (r.active || ["cancelled", "no_show"].includes(b.state))).map((r) => r.room_id as string);
+  const blocks: GridBlock[] = bookings.filter((b) => b.starts_at).flatMap((b) => {
+    const all = roomsOf(b);
+    return (view === "day" && all.length > 1 ? all : [null]).map((only) => ({ b, only }));
+  }).map(({ b, only }) => {
     const start = tashkentMinutes(b.starts_at!);
     const len = b.ends_at ? Math.max(30, Math.round((new Date(b.ends_at).getTime() - new Date(b.starts_at!).getTime()) / 60000)) : 60;
-    const room = roomOf(b);
+    const room = only ?? roomOf(b);
     const s = b.client_id ? stats.get(b.client_id) : undefined;
     return {
-      id: b.id,
+      id: only ? `${b.id}:${only}` : b.id,
       col: view === "week" ? tashkentDay(b.starts_at!) : room ?? (b.branch_id ? `none-${b.branch_id}` : "none-x"),
       start, end: Math.min(24 * 60, start + len),
       time: `${hhmm(b.starts_at)}–${hhmm(b.ends_at)}`,
-      name: b.name, phone: `+${phoneDigits(b.phone)}`,
+      name: b.name, phone: phoneDigits(b.phone) ? `+${phoneDigits(b.phone)}` : "",
       lines: [b.service, b.guests > 1 ? `${b.guests} kishi` : null, b.total ? som(b.total) : null].filter((x): x is string => !!x),
       tone: STATE[b.state]?.block ?? STATE.cancelled.block,
       isNew: !s || s.visits + s.upcoming <= 1,
@@ -668,7 +625,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
                 {rows.map((b) => (
                   <tr key={b.id} className="hover:bg-[#FAFAFB]">
                     <Td className="tabular-nums"><Link href={href({ b: b.id })} className="hover:text-[#2E7CF6]">{hhmm(b.starts_at)}–{hhmm(b.ends_at)}</Link></Td>
-                    <Td><Link href={href({ b: b.id })} className="font-medium hover:text-[#2E7CF6]">{b.name}</Link> <span className="text-[#8A8F98]">+{phoneDigits(b.phone)}</span></Td>
+                    <Td><Link href={href({ b: b.id })} className="font-medium hover:text-[#2E7CF6]">{b.name}</Link> {phoneDigits(b.phone) && <span className="text-[#8A8F98]">+{phoneDigits(b.phone)}</span>}</Td>
                     <Td muted>{b.service ?? "—"}{b.guests > 1 ? ` · ${b.guests} kishi` : ""}</Td>
                     <Td muted>{roomName(roomOf(b)) ?? "—"}</Td>
                     <Td muted>{me!.branches.find((x) => x.id === b.branch_id)?.name ?? "—"}</Td>

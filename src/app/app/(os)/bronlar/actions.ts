@@ -12,77 +12,98 @@ function back(day: string, msg: string, extra?: Record<string, string>): never {
   redirect(`/app/bronlar?${q}`);
 }
 
+const NOT_FOUND_FN = (e: { code?: string } | null) => e?.code === "PGRST202" || e?.code === "42883";
+const shift = (day: string, n: number) => {
+  const d = new Date(`${day}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+};
+
 export async function createBooking(formData: FormData) {
   const me = await getMe();
   const db = await osDb();
   if (!me || !db) redirect("/app/login");
 
-  const day = String(formData.get("date") ?? "");
-  const time = String(formData.get("time") ?? "");
-  const branchId = String(formData.get("branch") ?? "");
-  const leadId = String(formData.get("lead") ?? "");
-  const svc = String(formData.get("service") ?? "");
-  const [kind, svcId] = svc.split(":");
-  const staffIds = formData.getAll("staff").map(String).filter(Boolean);
-  const view = String(formData.get("v") ?? "");
+  const s = (k: string) => String(formData.get(k) ?? "").trim();
+  const day = s("date");
+  const time = s("time");
+  const branchId = s("branch");
+  const leadId = s("lead");
+  const view = s("v");
   const v = VIEWS.includes(view) ? view : "";
-  const keep = {
-    yangi: "1", v, tel: String(formData.get("phone") ?? ""), ism: String(formData.get("name") ?? ""), lead: leadId,
-    room: String(formData.get("room") ?? ""), t: time, min: String(formData.get("minutes") ?? ""), br: branchId,
-  };
+  const phone = s("phone");
+  const name = [s("first"), s("last")].filter(Boolean).join(" ") || s("name");
+  const rooms = [s("room"), ...formData.getAll("room_extra").map(String)].filter(Boolean);
+  const staffIds = formData.getAll("staff").map(String).filter(Boolean);
+  const status = s("status") || "wait";
+  const keep = { yangi: "1", v, tel: phone, ism: name, lead: leadId, room: rooms[0] ?? "", t: time, min: s("minutes"), br: branchId };
 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !/^\d{1,2}:\d{2}$/.test(time)) back(day, "Sana va vaqtni kiriting.", keep);
   if (!branchId) back(day, "Filialni tanlang.", keep);
 
-  // Products picked on the form (packages, bar, cosmetics), each with a quantity.
-  const picks = [1, 2, 3, 4].map((n) => ({ id: String(formData.get(`prod${n}`) ?? ""), qty: Number(formData.get(`qty${n}`) ?? 1) || 1 })).filter((x) => x.id);
-  type Prod = { id: string; name: string; price: number; duration_min: number | null };
+  // Packages and certificates picked on the form, each with a quantity.
+  const ids = formData.getAll("prod").map(String);
+  const qtys = formData.getAll("qty").map((x) => Number(x) || 1);
+  const picks = ids.map((id, i) => ({ id, qty: Math.min(100, Math.max(1, qtys[i] ?? 1)) })).filter((x) => x.id).slice(0, 20);
+  type Prod = { id: string; name: string; duration_min: number | null };
   let prods: Prod[] = [];
   if (picks.length) {
-    const { data: pr } = await db.from("products").select("id, name, price, duration_min").in("id", picks.map((x) => x.id));
+    const { data: pr } = await db.from("products").select("id, name, duration_min").in("id", picks.map((x) => x.id));
     prods = (pr ?? []) as Prod[];
   }
   let minutes = Number(formData.get("minutes") ?? 0);
-  if (!minutes) minutes = prods.find((x) => x.id === picks[0]?.id)?.duration_min ?? 90;
-  const label = picks.map((x) => prods.find((p) => p.id === x.id)?.name).filter(Boolean).join(", ");
-
-  // No sum typed: take the price of the chosen service or package (times guests for a service).
-  let total = picks.length ? 0 : parseSom(formData.get("total"));
+  if (!minutes) minutes = prods.find((x) => x.id === picks[0]?.id)?.duration_min ?? 60;
+  const label = s("service_label") || picks.map((x) => prods.find((p) => p.id === x.id)?.name).filter(Boolean).join(", ") || null;
+  const buffer = 15 + Math.min(120, Math.max(0, Number(formData.get("break") ?? 0) || 0));
   const guests = Number(formData.get("guests") ?? 1) || 1;
-  if (!picks.length && !total && svcId) {
-    const { data: row } = await db.from(kind === "p" ? "packages" : "services").select("price").eq("id", svcId).maybeSingle();
-    const price = Number((row as { price: number | null } | null)?.price ?? 0);
-    total = kind === "p" ? price : price * guests;
-  }
 
-  // Uzbekistan has no daylight saving time: always UTC+05:00.
-  const startsAt = `${day}T${time.padStart(5, "0")}:00+05:00`;
-  const { data: id, error } = await db.rpc("os_create_booking", {
-    p_branch_id: branchId,
-    p_phone: String(formData.get("phone") ?? ""),
-    p_name: String(formData.get("name") ?? ""),
-    p_starts_at: startsAt,
-    p_minutes: minutes,
-    p_room_id: String(formData.get("room") ?? "") || null,
-    p_staff_ids: staffIds,
-    p_service: String(formData.get("service_label") ?? "") || label || null,
-    p_service_id: kind === "s" ? svcId : null,
-    p_package_id: kind === "p" ? svcId : null,
-    p_guests: guests,
-    p_total: total,
-    p_source: String(formData.get("source") ?? "call"),
-    p_message: String(formData.get("message") ?? "") || null,
-  });
-  if (error || !id) back(day, osError(error), keep);
+  const repeat = formData.get("repeat_count") ? Math.min(12, Math.max(1, Number(formData.get("repeat_count")) || 1)) : 1;
+  const step = [1, 7, 14].includes(Number(formData.get("repeat_step"))) ? Number(formData.get("repeat_step")) : 7;
+  const series = repeat > 1 ? crypto.randomUUID() : null;
 
-  if (leadId) await db.rpc("os_link_lead_booking", { p_lead_id: leadId, p_booking_id: id });
-  for (const x of picks) {
-    await db.rpc("os_add_booking_item", {
-      p_booking_id: id, p_kind: null, p_title: "", p_qty: x.qty, p_price: 0, p_service_id: null, p_package_id: null, p_product_id: x.id,
-    });
+  const base = {
+    p_branch_id: branchId, p_phone: phone, p_name: name, p_minutes: minutes,
+    p_room_id: rooms[0] ?? null, p_staff_ids: staffIds, p_service: label, p_service_id: null, p_package_id: null,
+    p_guests: guests, p_total: 0, p_source: s("source") || "call", p_message: s("message") || null, p_buffer_min: buffer,
+  };
+  const extra = {
+    p_extra_room_ids: rooms.slice(1), p_responsible_id: s("responsible") || null, p_client_confirmed: status === "confirmed",
+    p_email: s("email") || null, p_visitor_name: s("visitor_name") || null, p_visitor_phone: s("visitor_phone") || null,
+    p_card_guarantee: formData.get("card_guarantee") === "on", p_remind: formData.get("remind") === "on", p_series_id: series,
+  };
+
+  const made: string[] = [];
+  const skipped: string[] = [];
+  for (let i = 0; i < repeat; i++) {
+    const d = shift(day, i * step);
+    // Uzbekistan has no daylight saving time: always UTC+05:00.
+    const args = { ...base, p_starts_at: `${d}T${time.padStart(5, "0")}:00+05:00` };
+    let { data: id, error } = await db.rpc("os_create_booking", { ...args, ...extra });
+    if (NOT_FOUND_FN(error)) {
+      // Database update 07 not applied yet: the old call, without the new fields.
+      if (!phone) back(day, "Bo'sh bron baza yangilangandan keyin saqlanadi. Hozircha telefon raqamini kiriting.", keep);
+      if (rooms.length > 1) back(day, "Bir nechta zona baza yangilangandan keyin saqlanadi. Hozircha bitta zona tanlang.", keep);
+      ({ data: id, error } = await db.rpc("os_create_booking", args));
+    }
+    if (error || !id) {
+      if (i === 0) back(day, osError(error), keep);
+      skipped.push(d);
+      continue;
+    }
+    made.push(String(id));
+    if (status === "arrived" || status === "no_show") await db.rpc("os_set_booking_state", { p_id: id, p_state: status, p_note: null });
+    for (const x of picks) {
+      await db.rpc("os_add_booking_item", {
+        p_booking_id: id, p_kind: null, p_title: "", p_qty: x.qty, p_price: 0, p_service_id: null, p_package_id: null, p_product_id: x.id,
+      });
+    }
   }
+  if (leadId && made[0]) await db.rpc("os_link_lead_booking", { p_lead_id: leadId, p_booking_id: made[0] });
   revalidatePath("/app/bronlar");
-  back(day, "Bron saqlandi.", { v, b: String(id) });
+  const msg = made.length > 1
+    ? `${made.length} ta bron saqlandi.${skipped.length ? ` Band kunlar o'tkazib yuborildi: ${skipped.join(", ")}.` : ""}`
+    : skipped.length ? `Bron saqlandi. Takroriy kunlar band: ${skipped.join(", ")}.` : "Bron saqlandi.";
+  back(day, msg, { v, b: made[0] });
 }
 
 export async function setBookingState(formData: FormData) {
@@ -160,16 +181,25 @@ export async function updateBooking(formData: FormData) {
   const day = String(formData.get("date") ?? "");
   const time = String(formData.get("time") ?? "");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !/^\d{1,2}:\d{2}$/.test(time)) backTo(formData, "Sana va vaqtni kiriting.");
-  const { error } = await db.rpc("os_update_booking", {
+  // Zones: every ticked zone; the first is the main one.
+  const rooms = formData.getAll("rooms").map(String).filter(Boolean);
+  const args = {
     p_id: String(formData.get("id") ?? ""),
     p_starts_at: `${day}T${time.padStart(5, "0")}:00+05:00`,
     p_minutes: Number(formData.get("minutes") ?? 60),
-    p_room_id: String(formData.get("room") ?? "") || null,
+    p_room_id: rooms[0] ?? null,
     p_staff_ids: formData.getAll("staff").map(String).filter(Boolean),
     p_guests: Number(formData.get("guests") ?? 1) || 1,
     p_message: String(formData.get("message") ?? ""),
     p_name: String(formData.get("name") ?? ""),
-  });
+  };
+  const phone = String(formData.get("phone") ?? "").trim();
+  let { error } = await db.rpc("os_update_booking", { ...args, p_extra_room_ids: rooms.slice(1), p_phone: phone || null });
+  if (NOT_FOUND_FN(error)) {
+    if (phone) backTo(formData, "Bo'sh bronga mijoz qo'shish baza yangilangandan keyin ishlaydi.");
+    if (rooms.length > 1) backTo(formData, "Bir nechta zona baza yangilangandan keyin saqlanadi. Hozircha bitta zona belgilang.");
+    ({ error } = await db.rpc("os_update_booking", args));
+  }
   revalidatePath("/app/bronlar");
   if (!error) {
     const u = new URL(String(formData.get("back") ?? "/app/bronlar"), "https://os.local");
@@ -178,4 +208,13 @@ export async function updateBooking(formData: FormData) {
     redirect(`/app/bronlar?${u.searchParams}`);
   }
   backTo(formData, NOT_YET(error) ? "Bronni o'zgartirish baza yangilangandan keyin ishlaydi." : osError(error));
+}
+
+/** The client confirmed the visit (or the mark is taken off). */
+export async function setClientConfirmed(formData: FormData) {
+  const db = await osDb();
+  if (!db) redirect("/app/login");
+  const { error } = await db.rpc("os_set_client_confirmed", { p_id: String(formData.get("id") ?? ""), p_value: formData.get("value") === "1" });
+  revalidatePath("/app/bronlar");
+  backTo(formData, NOT_YET(error) ? "Mijoz tasdig'i baza yangilangandan keyin ishlaydi." : error ? osError(error) : "Holat yangilandi.");
 }

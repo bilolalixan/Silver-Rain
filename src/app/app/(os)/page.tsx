@@ -194,7 +194,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   return (
     <>
       <PageHeader title={title} icon="home" tone="gray"
-        sub={`${branchId ? branchesShown[0]?.name : "Barcha filiallar"} · ${from === to ? from.split("-").reverse().join(".") : `${from.split("-").reverse().join(".")} – ${to.split("-").reverse().join(".")}`}`}>
+        sub={`${branchId ? branchesShown[0]?.name : "Barcha filiallar"} · Bugun ${todayTashkent().split("-").reverse().join(".")} · ${period === "custom" ? "Davr" : PERIODS[period]}: ${from === to ? from.split("-").reverse().join(".") : `${from.split("-").reverse().slice(0, from.slice(0, 4) === to.slice(0, 4) ? 2 : 3).join(".")} – ${to.split("-").reverse().join(".")}`}`}>
         <div className="flex rounded-lg border border-[#E3E5E9] p-0.5">
           {Object.entries(PERIODS).filter(([k]) => k !== "custom").map(([k, l]) => (
             <Link key={k} href={link(k)} className={cn("rounded-md px-2.5 py-1 text-[12px]", period === k ? "bg-[#111318] text-white" : "text-[#5B616B] hover:text-[#0F1115]")}>{l}</Link>

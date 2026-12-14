@@ -8,6 +8,7 @@ import { NAV_ADMIN, NAV_MAIN, type NavItem } from "../_ui/nav";
 import { NavLink, TopNav } from "../_ui/NavLink";
 import { markSeen, pickBranch, signOut } from "../actions";
 import { BRANCH_BG as BRANCH_TONES, btnCls, dayTime, initials } from "../_ui/kit";
+import { Flyout } from "../_ui/Flyout";
 import { Icon } from "../_ui/icons";
 import { osFont } from "../_ui/font";
 
@@ -37,8 +38,10 @@ function BranchSwitcher({ me, branchId }: { me: OsMe; branchId: string | null })
   const label = current?.name ?? (me.branches.length > 1 ? "Barcha filiallar" : me.branches[0]?.name ?? "Filial yo'q");
   const row = (active: boolean) => cn("flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px]", active ? "bg-[#E6F0FE] font-medium" : "hover:bg-[#F1F2F4]");
   return (
-    <details className="relative min-w-0 flex-1">
-      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg px-1.5 py-1 hover:bg-[#EEEFF2] [&::-webkit-details-marker]:hidden">
+    <div className="min-w-0 flex-1">
+    <Flyout label="Filialni tanlash" matchWidth className={cn(osFont.className, "p-1")}
+      triggerClassName="flex w-full cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1 text-left hover:bg-[#EEEFF2]"
+      trigger={<>
         <span className={cn("grid size-7 shrink-0 place-items-center rounded-md text-white", current ? BRANCH_TONES[idx % BRANCH_TONES.length] : "bg-[#111318]")}>
           {current ? <span className="text-[12px] font-semibold">{branchLetter(current.name)}</span> : <Icon name="flower" className="size-4" />}
         </span>
@@ -47,8 +50,7 @@ function BranchSwitcher({ me, branchId }: { me: OsMe; branchId: string | null })
           <span className="block truncate text-[11px] text-[#8A8F98]">{label}</span>
         </span>
         <ChevronsUpDown className="size-3.5 shrink-0 text-[#8A8F98]" />
-      </summary>
-      <div className="absolute left-0 right-0 z-40 mt-1 rounded-lg border border-[#E3E5E9] bg-white p-1 shadow-[0_10px_28px_rgba(16,24,40,0.14)]">
+      </>}>
         {me.branches.length > 1 && (
           <form action={pickBranch}>
             <input type="hidden" name="branch" value="all" />
@@ -78,8 +80,8 @@ function BranchSwitcher({ me, branchId }: { me: OsMe; branchId: string | null })
             </Link>
           </>
         )}
-      </div>
-    </details>
+    </Flyout>
+    </div>
   );
 }
 
@@ -91,12 +93,12 @@ function Notifications({ notes }: { notes: Note[] }) {
     { title: "Javobsiz lidlar", items: notes.filter((n) => n.kind === "lead") },
   ];
   return (
-    <details className="relative">
-      <summary className="relative grid size-7 cursor-pointer list-none place-items-center rounded-md text-[#5B616B] hover:bg-[#EEEFF2] [&::-webkit-details-marker]:hidden" aria-label="Bildirishnomalar">
+    <Flyout label="Bildirishnomalar" width={340} className={cn(osFont.className, "p-3")}
+      triggerClassName="relative grid size-7 shrink-0 cursor-pointer place-items-center rounded-md text-[#5B616B] hover:bg-[#EEEFF2]"
+      trigger={<>
         <Bell className="size-4" />
         {unread > 0 && <span className="absolute -right-0.5 -top-0.5 min-w-4 rounded-full bg-[#E5484D] px-1 text-center text-[10px] font-semibold leading-4 text-white">{unread > 99 ? "99+" : unread}</span>}
-      </summary>
-      <div className="absolute left-0 z-40 mt-1 w-[300px] rounded-xl border border-[#E3E5E9] bg-white p-3 shadow-[0_12px_32px_rgba(16,24,40,0.16)]">
+      </>}>
         <div className="mb-2 flex items-center justify-between">
           <span className="text-[14px] font-semibold">Bildirishnomalar</span>
           {unread > 0 && (
@@ -121,8 +123,7 @@ function Notifications({ notes }: { notes: Note[] }) {
             </div>
           </div>
         ))}
-      </div>
-    </details>
+    </Flyout>
   );
 }
 

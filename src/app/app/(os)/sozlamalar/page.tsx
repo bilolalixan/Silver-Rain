@@ -3,7 +3,7 @@ import { can, getMe, hasRole, osDb } from "@/lib/os/session";
 import { cn } from "@/lib/utils";
 import { Badge, BRANCH_BG, btnCls, Card, DataTable, Field, inputCls, Notice, PageHeader, StatusGroup, SubmitButton, Td, type Tone } from "../../_ui/kit";
 import { Icon } from "../../_ui/icons";
-import { addBranch, addRoom, addRooms, toggleRoom } from "./actions";
+import { addBranch, addRoom, addRooms, setPaymentPolicy, toggleRoom } from "./actions";
 
 const BRANCH_TONES: Tone[] = ["blue", "pink", "green", "amber", "violet"];
 
@@ -17,7 +17,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const me = await getMe();
   if (!can(me, "settings", "read")) notFound();
   const { m, t } = await searchParams;
-  const tab = t === "filiallar" ? "filiallar" : "xonalar";
+  const tab = t === "filiallar" ? "filiallar" : t === "tolov" ? "tolov" : "xonalar";
   const db = (await osDb())!;
   const [{ data }, { data: brData }] = await Promise.all([
     db.from("rooms").select("id, name, kind, capacity, active, branch_id, order_index").order("order_index"),
@@ -31,7 +31,42 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const tabs = [
     { href: "/app/sozlamalar", label: "Xonalar", icon: "door" as const, active: tab === "xonalar" },
     { href: "/app/sozlamalar?t=filiallar", label: "Filiallar", icon: "building" as const, active: tab === "filiallar" },
+    { href: "/app/sozlamalar?t=tolov", label: "To'lov siyosati", icon: "card" as const, active: tab === "tolov" },
   ];
+
+  if (tab === "tolov") {
+    const pol = await db.from("branches").select("id, payment_policy").order("order_index");
+    const ready = !pol.error;
+    const policyOf = (id: string) => ((pol.data ?? []) as { id: string; payment_policy: { mode?: string; deposit?: number; note?: string | null } }[]).find((x) => x.id === id)?.payment_policy ?? {};
+    return (
+      <>
+        <PageHeader title="Sozlamalar" icon="settings" tone="gray" sub="Bronni depozit yoki karta kafolati bilan himoyalash" tabs={tabs} />
+        {m && <Notice tone={m.includes("saqlandi") && !m.includes("keyin") ? "green" : "gray"}>{m}</Notice>}
+        {!ready && <Notice>To&apos;lov siyosati baza yangilangandan keyin saqlanadi.</Notice>}
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {allBranches.map((b, i) => {
+            const p = policyOf(b.id);
+            return (
+              <Card key={b.id}>
+                <h2 className="mb-3 flex items-center gap-2 text-[13px] font-semibold"><span className={cn("size-2.5 rounded-full", BRANCH_BG[i % BRANCH_BG.length])} />{b.name}</h2>
+                <form action={setPaymentPolicy} className="flex flex-col gap-2.5">
+                  <input type="hidden" name="branch" value={b.id} />
+                  <Field label="Siyosat">
+                    <select name="mode" defaultValue={p.mode ?? "none"} disabled={!canEdit} className={inputCls}>
+                      <option value="none">Sozlanmagan</option><option value="deposit">Depozit olinadi</option><option value="card">Karta bilan kafolat</option>
+                    </select>
+                  </Field>
+                  <Field label="Depozit summasi (so'm)"><input name="deposit" inputMode="numeric" defaultValue={p.deposit ? String(p.deposit) : ""} placeholder="masalan, 500 000" disabled={!canEdit} className={inputCls} /></Field>
+                  <Field label="Izoh (bron oynasida ko'rinadi)"><input name="note" defaultValue={p.note ?? ""} placeholder="masalan, 24 soat oldin bekor qilinsa qaytariladi" disabled={!canEdit} className={inputCls} /></Field>
+                  {canEdit && <SubmitButton>Saqlash</SubmitButton>}
+                </form>
+              </Card>
+            );
+          })}
+        </div>
+      </>
+    );
+  }
 
   if (tab === "filiallar") {
     return (

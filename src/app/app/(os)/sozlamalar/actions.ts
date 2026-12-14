@@ -94,3 +94,19 @@ export async function seedZones(formData: FormData) {
   }
   back(msg);
 }
+
+/** Payment policy of a branch: none, a deposit, or a card guarantee. */
+export async function setPaymentPolicy(formData: FormData) {
+  const db = await osDb();
+  if (!db) redirect("/app/login");
+  const { error } = await db.rpc("os_set_payment_policy", {
+    p_branch_id: String(formData.get("branch") ?? ""),
+    p_mode: String(formData.get("mode") ?? "none"),
+    p_deposit: Number(String(formData.get("deposit") ?? "").replace(/[^\d]/g, "")) || 0,
+    p_note: String(formData.get("note") ?? "") || null,
+  });
+  revalidatePath("/app/sozlamalar");
+  revalidatePath("/app/bronlar");
+  const notYet = error?.code === "PGRST202" || error?.code === "42883";
+  back(notYet ? "To'lov siyosati baza yangilangandan keyin saqlanadi." : error ? "Saqlanmadi: ruxsat yoki ma'lumotni tekshiring." : "To'lov siyosati saqlandi.", "tolov");
+}

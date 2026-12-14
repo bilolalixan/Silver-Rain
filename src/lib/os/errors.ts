@@ -12,7 +12,8 @@ const MESSAGES: Record<string, string> = {
   shift_not_open: "Smena ochiq emas.",
   refund_needs_manager: "Pulni qaytarishni faqat menejer yoki ega qila oladi.",
   bad_amount: "Summani to'g'ri kiriting.",
-  booking_not_in_branch: "Bron bu filialga tegishli emas.",
+  booking_not_in_branch: "Tanlangan zona bu filialga tegishli emas.",
+  bad_kind: "Turini tanlang.",
 };
 
 export function osError(err: { message?: string } | null | undefined): string {
