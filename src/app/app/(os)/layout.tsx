@@ -232,8 +232,8 @@ export default async function OsLayout({ children }: { children: React.ReactNode
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col md:py-1.5 md:pr-1.5">
-        <div className="flex min-h-full flex-1 flex-col bg-white max-md:bg-[#F4F5F8] max-md:bg-[image:linear-gradient(165deg,#E2F4EE_0%,#E5EEFC_40%,rgba(244,245,248,0)_340px)] max-md:bg-no-repeat md:rounded-xl md:border md:border-[#E3E5E9]">
-          <header className="sticky top-0 z-30 flex h-[52px] items-center gap-2 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-md [box-sizing:content-box] max-md:bg-[#F4F5F8]/70 md:static md:border-b md:border-[#ECEEF1] md:[box-sizing:border-box] md:h-11 md:gap-2 md:rounded-t-xl md:bg-white md:px-5 md:pt-0 md:backdrop-blur-none">
+        <div className="flex min-h-full flex-1 flex-col bg-white max-md:bg-[#F4F5F8] md:rounded-xl md:border md:border-[#E3E5E9]">
+          <header className="sticky top-0 z-30 flex h-[52px] items-center gap-2 px-4 pt-[env(safe-area-inset-top)] [box-sizing:content-box] max-md:bg-[#F4F5F8] md:static md:border-b md:border-[#ECEEF1] md:[box-sizing:border-box] md:h-11 md:gap-2 md:rounded-t-xl md:bg-white md:px-5 md:pt-0 md:backdrop-blur-none">
             <div className="flex min-w-0 flex-1 items-center gap-2 md:hidden">
               <BranchSwitcher me={me} branchId={branchId} pill />
               <Link href="/app/mijozlar" aria-label="Mijoz qidirish" className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-[#2B2F36] ring-1 ring-[#E6E8EC]"><Search className="size-4" /></Link>

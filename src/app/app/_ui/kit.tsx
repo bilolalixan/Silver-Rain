@@ -263,3 +263,28 @@ export function todayTashkent() {
 export function initials(name: string) {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("") || "?";
 }
+
+/** A create/edit form that sits inline on desktop and, on a phone, opens as a sheet from the bottom
+ *  behind a full-width button (no JavaScript: a <details> element; the form submits and reloads). */
+export function MobileSheet({ label, title, children, desktop }: { label: string; title: string; children: React.ReactNode; desktop?: React.ReactNode }) {
+  return (
+    <>
+      <div className="max-md:hidden">{desktop ?? children}</div>
+      <details className="group md:hidden">
+        <summary className="list-none [&::-webkit-details-marker]:hidden">
+          <span className="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-white text-[15px] font-medium text-[#2E7CF6] ring-1 ring-[#EDEEF2]">
+            <Icon name="plus" className="size-[18px]" />{label}
+          </span>
+          <span className="fixed inset-0 z-[60] hidden bg-[#0F1115]/35 group-open:block" />
+        </summary>
+        <div className="fixed inset-x-0 bottom-0 z-[61] hidden max-h-[92dvh] flex-col overflow-hidden rounded-t-3xl bg-white shadow-[0_-12px_40px_rgba(16,24,40,0.18)] group-open:flex">
+          <div className="relative flex shrink-0 items-center justify-center border-b border-[#F1F2F4] px-4 pb-3 pt-2.5">
+            <span className="absolute left-1/2 top-1.5 h-1 w-10 -translate-x-1/2 rounded-full bg-[#D5D8DE]" />
+            <span className="mt-2 text-[16px] font-semibold">{title}</span>
+          </div>
+          <div className="os-sheet min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[calc(16px+env(safe-area-inset-bottom))] pt-4">{children}</div>
+        </div>
+      </details>
+    </>
+  );
+}

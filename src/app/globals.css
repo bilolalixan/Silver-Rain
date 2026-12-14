@@ -252,6 +252,13 @@ img { display: block; }
   .os-theme input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
   .os-theme select,
   .os-theme textarea { font-size: 16px !important; }
+  .os-theme input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]),
+  .os-theme select { min-height: 44px; border-radius: 12px; }
+  .os-theme input[type="date"], .os-theme input[type="time"], .os-theme input[type="datetime-local"] {
+    -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; text-align: left;
+  }
+  .os-theme input::-webkit-date-and-time-value { text-align: left; }
+  .os-sheet > form button[type="submit"], .os-sheet > form > button:last-child { position: sticky; bottom: 0; min-height: 48px; border-radius: 9999px; }
   .os-theme { overflow-x: clip; }
   .os-theme .grid > * { min-width: 0; }
 

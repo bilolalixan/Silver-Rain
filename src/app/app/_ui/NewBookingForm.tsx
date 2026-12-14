@@ -26,6 +26,10 @@ const SOURCES: [string, string][] = [["call", "Qo'ng'iroq"], ["instagram", "Inst
 const toMin = (t: string) => { const [h, m] = t.split(":").map(Number); return (h || 0) * 60 + (m || 0); };
 const toTime = (n: number) => { const x = ((n % 1440) + 1440) % 1440; return `${String(Math.floor(x / 60)).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`; };
 const durLabel = (n: number) => { const h = Math.floor(n / 60), m = n % 60; return [h ? `${h} soat` : "", m ? `${m} daq.` : ""].filter(Boolean).join(" ") || "0 daq."; };
+const MONTHS_UZ = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
+const WD_UZ = ["yakshanba", "dushanba", "seshanba", "chorshanba", "payshanba", "juma", "shanba"];
+/** "14 dekabr, dushanba" */
+const uzDate = (d: string) => { const x = new Date(`${d}T12:00:00Z`); return isNaN(+x) ? "Sanani tanlang" : `${x.getUTCDate()} ${MONTHS_UZ[x.getUTCMonth()]}, ${WD_UZ[x.getUTCDay()]}`; };
 /** 90 123-45-67 */
 function mask998(d: string) {
   const x = d.replace(/\D/g, "").slice(0, 9);
@@ -54,6 +58,7 @@ export function NewBookingForm(props: {
   packages: NbPackage[]; clients: NbClient[]; policy: NbPolicy; ready: boolean; canSetup: boolean;
   tel: string; name: string; source: string;
 }) {
+  const [day, setDay] = useState(props.date);
   const [branch, setBranch] = useState(props.branchId ?? "");
   const [start, setStart] = useState(props.time);
   const [len, setLen] = useState(props.minutes || 60);
@@ -105,9 +110,14 @@ export function NewBookingForm(props: {
       <input type="hidden" name="phone" value={fullPhone} /><input type="hidden" name="break" value={brk ?? 0} />
       {lines.map((l) => <span key={l.id}><input type="hidden" name="prod" value={l.id} /><input type="hidden" name="qty" value={l.qty} /></span>)}
 
-      <div className="grid flex-1 gap-2 p-2 lg:grid-cols-[230px_1fr_250px]">
+      <div className="sticky top-0 z-20 flex h-[52px] shrink-0 items-center border-b border-[#ECEEF1] bg-white px-2 pt-[env(safe-area-inset-top)] [box-sizing:content-box] md:hidden">
+        <Link href={props.close} scroll={false} aria-label="Yopish" className="grid size-11 place-items-center rounded-full text-[#2B2F36] active:bg-[#F1F2F4]"><X className="size-5" /></Link>
+        <span className="flex-1 text-center text-[16px] font-semibold">Yangi bron</span>
+        <span className="size-11" />
+      </div>
+      <div className="grid flex-1 gap-2 p-2 lg:grid-cols-[230px_1fr_250px] max-md:flex max-md:flex-col max-md:gap-3 max-md:px-4 max-md:py-4">
         {/* ── left: who, when, zones ── */}
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2 max-md:order-3 max-md:gap-3">
           <div className="flex flex-col gap-2.5 rounded-lg bg-white p-3">
             <div><Label>Xodim</Label>
               <select name="responsible" defaultValue={props.meId} className={inputCls}>
@@ -122,7 +132,12 @@ export function NewBookingForm(props: {
               </div>
             )}
             {props.branchId && <input type="hidden" name="branch" value={branch} />}
-            <div><Label>Sana</Label><input name="date" type="date" required defaultValue={props.date} className={inputCls} /></div>
+            <div><Label>Sana</Label>
+              <label className="relative block">
+                <input name="date" type="date" required value={day} onChange={(e) => setDay(e.target.value)} className={cn(inputCls, "max-md:absolute max-md:inset-0 max-md:opacity-0")} />
+                <span className={cn(inputCls, "pointer-events-none flex items-center md:hidden")}>{uzDate(day)}</span>
+              </label>
+            </div>
             <div><Label>Vaqt va davomiylik</Label>
               <div className="grid grid-cols-2 gap-1.5">
                 <input name="time" type="time" required step={300} value={start} onChange={(e) => setStart(e.target.value)} className={inputCls} aria-label="Boshlanishi" />
@@ -144,7 +159,7 @@ export function NewBookingForm(props: {
                   <button type="button" onClick={() => setBrk(null)} className="rounded-md px-1.5 text-[#8A8F98] hover:bg-[#F1F2F4]" aria-label="Olib tashlash"><X className="size-3.5" /></button>
                 </div>
               )}
-              <p className="mt-1 text-[10.5px] text-[#8A8F98]">Har bron keyin 15 daq. tozalashga band bo&apos;ladi.</p>
+              <p className="mt-1 text-[10.5px] text-[#8A8F98] max-md:hidden">Har bron keyin 15 daq. tozalashga band bo&apos;ladi.</p>
             </div>
             <div><Label>Zona</Label>
               <div className="flex gap-1.5">
@@ -219,24 +234,24 @@ export function NewBookingForm(props: {
           {open.rem && (
             <label className="flex items-start gap-2 rounded-lg bg-white p-3 text-[12px]">
               <input type="checkbox" name="remind" defaultChecked className="mt-0.5 accent-[#2E7CF6]" />
-              <span>Mijozga tashrifdan oldin eslatma yuborilsin<span className="block text-[10.5px] text-[#8A8F98]">Belgi bronda saqlanadi; SMS va Telegram yuborish keyingi bosqichda ulanadi.</span></span>
+              <span>Mijozga tashrifdan oldin eslatma yuborilsin<span className="block text-[10.5px] text-[#8A8F98] max-md:hidden">Belgi bronda saqlanadi; SMS va Telegram yuborish keyingi bosqichda ulanadi.</span></span>
             </label>
           )}
         </div>
 
         {/* ── middle: status, payment policy, packages ── */}
-        <div className="flex min-w-0 flex-col gap-2 rounded-lg bg-white p-3">
-          <div className="flex flex-wrap gap-1">
+        <div className="flex min-w-0 flex-col gap-2 rounded-lg bg-white p-3 max-md:order-2 max-md:gap-3 max-md:rounded-2xl max-md:p-4">
+          <div className="flex flex-wrap gap-1 max-md:grid max-md:grid-cols-4 max-md:gap-1 max-md:rounded-xl max-md:bg-[#F2F3F5] max-md:p-1">
             {STATUS.map((s) => { const I = s.icon; return (
               <button key={s.v} type="button" onClick={() => setStatus(s.v)}
-                className={cn("inline-flex h-7 items-center gap-1 rounded-md px-2.5 text-[12px]",
-                  status === s.v ? "bg-[#111318] font-medium text-white" : "border border-[#E3E5E9] text-[#8A8F98] hover:text-[#3F444B]")}>
-                {I ? <I className="size-3" /> : <span className="text-[11px]">✓</span>}{s.label}
+                className={cn("inline-flex h-7 items-center gap-1 rounded-md px-2.5 text-[12px] max-md:h-9 max-md:justify-center max-md:rounded-lg max-md:px-1 max-md:text-[12px] max-md:leading-tight",
+                  status === s.v ? "bg-[#111318] font-medium text-white max-md:bg-white max-md:text-[#0F1115] max-md:shadow-[0_1px_3px_rgba(16,24,40,0.12)]" : "border border-[#E3E5E9] text-[#8A8F98] hover:text-[#3F444B] max-md:border-0 max-md:text-[#5B616B]")}>
+                {I ? <I className="size-3 max-md:hidden" /> : <span className="text-[11px] max-md:hidden">✓</span>}{s.label}
               </button>
             ); })}
           </div>
 
-          <div className="rounded-lg border border-[#E3E5E9] px-3 py-2.5">
+          <div className={cn("rounded-lg border border-[#E3E5E9] px-3 py-2.5", !props.policy?.mode && "max-md:hidden")}>
             <div className="flex items-start justify-between gap-3">
               <div className="text-[13px] font-medium">To&apos;lov siyosati</div>
               {props.canSetup && <Link href="/app/sozlamalar?t=tolov" className="rounded-md border border-[#F5CF8A] px-2 py-0.5 text-[11px] text-[#B7791F] hover:bg-[#FFF7E8]">Sozlash</Link>}
@@ -278,12 +293,13 @@ export function NewBookingForm(props: {
             ) : (
               <p className="text-[12px] text-[#8A8F98]">Paketlar ro&apos;yxati hali yo&apos;q. Mahsulotlar bo&apos;limida &quot;Paketlar va sertifikatlar&quot; ga qo&apos;shing.</p>
             )}
-            <p className="mt-1.5 text-[10.5px] text-[#8A8F98]">Bar va kosmetika bronga qo&apos;shilmaydi, ular Ombor bo&apos;limida sotiladi. Qo&apos;shimcha mehmon, tungi to&apos;lov va chegirma bron oynasida qo&apos;shiladi.</p>
+            <p className="mt-1.5 text-[10.5px] text-[#8A8F98] max-md:hidden">Bar va kosmetika bronga qo&apos;shilmaydi, ular Ombor bo&apos;limida sotiladi. Qo&apos;shimcha mehmon, tungi to&apos;lov va chegirma bron oynasida qo&apos;shiladi.</p>
           </div>
         </div>
 
         {/* ── right: client ── */}
-        <div className="flex flex-col gap-2.5 rounded-lg bg-white p-3">
+        <div className="flex flex-col gap-2.5 rounded-lg bg-white p-3 max-md:order-1 max-md:gap-3 max-md:rounded-2xl max-md:p-4">
+          <div className="hidden text-[15px] font-semibold md:hidden max-md:block">Mijoz</div>
           <div><Label>Mijoz ismi</Label><input name="first" value={first} onChange={(e) => setFirst(e.target.value)} placeholder="Ism" autoComplete="off" className={inputCls} /></div>
           <div><Label>Familiya</Label><input name="last" value={last} onChange={(e) => setLast(e.target.value)} placeholder="Familiya" autoComplete="off" className={inputCls} /></div>
           <div><Label>Telefon</Label>
@@ -321,12 +337,14 @@ export function NewBookingForm(props: {
         </div>
       </div>
 
-      <div className="sticky bottom-0 flex items-center gap-2 border-t border-[#E3E5E9] bg-white px-4 py-2.5">
-        <span className="text-[14px] font-semibold">Yangi bron</span>
-        <span className="text-[12px] tabular-nums text-[#8A8F98]">{start}–{end} · {durLabel(len)}{lines.length ? ` · ${som(sum)}` : ""}</span>
-        <Link href={props.close} scroll={false} className={cn(btnCls.ghost, "ml-auto")}>Bekor</Link>
-        <button type="submit" className={empty ? "inline-flex h-8 items-center rounded-lg bg-[#FFE8B0] px-3 text-[13px] font-medium text-[#7A4A00] hover:bg-[#FFDF95]" : btnCls.primary}>
-          {empty ? "Bo'sh bronni saqlash" : "Saqlash"}
+      <div className="sticky bottom-0 flex items-center gap-2 border-t border-[#E3E5E9] bg-white px-4 py-2.5 max-md:pb-[calc(10px+env(safe-area-inset-bottom))]">
+        <span className="text-[14px] font-semibold max-md:hidden">Yangi bron</span>
+        <span className="text-[12px] tabular-nums text-[#8A8F98] max-md:hidden">{start}–{end} · {durLabel(len)}{lines.length ? ` · ${som(sum)}` : ""}</span>
+        <Link href={props.close} scroll={false} className={cn(btnCls.ghost, "ml-auto max-md:hidden")}>Bekor</Link>
+        <button type="submit" className={cn(empty ? "inline-flex h-8 items-center rounded-lg bg-[#FFE8B0] px-3 text-[13px] font-medium text-[#7A4A00] hover:bg-[#FFDF95]" : btnCls.primary,
+          "max-md:h-12 max-md:w-full max-md:justify-center max-md:rounded-full max-md:text-[15px]")}>
+          <span className="md:hidden">{empty ? "Bo'sh bronni saqlash" : "Saqlash"} · {start}–{end}</span>
+          <span className="max-md:hidden">{empty ? "Bo'sh bronni saqlash" : "Saqlash"}</span>
         </button>
       </div>
     </form>

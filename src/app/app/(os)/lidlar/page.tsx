@@ -550,10 +550,10 @@ export default async function LeadsPage({ searchParams }: {
       {!ready && <Notice>Mas&apos;ul, keyingi qadam, qo&apos;ng&apos;iroqlar jurnali va takror xabarlarni bitta lidga qo&apos;shish baza yangilanishi (09) qo&apos;llangandan keyin ishlaydi.</Notice>}
 
       {canAdd && sp.yangi === "1" && (
-        <Card className="mb-4">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-[14px] font-semibold"><Icon name="plus" className="size-3.5 text-[#2E7CF6]" /> Yangi lid</h2>
-            <Link href={link({})} className="text-[13px] text-[#5B616B] hover:text-[#0F1115]">Yopish</Link>
+        <Card className="mb-4 max-md:fixed max-md:inset-0 max-md:z-[61] max-md:mb-0 max-md:overflow-y-auto max-md:rounded-none max-md:border-0 max-md:px-4 max-md:pb-[calc(24px+env(safe-area-inset-bottom))] max-md:pt-[calc(8px+env(safe-area-inset-top))]">
+          <div className="mb-3 flex items-center justify-between max-md:sticky max-md:top-0 max-md:z-10 max-md:-mx-4 max-md:mb-4 max-md:border-b max-md:border-[#F1F2F4] max-md:bg-white max-md:px-4 max-md:py-2">
+            <h2 className="flex items-center gap-2 text-[14px] font-semibold max-md:text-[17px]"><Icon name="plus" className="size-3.5 text-[#2E7CF6] max-md:hidden" /> Yangi lid</h2>
+            <Link href={link({})} className="text-[13px] text-[#5B616B] hover:text-[#0F1115] max-md:text-[15px] max-md:text-[#2E7CF6]">Yopish</Link>
           </div>
           <form action={addLead} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <Ret href={link({})} />
