@@ -1,9 +1,30 @@
--- Silver Rain OS · 07: the new-booking flow of the system in use.
+-- Silver Rain OS · 07: the new-booking flow and the client card of the system in use.
 -- Empty bookings, several zones per booking, the staff member who took it, client confirmation,
--- booking for another visitor, client email, card guarantee, visit reminders flag, repeat series,
--- and a payment policy per branch. Safe to run twice; the old calls keep working.
+-- booking for another visitor, card guarantee, visit reminders flag, repeat series, a payment policy per branch,
+-- and the client card fields (email, gender, importance class, card number, discount, online-booking block,
+-- category, photo). Safe to run twice; the old calls keep working.
 
 alter table public.clients  add column if not exists email text;
+alter table public.clients  add column if not exists gender       text;
+alter table public.clients  add column if not exists importance   text;
+alter table public.clients  add column if not exists card_number  text;
+alter table public.clients  add column if not exists discount     numeric(5,2) not null default 0;
+alter table public.clients  add column if not exists block_online boolean not null default false;
+alter table public.clients  add column if not exists category     text;
+alter table public.clients  add column if not exists photo        text;   -- small JPEG as a data URL, resized in the browser
+do $$ begin
+  alter table public.clients add constraint clients_gender_check check (gender is null or gender in ('male', 'female'));
+exception when duplicate_object then null; end $$;
+do $$ begin
+  alter table public.clients add constraint clients_importance_check check (importance is null or importance in ('a', 'b', 'c'));
+exception when duplicate_object then null; end $$;
+do $$ begin
+  alter table public.clients add constraint clients_discount_check check (discount between 0 and 100);
+exception when duplicate_object then null; end $$;
+do $$ begin
+  alter table public.clients add constraint clients_photo_check check (photo is null or (photo like 'data:image/%' and length(photo) < 400000));
+exception when duplicate_object then null; end $$;
+create unique index if not exists clients_card_number_key on public.clients (card_number) where card_number is not null and card_number <> '';
 alter table public.bookings add column if not exists responsible_id   uuid references public.staff(id) on delete set null;
 alter table public.bookings add column if not exists client_confirmed boolean not null default false;
 alter table public.bookings add column if not exists visitor_name     text;
@@ -149,6 +170,23 @@ begin
   insert into public.audit_log (table_name, row_id, action, actor, after)
   values ('branches', p_branch_id::text, 'update', auth.uid(), jsonb_build_object('payment_policy', p_mode, 'deposit', p_deposit));
 end $$;
+
+-- A site booking from a client who is barred from booking online gets a warning on the booking.
+-- (The site form itself is not changed here; the desk sees the warning and decides.)
+create or replace function public.os_booking_online_block()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if new.source = 'site' and new.client_id is not null
+     and exists (select 1 from public.clients where id = new.client_id and block_online) then
+    insert into public.booking_events (booking_id, kind, status, body, author, source)
+    values (new.id, 'comment', null, 'Diqqat: bu mijozga onlayn yozilish taqiqlangan', 'OS', 'admin');
+  end if;
+  return null;
+end $$;
+drop trigger if exists os_online_block on public.bookings;
+create trigger os_online_block after insert on public.bookings
+  for each row execute function public.os_booking_online_block();
+revoke execute on function public.os_booking_online_block() from public, anon, authenticated;
 
 -- Staff names for the "who took it" picker of a branch.
 create or replace function public.os_branch_staff(p_branch_id uuid)

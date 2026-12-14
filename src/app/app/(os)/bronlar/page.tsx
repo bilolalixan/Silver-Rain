@@ -420,7 +420,7 @@ async function BookingPanel({ me, id, close, back }: { me: OsMe; id: string; clo
             ) : c.notes ? <p className="mt-4 whitespace-pre-wrap text-[12px] text-[#5B616B]">{c.notes}</p> : null
           )}
           {c && can(me, "clients", "read") && (
-            <Link href={`/app/mijozlar/${c.id}`} className={cn(btnCls.small, "mt-3 w-full")}><Icon name="user" className="size-3.5" /> Mijoz kartasi va tashriflar</Link>
+            <Link href={`/app/mijozlar?c=${c.id}`} className={cn(btnCls.small, "mt-3 w-full")}><Icon name="user" className="size-3.5" /> Mijoz kartasi va tashriflar</Link>
           )}
         </div>
       </div>

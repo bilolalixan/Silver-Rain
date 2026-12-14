@@ -238,10 +238,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         </Panel>
 
         <Panel title="Eng ko'p xarid qilgan mijozlar">
-          <RankList rows={topClients.map(([id, v]) => ({ label: clientName.get(id) ?? "Mijoz", value: v.spent, extra: `${v.visits} marta`, href: `/app/mijozlar/${id}` }))} />
+          <RankList rows={topClients.map(([id, v]) => ({ label: clientName.get(id) ?? "Mijoz", value: v.spent, extra: `${v.visits} marta`, href: `/app/mijozlar?c=${id}` }))} />
         </Panel>
         <Panel title="Eng ko'p kelgan mijozlar">
-          <RankList money={false} rows={top(byClient, (v) => v.visits).map(([id, v]) => ({ label: clientName.get(id) ?? "Mijoz", value: v.visits, extra: som(v.spent), href: `/app/mijozlar/${id}` }))} />
+          <RankList money={false} rows={top(byClient, (v) => v.visits).map(([id, v]) => ({ label: clientName.get(id) ?? "Mijoz", value: v.visits, extra: som(v.spent), href: `/app/mijozlar?c=${id}` }))} />
         </Panel>
         <Panel title="Eng yaxshi menejerlar">
           {topStaff.length === 0 ? <p className="py-2 text-[12px] text-[#A3A8B0]">OS orqali kiritilgan bron yoki to&apos;lov hali yo&apos;q</p> : (
