@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import WhatsAppWidget from "@/components/WhatsAppWidget";
+import AssistantWidget from "@/components/AssistantWidget";
 import CustomCursor from "@/components/CustomCursor";
 import { useLang } from "@/lib/LanguageContext";
 import { TX, tr } from "@/lib/translations";
@@ -47,7 +47,7 @@ export default function NotFound() {
         </div>
       </main>
       <Footer />
-      <WhatsAppWidget />
+      <AssistantWidget />
     </div>
   );
 }
