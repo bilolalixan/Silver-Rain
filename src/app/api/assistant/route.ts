@@ -1,4 +1,4 @@
-import { GoogleGenAI, ThinkingLevel, type Content } from "@google/genai";
+import { ApiError, GoogleGenAI, ThinkingLevel, type Content } from "@google/genai";
 import { NextRequest, NextResponse } from "next/server";
 import { getAssistantSystemPrompt } from "@/lib/assistantPrompt";
 
@@ -8,8 +8,30 @@ import { getAssistantSystemPrompt } from "@/lib/assistantPrompt";
 
 export const maxDuration = 60;
 
-// "gemini-flash-latest" follows Google's newest Flash model; pin another with ASSISTANT_MODEL.
-const MODEL = process.env.ASSISTANT_MODEL || "gemini-flash-latest";
+// Pin a model with ASSISTANT_MODEL. Otherwise the newest Flash model this key
+// can use is looked up once per server instance and reused.
+const PINNED_MODEL = process.env.ASSISTANT_MODEL || "";
+const DEFAULT_MODEL = "gemini-flash-latest";
+let discovered: string | null = null;
+
+/** Version numbers inside a model name, for sorting: "gemini-3.5-flash" -> [3, 5]. */
+const versionOf = (name: string) => (name.match(/\d+(?:\.\d+)*/)?.[0] ?? "0").split(".").map(Number);
+const newer = (a: number[], b: number[]) => {
+  for (let i = 0; i < Math.max(a.length, b.length); i++) if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) > (b[i] ?? 0);
+  return false;
+};
+
+async function findFlashModel(ai: GoogleGenAI): Promise<string | null> {
+  let best: { name: string; v: number[] } | null = null;
+  for await (const m of await ai.models.list()) {
+    const name = (m.name ?? "").replace(/^models\//, "");
+    if (!/^gemini-[\d.]+-flash$/.test(name)) continue; // stable Flash only: no lite, preview, image, tts
+    if (m.supportedActions && !m.supportedActions.includes("generateContent")) continue;
+    const v = versionOf(name);
+    if (!best || newer(v, best.v)) best = { name, v };
+  }
+  return best?.name ?? null;
+}
 const MAX_TURNS = 20;        // messages kept from the conversation
 const MAX_CHARS = 1500;      // per visitor message
 const LIMIT = 30;            // messages per visitor per window
@@ -70,7 +92,10 @@ export async function POST(req: NextRequest) {
   const system = await getAssistantSystemPrompt();
   const ai = new GoogleGenAI({
     apiKey,
-    ...(process.env.GEMINI_API_BASE ? { httpOptions: { baseUrl: process.env.GEMINI_API_BASE } } : {}),
+    httpOptions: {
+      apiVersion: "v1beta",
+      ...(process.env.GEMINI_API_BASE ? { baseUrl: process.env.GEMINI_API_BASE } : {}),
+    },
   });
   const last = messages[messages.length - 1];
   const contents: Content[] = [
@@ -83,8 +108,8 @@ export async function POST(req: NextRequest) {
     async start(controller) {
       let sent = false;
       try {
-        const res = await ai.models.generateContentStream({
-          model: MODEL,
+        const ask = (model: string) => ai.models.generateContentStream({
+          model,
           contents,
           config: {
             systemInstruction: system,
@@ -92,6 +117,17 @@ export async function POST(req: NextRequest) {
             thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
           },
         });
+        let res;
+        try {
+          res = await ask(PINNED_MODEL || discovered || DEFAULT_MODEL);
+        } catch (err) {
+          // Model not found for this key: pick the newest stable Flash model and retry once.
+          if (PINNED_MODEL || !(err instanceof ApiError) || err.status !== 404) throw err;
+          discovered = await findFlashModel(ai);
+          if (!discovered) throw err;
+          console.warn("Assistant: using", discovered);
+          res = await ask(discovered);
+        }
         for await (const chunk of res) {
           const text = chunk.text;
           if (text) {
