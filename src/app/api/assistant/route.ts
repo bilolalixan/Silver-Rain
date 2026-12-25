@@ -13,6 +13,7 @@ export const maxDuration = 60;
 const PINNED_MODEL = process.env.ASSISTANT_MODEL || "";
 const DEFAULT_MODEL = "gemini-flash-latest";
 let discovered: string | null = null;
+let discoveredUntil = 0; // a model picked because the first one was busy is kept for 10 minutes
 
 /** Version numbers inside a model name, for sorting: "gemini-3.5-flash" -> [3, 5]. */
 const versionOf = (name: string) => (name.match(/\d+(?:\.\d+)*/)?.[0] ?? "0").split(".").map(Number);
@@ -21,17 +22,27 @@ const newer = (a: number[], b: number[]) => {
   return false;
 };
 
-async function findFlashModel(ai: GoogleGenAI): Promise<string | null> {
-  let best: { name: string; v: number[] } | null = null;
+/** Stable Flash and Flash-Lite models this key can use, newest first (Flash before Lite). */
+let flashModels: string[] | null = null;
+async function listFlashModels(ai: GoogleGenAI): Promise<string[]> {
+  if (flashModels) return flashModels;
+  const found: { name: string; v: number[]; lite: boolean }[] = [];
   for await (const m of await ai.models.list()) {
     const name = (m.name ?? "").replace(/^models\//, "");
-    if (!/^gemini-[\d.]+-flash$/.test(name)) continue; // stable Flash only: no lite, preview, image, tts
+    const match = name.match(/^gemini-[\d.]+-flash(-lite)?$/); // no preview, image, tts
+    if (!match) continue;
     if (m.supportedActions && !m.supportedActions.includes("generateContent")) continue;
-    const v = versionOf(name);
-    if (!best || newer(v, best.v)) best = { name, v };
+    found.push({ name, v: versionOf(name), lite: !!match[1] });
   }
-  return best?.name ?? null;
+  found.sort((x, y) => (x.lite !== y.lite ? (x.lite ? 1 : -1) : newer(x.v, y.v) ? -1 : newer(y.v, x.v) ? 1 : 0));
+  flashModels = found.map((f) => f.name);
+  return flashModels;
 }
+
+/** Errors worth trying another model for: not found, overloaded, rate limited, server error. */
+const retryable = (err: unknown) => err instanceof ApiError && [404, 429, 500, 503].includes(err.status);
+const MAX_ATTEMPTS = 4;
+
 const MAX_TURNS = 20;        // messages kept from the conversation
 const MAX_CHARS = 1500;      // per visitor message
 const LIMIT = 30;            // messages per visitor per window
@@ -117,17 +128,37 @@ export async function POST(req: NextRequest) {
             thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
           },
         });
+        // Try the preferred model, then other Flash models when it is missing or busy.
+        if (discovered && Date.now() > discoveredUntil) discovered = null;
+        const first = PINNED_MODEL || discovered || DEFAULT_MODEL;
         let res;
-        try {
-          res = await ask(PINNED_MODEL || discovered || DEFAULT_MODEL);
-        } catch (err) {
-          // Model not found for this key: pick the newest stable Flash model and retry once.
-          if (PINNED_MODEL || !(err instanceof ApiError) || err.status !== 404) throw err;
-          discovered = await findFlashModel(ai);
-          if (!discovered) throw err;
-          console.warn("Assistant: using", discovered);
-          res = await ask(discovered);
+        let lastErr: unknown;
+        const tried = new Set<string>();
+        let queue = [first];
+        for (let attempt = 0; attempt < MAX_ATTEMPTS && !res; attempt++) {
+          const model = queue.shift();
+          if (!model) break;
+          tried.add(model);
+          try {
+            res = await ask(model);
+            if (model !== first && !PINNED_MODEL) {
+              discovered = model;
+              discoveredUntil = Date.now() + 10 * 60 * 1000;
+            }
+          } catch (err) {
+            lastErr = err;
+            if (!retryable(err)) throw err;
+            console.warn(`Assistant: ${model} failed (${(err as ApiError).status}), trying another model`);
+            if (!queue.length) {
+              try {
+                queue = (await listFlashModels(ai)).filter((m) => !tried.has(m));
+              } catch {
+                queue = [];
+              }
+            }
+          }
         }
+        if (!res) throw lastErr;
         for await (const chunk of res) {
           const text = chunk.text;
           if (text) {
