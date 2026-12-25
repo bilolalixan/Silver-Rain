@@ -14,6 +14,7 @@ import {
   SheetClose,
 } from "@/components/ui/sheet";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import FeedbackButton from "@/components/FeedbackButton";
 import { useLang } from "@/lib/LanguageContext";
 import { T, t } from "@/lib/i18n";
 import CartButton from "@/components/store/CartButton";
@@ -108,6 +109,7 @@ export default function Header() {
           </button>
           <span className={cn("contents", overlay && "[&>div>button]:text-white!")}><LanguageSwitcher /></span>
           <CartButton overlay={overlay} />
+          <FeedbackButton className={overlay ? "text-white/70 hover:text-white" : "text-sr-text/50 hover:text-sr-text"} />
           <Link
             href="/booking"
             className={cn("inline-flex items-center gap-2 text-[13px] font-medium px-5 h-9 rounded-[8px] transition-colors", overlay ? "bg-white text-[#111111] hover:bg-white/90" : "bg-sr-primary text-white hover:bg-[#333333]")}
@@ -127,6 +129,7 @@ export default function Header() {
           </button>
           <span className={cn("contents", overlay && "[&>div>button]:text-white!")}><LanguageSwitcher /></span>
           <CartButton overlay={overlay} />
+          <FeedbackButton className={overlay ? "text-white/70 hover:text-white" : "text-sr-text/50 hover:text-sr-text"} />
           <Sheet>
             <SheetTrigger
               className={cn("flex items-center justify-center w-9 h-9 rounded-full transition-colors", overlay ? "text-white/80 hover:text-white" : "text-sr-text/60 hover:text-sr-text")}

@@ -1,6 +1,6 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import WhatsAppWidget from "@/components/WhatsAppWidget";
+import AssistantWidget from "@/components/AssistantWidget";
 import CustomCursor from "@/components/CustomCursor";
 import CartDrawer from "@/components/store/CartDrawer";
 import { getCatalog } from "@/lib/catalog";
@@ -19,7 +19,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />
-        <WhatsAppWidget />
+        <AssistantWidget />
         <CartDrawer />
       </div>
     </CatalogProvider>
