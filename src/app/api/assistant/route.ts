@@ -22,7 +22,7 @@ const newer = (a: number[], b: number[]) => {
   return false;
 };
 
-/** Stable Flash and Flash-Lite models this key can use, newest first (Flash before Lite). */
+/** Stable Flash and Flash-Lite models this key can use, newest first, alternating. */
 let flashModels: string[] | null = null;
 async function listFlashModels(ai: GoogleGenAI): Promise<string[]> {
   if (flashModels) return flashModels;
@@ -35,14 +35,21 @@ async function listFlashModels(ai: GoogleGenAI): Promise<string[]> {
     found.push({ name, v: versionOf(name), lite: !!match[1] });
   }
   found.sort((x, y) => (x.lite !== y.lite ? (x.lite ? 1 : -1) : newer(x.v, y.v) ? -1 : newer(y.v, x.v) ? 1 : 0));
-  flashModels = found.map((f) => f.name);
+  const flash = found.filter((f) => !f.lite).map((f) => f.name);
+  const lite = found.filter((f) => f.lite).map((f) => f.name);
+  // Alternate Flash and Flash-Lite: when one family is overloaded the other often is not.
+  flashModels = [];
+  for (let i = 0; i < Math.max(flash.length, lite.length); i++) {
+    if (flash[i]) flashModels.push(flash[i]);
+    if (lite[i]) flashModels.push(lite[i]);
+  }
   return flashModels;
 }
 
 /** Errors worth trying another model for: not found, overloaded, rate limited, server error. */
 const retryable = (err: unknown) => err instanceof ApiError && [404, 429, 500, 503].includes(err.status);
-const MAX_ATTEMPTS = 4;
-const FIRST_TEXT_MS = 15_000; // give up on a model that has sent no text by then
+const MAX_ATTEMPTS = 6;
+const FIRST_TEXT_MS = 9_000;  // give up on a model that has sent no text by then
 const DEADLINE_MS = 55_000;  // stay inside maxDuration (60 s)
 
 const MAX_TURNS = 20;        // messages kept from the conversation
