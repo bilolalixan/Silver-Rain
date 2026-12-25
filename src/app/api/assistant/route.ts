@@ -1,14 +1,15 @@
-import Anthropic from "@anthropic-ai/sdk";
+import { GoogleGenAI, ThinkingLevel, type Content } from "@google/genai";
 import { NextRequest, NextResponse } from "next/server";
 import { getAssistantSystemPrompt } from "@/lib/assistantPrompt";
 
-// AI assistant chat for site visitors. The browser sends the conversation so
-// far; the reply streams back as plain text. ANTHROPIC_API_KEY lives only in
-// the Vercel environment.
+// AI assistant chat for site visitors, answered by Google Gemini. The browser
+// sends the conversation so far; the reply streams back as plain text.
+// GEMINI_API_KEY lives only in the Vercel environment.
 
 export const maxDuration = 60;
 
-const MODEL = process.env.ASSISTANT_MODEL || "claude-opus-5-6";
+// "gemini-flash-latest" follows Google's newest Flash model; pin another with ASSISTANT_MODEL.
+const MODEL = process.env.ASSISTANT_MODEL || "gemini-flash-latest";
 const MAX_TURNS = 20;        // messages kept from the conversation
 const MAX_CHARS = 1500;      // per visitor message
 const LIMIT = 30;            // messages per visitor per window
@@ -35,7 +36,9 @@ function allowed(ip: string): boolean {
 
 type InMsg = { role?: unknown; content?: unknown };
 
-function clean(raw: unknown): Anthropic.Beta.BetaMessageParam[] | null {
+type Msg = { role: "user" | "assistant"; content: string };
+
+function clean(raw: unknown): Msg[] | null {
   if (!Array.isArray(raw) || raw.length === 0) return null;
   const msgs = (raw as InMsg[])
     .slice(-MAX_TURNS)
@@ -47,7 +50,8 @@ function clean(raw: unknown): Anthropic.Beta.BetaMessageParam[] | null {
 }
 
 export async function POST(req: NextRequest) {
-  if (!process.env.ANTHROPIC_API_KEY) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
     return NextResponse.json({ error: "not_configured" }, { status: 503 });
   }
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "local";
@@ -64,37 +68,41 @@ export async function POST(req: NextRequest) {
   const lang = LANG_NAMES[String(body.lang)] ?? "Russian";
 
   const system = await getAssistantSystemPrompt();
-  const client = new Anthropic();
+  const ai = new GoogleGenAI({
+    apiKey,
+    ...(process.env.GEMINI_API_BASE ? { httpOptions: { baseUrl: process.env.GEMINI_API_BASE } } : {}),
+  });
+  const last = messages[messages.length - 1];
+  const contents: Content[] = [
+    ...messages.slice(0, -1).map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
+    { role: "user", parts: [{ text: `[Site language: ${lang}]\n\n${last.content}` }] },
+  ];
   const encoder = new TextEncoder();
 
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       let sent = false;
       try {
-        const s = client.beta.messages.stream({
+        const res = await ai.models.generateContentStream({
           model: MODEL,
-          max_tokens: 2048,
-          betas: ["server-side-fallback-2026-07-01"],
-          fallbacks: "default",
-          output_config: { effort: "low" },
-          // The catalogue prompt is the same for everyone: cache it.
-          system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
-          messages: [
-            ...messages.slice(0, -1),
-            { role: "user", content: `[Site language: ${lang}]\n\n${messages[messages.length - 1].content}` },
-          ],
+          contents,
+          config: {
+            systemInstruction: system,
+            maxOutputTokens: 2048,
+            thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          },
         });
-        for await (const ev of s) {
-          if (ev.type === "content_block_delta" && ev.delta.type === "text_delta") {
+        for await (const chunk of res) {
+          const text = chunk.text;
+          if (text) {
             sent = true;
-            controller.enqueue(encoder.encode(ev.delta.text));
+            controller.enqueue(encoder.encode(text));
           }
         }
-        const final = await s.finalMessage();
         // The browser swaps this marker for a "call us / write on Telegram" note.
-        if (!sent || final.stop_reason === "refusal") controller.enqueue(encoder.encode("\u0000fallback"));
+        if (!sent) controller.enqueue(encoder.encode("\u0000fallback"));
       } catch (err) {
-        console.error("Assistant failed:", err instanceof Anthropic.APIError ? `${err.status} ${err.message}` : err);
+        console.error("Assistant failed:", err instanceof Error ? err.message : err);
         controller.enqueue(encoder.encode("\u0000fallback"));
       } finally {
         controller.close();
