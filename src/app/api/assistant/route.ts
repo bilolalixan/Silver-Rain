@@ -42,6 +42,8 @@ async function listFlashModels(ai: GoogleGenAI): Promise<string[]> {
 /** Errors worth trying another model for: not found, overloaded, rate limited, server error. */
 const retryable = (err: unknown) => err instanceof ApiError && [404, 429, 500, 503].includes(err.status);
 const MAX_ATTEMPTS = 4;
+const FIRST_TEXT_MS = 15_000; // give up on a model that has sent no text by then
+const DEADLINE_MS = 55_000;  // stay inside maxDuration (60 s)
 
 const MAX_TURNS = 20;        // messages kept from the conversation
 const MAX_CHARS = 1500;      // per visitor message
@@ -113,42 +115,70 @@ export async function POST(req: NextRequest) {
     ...messages.slice(0, -1).map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
     { role: "user", parts: [{ text: `[Site language: ${lang}]\n\n${last.content}` }] },
   ];
-  const encoder = new TextEncoder();
 
+  const started = Date.now();
+  const timeLeft = () => DEADLINE_MS - (Date.now() - started);
+
+  /** Opens a stream on one model and waits for its first text, within FIRST_TEXT_MS. */
+  async function open(model: string) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), Math.min(FIRST_TEXT_MS, timeLeft()));
+    try {
+      const res = await ai.models.generateContentStream({
+        model,
+        contents,
+        config: {
+          systemInstruction: system,
+          maxOutputTokens: 2048,
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          abortSignal: ctrl.signal,
+        },
+      });
+      const it = res[Symbol.asyncIterator]();
+      let first = "";
+      for (;;) {
+        const { value, done } = await it.next();
+        if (done) break;
+        first = value.text ?? "";
+        if (first) break;
+      }
+      clearTimeout(timer);
+      // Past the first text, only the overall deadline applies.
+      const stop = setTimeout(() => ctrl.abort(), Math.max(timeLeft(), 1000));
+      return { first, it, stop };
+    } catch (err) {
+      clearTimeout(timer);
+      throw ctrl.signal.aborted ? new Error(`${model}: no answer within ${FIRST_TEXT_MS / 1000}s`) : err;
+    }
+  }
+
+  const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       let sent = false;
       try {
-        const ask = (model: string) => ai.models.generateContentStream({
-          model,
-          contents,
-          config: {
-            systemInstruction: system,
-            maxOutputTokens: 2048,
-            thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-          },
-        });
-        // Try the preferred model, then other Flash models when it is missing or busy.
         if (discovered && Date.now() > discoveredUntil) discovered = null;
         const first = PINNED_MODEL || discovered || DEFAULT_MODEL;
-        let res;
-        let lastErr: unknown;
         const tried = new Set<string>();
         let queue = [first];
-        for (let attempt = 0; attempt < MAX_ATTEMPTS && !res; attempt++) {
+        let opened: Awaited<ReturnType<typeof open>> | null = null;
+        let lastErr: unknown;
+        for (let attempt = 0; attempt < MAX_ATTEMPTS && !opened && timeLeft() > 5000; attempt++) {
           const model = queue.shift();
           if (!model) break;
           tried.add(model);
           try {
-            res = await ask(model);
+            opened = await open(model);
+            console.log(`Assistant: ${model} answered in ${Date.now() - started} ms`);
             if (model !== first && !PINNED_MODEL) {
               discovered = model;
               discoveredUntil = Date.now() + 10 * 60 * 1000;
             }
           } catch (err) {
             lastErr = err;
-            if (!retryable(err)) throw err;
-            console.warn(`Assistant: ${model} failed (${(err as ApiError).status}), trying another model`);
+            const status = err instanceof ApiError ? err.status : 0;
+            if (err instanceof ApiError && !retryable(err)) throw err;
+            console.warn(`Assistant: ${model} failed (${status || (err as Error).message}), trying another model`);
             if (!queue.length) {
               try {
                 queue = (await listFlashModels(ai)).filter((m) => !tried.has(m));
@@ -158,13 +188,24 @@ export async function POST(req: NextRequest) {
             }
           }
         }
-        if (!res) throw lastErr;
-        for await (const chunk of res) {
-          const text = chunk.text;
-          if (text) {
-            sent = true;
-            controller.enqueue(encoder.encode(text));
+        if (!opened) throw lastErr ?? new Error("no model answered");
+
+        if (opened.first) {
+          sent = true;
+          controller.enqueue(encoder.encode(opened.first));
+        }
+        try {
+          for (;;) {
+            const { value, done } = await opened.it.next();
+            if (done) break;
+            const text = value.text;
+            if (text) {
+              sent = true;
+              controller.enqueue(encoder.encode(text));
+            }
           }
+        } finally {
+          clearTimeout(opened.stop);
         }
         // The browser swaps this marker for a "call us / write on Telegram" note.
         if (!sent) controller.enqueue(encoder.encode("\u0000fallback"));
